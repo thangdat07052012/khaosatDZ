@@ -538,6 +538,19 @@ console.log('18. (23/11) Cột ngoài đoạn cáp (capNgoai) + DXF: block ZP tr
    ok(!/KS_NGOAI_CAP/.test(dxf2)&&E2.filter(e=>e.k==='POINT'&&e.ly==='KS_DIEM').length===4,'không cột nào ngoài cáp → DXF không có KS_NGOAI_CAP, vẫn đủ 4 POINT KS_DIEM (file như bản trước)');
    D.poles[3].code='4;Đèn sợi đốt;ngoài cáp;';const E3=docDxf(buildDxf(false)),n3=E3.filter(e=>e.k==='POINT'&&e.ly==='KS_NGOAI_CAP');
    ok(n3.length===1&&dm(n3[0],{x:20,y:80})<0.0005&&E3.some(e=>e.k==='POINT'&&e.ly==='KS_DIEM'&&dm(e,n3[0])<0.0005),'bản «sơ đồ phác»: cột 4 ghi «ngoài cáp» → POINT KS_NGOAI_CAP trùng POINT KS_DIEM của cột 4');
+   /* bản 59: mã khảo sát đi kèm block cột bằng XDATA ZP_KS_MA (LispcadZP / bảng kê đọc — Truong 30/11 vật tư theo vị trí) */
+   const giai=s=>s.replace(/\\U\+([0-9A-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
+   const xd=s=>{const o=[],re=/\r\n0\r\nINSERT\r\n8\r\n[^\r]*\r\n2\r\n(ZP_COT[^\r]*)\r\n(?:(?!\r\n0\r\n)[\s\S])*?50\r\n0\.0((?:\r\n1001\r\nZP_KS_MA(?:\r\n1000\r\n[^\r]*)+)?)(?=\r\n0\r\n)/g;let m;
+     while((m=re.exec(s)))o.push(m[2]?m[2].split('\r\n1000\r\n').slice(1):null);return o};
+   D.poles[0].code='1;Đèn LED 60W;';D.poles[2].code='';const dx4=buildDxf(true),X4=xd(dx4);
+   ok(/\r\n0\r\nTABLE\r\n2\r\nAPPID\r\n70\r\n1\r\n0\r\nAPPID\r\n2\r\nZP_KS_MA\r\n70\r\n0\r\n0\r\nENDTAB\r\n/.test(dx4),'DXF khai bảng APPID ZP_KS_MA (thiếu thì AutoCAD bỏ XDATA)');
+   ok(X4.length===4&&X4[0]&&giai(X4[0].join(''))==='1;Đèn LED 60W;','cột 1: XDATA ZP_KS_MA = mã khảo sát nguyên văn (giải \\U+ ra đúng chữ có dấu)');
+   ok(X4[2]===null&&X4.filter(Boolean).length===3,'cột mã rỗng → không gắn XDATA (block như bản trước)');
+   const dai='5;'+'Xà néo đơn X1-N, sứ đứng, cáp vặn xoắn ABC 4x95, ống nhựa xoắn;'.repeat(12);D.poles[3].code=dai;
+   const X5=xd(buildDxf(true))[3]||[];
+   ok(X5.length>=2&&X5.every(d=>d.length<=250&&!/\\(U(\+[0-9A-F]{0,3})?)?$/.test(d))&&giai(X5.join(''))===dai.trim(),
+      `mã dài ${dai.length} ký tự → ${X5.length} đoạn 1000 ≤ 250 ký tự, không cắt giữa \\U+XXXX, nối lại đúng nguyên văn`);
+   ok(ksDoan('')+''===''&&ksDoan('  ').length===0&&ksDoan('Đ').join()==='\\U+0110','ksDoan: rỗng → [], chữ có dấu mã hoá \\U+XXXX');
   }finally{D=D0}
  }else console.log('   bỏ qua: phần DXF thật cần chạy trong trang (buildDxf, D) — Node không có trang; chạy bằng test/chay_trinh_duyet.js')
 }

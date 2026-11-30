@@ -2624,7 +2624,7 @@ function giongGop(list,them,ghiDe){
 /* 🎤 KHẨU LỆNH ở CUỐI câu nói (07/11): «điền» · «tiếp» (= Tiếp ▸) · «dừng» (= Dừng) · «đoạn mới» · «nói lại» / «xoá câu»
    → {lenh:'dien'|'tiep'|'dung'|'doan'|'xoa'|null, con: phần câu trước lệnh}. Chỉ nhận ở CUỐI câu, có chốt chặn:
    «tiếp địa», «nối tiếp», «trạm dừng», «xã Quảng Điền» không thành lệnh */
-const BAN_APP='kstuyen-58';
+const BAN_APP='kstuyen-59';
 /* 🎤 chờ bao lâu (ms) rồi mới làm khẩu lệnh cuối câu (07/11 rút ngắn ⚑): máy đã chốt câu → làm gần như ngay;
    còn chữ tạm → chờ ngắn xem có nói tiếp không («tiếp», «dừng» chờ lâu hơn chút vì hay đi tiếp chữ, vd «tiếp địa»);
    gõ tay / 🎤 bàn phím chờ lâu nhất; lai = nghỉ trước khi mở phiên nghe mới */
@@ -3301,6 +3301,8 @@ async function xuatXlsx(){
     ws4['!cols']=[5,10,16,8,10,12,12,12,14,14].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws4,'Chieu sang')}
   giao(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname('.xlsx'));
 }
+/* bản 59: mã khảo sát → các đoạn XDATA 1000 (≤ 250 ký tự sau mã hoá, không cắt giữa một \U+XXXX); chuỗi rỗng → [] */
+function ksDoan(s,max=250){const o=[];let c='';for(const ch of String(s||'').trim()){const t=dxfTxt(ch);if(c.length+t.length>max){o.push(c);c=''}c+=t}if(c)o.push(c);return o}
 function dxfTxt(s){return String(s).replace(/[^\x20-\x7e]/g,c=>'\\U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'))}
 /* sơ đồ phác → lat/lon gần đúng (ngược geoToXY): dùng cho cột vẽ tay, đường, mốc khi xuất DXF toạ độ thật */
 function xyToGeo(x,y){const g=D.geo,kx=111320*Math.cos(g.lat0*Math.PI/180);return {lat:g.lat0-(y-g.y0)/110574,lon:g.lon0+(x-g.x0)/kx}}
@@ -3333,6 +3335,9 @@ function buildDxf(that){
     .concat(dsDen.length?[...Object.values(DL),['KS_DEN_HONG',1],['KS_DEN_THONG_KE',7]]:[]);
   a(0,'TABLE',2,'LAYER',70,LY.length);for(const [n,c] of LY)a(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS');a(0,'ENDTAB');
   a(0,'TABLE',2,'STYLE',70,1,0,'STYLE',2,'KS',70,0,40,'0.0',41,'1.0',50,'0.0',71,0,42,'1.0',3,'arial.ttf',4,'',0,'ENDTAB');
+  /* bản 59 (Truong 30/11 «khảo sát đã tích vật tư vị trí đó → vào CAD có luôn dữ liệu xuất bảng kê»): mã khảo sát nguyên văn của từng cột đi kèm block cột
+     bằng XDATA ZP_KS_MA (1000 cắt đoạn ≤ 250 ký tự đã mã hoá, không cắt giữa \U+XXXX) → LispcadZP / bảng kê đọc, không đổi giao diện */
+  a(0,'TABLE',2,'APPID',70,1,0,'APPID',2,'ZP_KS_MA',70,0,0,'ENDTAB');
   const line=(x1,y1,x2,y2,ly)=>a(0,'LINE',8,ly,10,f(x1),20,f(y1),30,'0.0',11,f(x2),21,f(y2),31,'0.0');
   const txt=(x,y,h,s,ly)=>a(0,'TEXT',8,ly,10,f(x),20,f(y),30,'0.0',40,h,1,dxfTxt(s),7,'KS');
   const circ=(x,y,r,ly)=>a(0,'CIRCLE',8,ly,10,f(x),20,f(y),30,'0.0',40,r);
@@ -3372,6 +3377,7 @@ function buildDxf(that){
   for(const [n,fn] of Object.entries(BL)){a(0,'BLOCK',8,'0',2,n,70,0,10,'0.0',20,'0.0',30,'0.0',3,n);fn();a(0,'ENDBLK',8,'0')}
   a(0,'ENDSEC',0,'SECTION',2,'ENTITIES');
   const ins=(n,x,y,ly)=>a(0,'INSERT',8,ly,2,n,10,f(x),20,f(y),30,'0.0',41,'1.0',42,'1.0',50,'0.0');
+  const ksXd=s=>{const d=ksDoan(s);if(!d.length)return;a(1001,'ZP_KS_MA');for(const x of d)a(1000,x)};   /* bản 59: ngay sau INSERT cột */
   for(const r of D.roads){
     for(const o of [r.w/2,-r.w/2]){const e=offsetPts(r.pts,o).map(q=>P(q[0],q[1]));for(let i=0;i<e.length-1;i++)line(e[i][0],e[i][1],e[i+1][0],e[i+1][1],'KS_DUONG')}}
   for(const r of D.roads)if(r.ten){const m=roadMid(r),q=P(m[0],m[1]);txt(q[0],q[1]-0.6,'1.5',r.ten,'KS_DUONG')}
@@ -3395,7 +3401,7 @@ function buildDxf(that){
     if(kc)txt((ax+bx)/2,(ay+by)/2+0.4,'1.0',String(kc).replace('.',','),'KS_KHOANG');}
   for(const p of D.poles){const [x,y]=XY[p.id],r=parse(p.code),doi=isDoi(p,r)&&p.shape!=='tba';
     const LC=that&&p.lat==null&&!p.nan?'KS_COT_KHONG_GPS':'';   /* cột vẽ tay không GPS: vòng + ghi chú layer riêng màu cam để kiểm lại */
-    const z=zc[p.id];let w=p.shape==='tba'?R*1.5:doi?R*2:R;ins(z.bl,x,y,z.ly);if(LC)circ(x,y,w+0.8,LC);
+    const z=zc[p.id];let w=p.shape==='tba'?R*1.5:doi?R*2:R;ins(z.bl,x,y,z.ly);ksXd(p.code);if(LC)circ(x,y,w+0.8,LC);
     const tk=p.shape!=='tba'&&tuCS(r);if(tk){const q=tuXY(p,x,y);ins(tk==='moi'?'ZP_TU_CS':'ZP_TU_CS_HT',q[0],q[1],tk==='moi'?'0_ZP_0-TU_CS':'0_ZP_0-TU_CS_Hien_trang')}
     if(p.shape!=='tba'&&!p.le)a(0,'POINT',8,'KS_DIEM',10,f(x),20,f(y),30,'0.0');   /* POINT tâm cột: VVETUYENTUCOT chỉ lấy POINT (không nhầm mốc / TBA làm cột), tên = số cột gần nhất */
     if(NGC.has(p.id))a(0,'POINT',8,'KS_NGOAI_CAP',10,f(x),20,f(y),30,'0.0'),txt(x+w+0.4,y+(LC?4.2:2.6),'1.2','NGOAI_CAP '+(r.so||'?'),'KS_NGOAI_CAP');
