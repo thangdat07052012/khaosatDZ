@@ -169,12 +169,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 #ds-hong.on{background:#E0412F;color:#fff;border-color:#E0412F}
 /* bảng chi tiết cột Hạ / Trung + phím nhanh bên phải (22/11) */
 #qsheet{gap:5px;padding-bottom:10px}
-#qsheet .qtop{gap:4px}#qsheet .qtop .btn{height:32px;padding:0 7px;font-size:12px;flex:0 0 auto}#qsheet .qso{font-size:13px;flex:1 1 auto}
+#qsheet .qtop{gap:3px}#qsheet .qtop .btn{height:30px;padding:0 6px;font-size:12px;flex:0 0 auto;min-width:0}#qsheet .qso{font-size:13px;flex:1 1 auto}
 #qs-chitiet{display:flex;flex-direction:column;gap:5px}#qs-chitiet[hidden]{display:none}
-#qsheet .dsr .k{font-size:11.5px}#qsheet .dsr .btn{height:30px;font-size:12px}#qsheet .dsg{gap:4px}
+#qsheet .dsr .k{font-size:11.5px}#qsheet .dsr .btn{height:28px;font-size:11.5px;padding:0 7px}
+/* bản 56b (Truong 30/11 «fit ô vừa chữ»): ô loại cột / dây rộng theo chữ, không chia đều 5 cột */
+#qsheet .dsg{display:flex;flex-wrap:wrap;gap:4px}#qsheet .qsg button{flex:0 0 auto;width:auto;height:28px;padding:0 8px;border-radius:8px;border-width:1.5px}
+#qsheet .qsg button.on{box-shadow:inset 0 0 0 1.5px var(--fg)}
 .qsg button{height:32px;font:800 11.5px var(--f);color:var(--fg);white-space:nowrap;overflow:hidden}
-.qdd{display:flex;gap:6px;flex-wrap:wrap}
-.qdd button{height:28px;padding:0 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font:700 11.5px var(--f);color:var(--fg)}
+.qdd{display:flex;gap:4px;flex-wrap:wrap}
+.qdd button{height:26px;padding:0 8px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font:700 11.5px var(--f);color:var(--fg)}
 .qdd button.on{background:var(--fg);color:var(--paper);border-color:var(--fg)}
 #qs-nho.on,#qs-thu.on{background:#E0412F;color:#fff;border-color:#E0412F}
 #nhanh{position:absolute;right:6px;top:64px;display:flex;flex-direction:column;gap:4px;z-index:6}
@@ -195,6 +198,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #nhanh .lo{font-size:11px}
 #nhanh .moi{font-size:14px}#nhanh .hop{font-size:11px}#nhanh .htle{font-size:10px}#nhanh .htle.on{background:var(--fg);color:var(--paper)}#nhanh .moc{font-size:13px;color:var(--moc)}#nhanh .moc.on{background:var(--moc);color:#fff;border-color:var(--moc)}
 .mtw{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.mtw:has([data-a^="xa-"],[data-a^="gc-"]){gap:4px}.mtw .btn.sm[data-a^="xa-"],.mtw .btn.sm[data-a^="gc-"]{height:30px;padding:0 7px;font-size:12px}
 .mtw .btn.on{background:var(--fg);color:var(--paper);border-color:var(--fg)}#nhanh .xa{font-size:11px}#nhanh .gcn{font-size:13px}
 #nhanh .mic.on{background:#E0412F;color:#fff;border-color:#E0412F;animation:nhm 1.2s infinite}
 @keyframes nhm{50%{box-shadow:0 0 0 7px rgba(224,65,47,.28)}}
@@ -2582,7 +2586,7 @@ function giongGop(list,them,ghiDe){
 /* 🎤 KHẨU LỆNH ở CUỐI câu nói (07/11): «điền» · «tiếp» (= Tiếp ▸) · «dừng» (= Dừng) · «đoạn mới» · «nói lại» / «xoá câu»
    → {lenh:'dien'|'tiep'|'dung'|'doan'|'xoa'|null, con: phần câu trước lệnh}. Chỉ nhận ở CUỐI câu, có chốt chặn:
    «tiếp địa», «nối tiếp», «trạm dừng», «xã Quảng Điền» không thành lệnh */
-const BAN_APP='kstuyen-56';
+const BAN_APP='kstuyen-57';
 /* 🎤 chờ bao lâu (ms) rồi mới làm khẩu lệnh cuối câu (07/11 rút ngắn ⚑): máy đã chốt câu → làm gần như ngay;
    còn chữ tạm → chờ ngắn xem có nói tiếp không («tiếp», «dừng» chờ lâu hơn chút vì hay đi tiếp chữ, vd «tiếp địa»);
    gõ tay / 🎤 bàn phím chờ lâu nhất; lai = nghỉ trước khi mở phiên nghe mới */
