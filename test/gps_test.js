@@ -447,7 +447,7 @@ console.log('17. Bản vẽ CAD phủ lên: VN-2000 → WGS-84, đọc DXF');
   ok(/fname\('_SoDoPhac\.dxf'\)/.test(html)&&/fname\('_VN2000\.dxf'\)/.test(html),'hai file DXF khác đuôi: _SoDoPhac / _VN2000');
   ok(/return co\?vn\+/.test(html)&&/KHÔNG khớp bản đồ/.test(html),'có GPS: nút VN-2000 đứng đầu, nút phác ghi rõ không khớp bản đồ');
   /* 22/11 bố cục thanh nút Hạ / Trung: 2 cột + lưới hình, không chồng nút Ảnh / CAD */
-  ok(/<div class="nh2"><div class="nhc">\$\{cot\}<i class="nhv"><\/i>\$\{dm\}(<i class="nhv"><\/i>(\$\{xa\+gcn\}<i class="nhv"><\/i>)?\$\{moi\+ht\})?<\/div><div class="nhc">\$\{mic\+doan\+day(\+moc)?\}<i class="nhv"><\/i>\$\{hinh\}(\$\{hop\})?<\/div><\/div>/.test(html)&&/function nhanhDe|function nhanhNe\(\)/.test(html)&&/#mapctl\.trai\{/.test(html),'Hạ / Trung: 2 cột (loại cột | 🎤 ✂ dây ⚑ — ⚑ thêm ở bản 50) + lưới 2×2 nút hình; chồng cụm Ảnh / CAD thì cụm đó sang trái');
+  ok(/trai=`\$\{cot\}<i class="nhv"><\/i>\$\{dm\}/.test(html)&&/innerHTML=mic\+`<div class="nh2"><div class="nhc">\$\{trai\}<\/div><div class="nhc nhchung">\$\{phai\}/.test(html)&&/function nhanhDe|function nhanhNe\(\)/.test(html)&&/#mapctl\.trai\{/.test(html),'Hạ / Trung: 2 cột (loại cột | 🎤 ✂ dây ⚑ — ⚑ thêm ở bản 50) + lưới 2×2 nút hình; chồng cụm Ảnh / CAD thì cụm đó sang trái');
   ok(/khongDay\(\)\?' · không dây':''/.test(html),'đang Không dây: nhãn «Vẽ tiếp từ …» trên bản đồ ghi thêm «· không dây»');
   /* 22/11 đoạn mới đánh lại từ đầu, lộ mới nút riêng, 4 mã dây Hạ / Trung */
   {const S=new Function(html.slice(html.indexOf('const VN=(()=>{'),html.indexOf('/* === HẾT HÀM THUẦN === */'))+';return {soDauMoi}')().soDauMoi;
@@ -604,7 +604,7 @@ console.log('20. Bản 49: đổi Hạ ↔ Trung ngắt nối, ảnh Google 512 
  }
 }
 console.log('21. Bản 50: nút ⚑ Mốc ở thanh phải cả ba phần, chọn tên nhanh, đặt xong về công cụ cũ');
-{ok(/day\+moc\+(gcn\+)?moi\+ht[;+]/.test(html)&&/mic\+doan\+day\+moc\}/.test(html),'thanh phải có ⚑ Mốc ở Chiếu sáng và Hạ / Trung');
+{ok(/const chung=gcn\+moc\+doan\+day\+/.test(html),'thanh phải có ⚑ Mốc ở Chiếu sáng và Hạ / Trung');
  ok(!/prompt\('Tên mốc \(vd: Ngã tư chợ/.test(html)&&/const \[x,y\]=toW\(pt\);mocTen\(x,y\)/.test(html),'đặt mốc mới: bảng chọn tên thay ô gõ prompt');
  if(typeof mocNut==='function'&&typeof document!=='undefined'){
   const D0=D,V0=V,che0=DB.che,g0=DB.mocGan,t0=tool,nh=()=>document.querySelector('#nhanh [data-nh="moc"]'),pn=document.querySelector('#panel');
@@ -638,18 +638,18 @@ console.log('22. Bản 51: cột Làm mới / Hiện trạng (HT gạch chéo nh
   const D0=D,V0=V,che0=DB.che,mb0=DB.moiBut,t0=tool,nh=k=>document.querySelector(`#nhanh [data-nh="${k}"]`);
   try{
    D={id:'thu51',ten:'Thử bản 51',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:0,poles:[],edges:[]};DB.ds.thu51=D;delete DB.moiBut;
-   datChe('ha');ok(moiBut()===false&&!!nh('moi')&&!!nh('ht'),'Hạ áp: mặc định hiện trạng, có nút Mới / HT và HT+');
+   datChe('ha');ok(moiBut()===false&&!!nh('tt')&&!!nh('ht'),'Hạ áp: mặc định hiện trạng, có nút Mới / HT và HT+');
    addPole(0,0,null,null,false,true);addPole(30,0,null,null,false,true);const A=D.poles[0],B=D.poles[1];
    ok(!A.moi&&!B.moi,'cột Hạ áp chấm mới: hiện trạng (không có p.moi)');
    render();ok(document.querySelectorAll('#cv .pole.ht').length===2,'màn hình: 2 cột hiện trạng có lớp gạch chéo');
-   nh('moi').click();ok(moiBut()===true&&DB.moiBut.ha===true,'bấm Mới / HT: Hạ áp chuyển sang làm mới');
+   document.querySelector('#nhanh [data-nh="tt"][data-v="moi"]').click();ok(moiBut()===true&&DB.moiBut.ha===true,'bấm Mới / HT: Hạ áp chuyển sang làm mới');
    addPole(60,0,null,null,false,true);const C=D.poles[2];ok(C.moi===true,'cột chấm sau khi bấm: làm mới');
    render();ok(document.querySelectorAll('#cv .pole.ht').length===2&&document.querySelectorAll('#cv .pole').length>=3,'cột làm mới không gạch chéo');
    ok(zpCot()[C.id].bl==='ZP_COT_BTLT_MOI'&&zpCot()[C.id].ly==='0_ZP_0-COT_Moi'&&zpCot()[A.id].bl==='ZP_COT_TRON_HT','DXF: mới → ZP_COT_BTLT_MOI layer 0-COT_Moi, HT → ZP_COT_TRON_HT');
    moCot(C);hinhNhanh('vuong');ok(C.shape==='vuong'&&zpCot()[C.id].bl==='ZP_COT_VUONG_MOI','□ Vuông: cột đang chọn thành cột vuông (mới → ZP_COT_VUONG_MOI)');
    hinhNhanh('doi');ok(C.doi===true&&zpCot()[C.id].bl==='ZP_COT_VUONG_DOI_MOI','◎ Đôi bấm lần một: cột đôi');hinhNhanh('doi');ok(C.doi===false,'◎ Đôi bấm lần hai: về cột đơn');
    hinhNhanh('tron');ok(C.shape==='tron','○ Tròn: về cột tròn');
-   nh('moi').click();ok(moiBut()===false&&!C.moi,'bấm Mới / HT khi đang mở cột: đổi cả cột đó về hiện trạng');dongDen();
+   document.querySelector('#nhanh [data-nh="tt"][data-v="ht"]').click();ok(moiBut()===false&&!C.moi,'bấm Mới / HT khi đang mở cột: đổi cả cột đó về hiện trạng');dongDen();
    D.active=C.id;const ne=D.edges.length;
    nh('ht').click();ok(tool==='ht'&&htNhanh==='cot','bấm HT+: chờ chạm chỗ cột HT, nhớ công cụ Cột');
    onTap({x:140,y:160},null);const H1=D.poles[3];
@@ -662,7 +662,7 @@ console.log('22. Bản 51: cột Làm mới / Hiện trạng (HT gạch chéo nh
    const dx=buildDxf(false),nP=(dx.match(/POINT\r\n8\r\nKS_DIEM\r\n/g)||[]).length;
    ok(nP===4&&/HT1/.test(dx)&&!new RegExp('0_ZP_TEN_COT\\r\\n(?:[^\\r]*\\r\\n){8}HT1').test(dx),`DXF: POINT KS_DIEM chỉ 4 cột tuyến (đếm ${nP}), cột HT có chữ số nhưng không vào tuyến`);
    ok(/ZP_COT_VUONG_MOI/.test(dx)&&/0_ZP_0-COT_Moi|0_ZP_0-COT_Hien_trang/.test(dx),'DXF có định nghĩa block cột mới');
-   datChe('cs');ok(moiBut()===true&&!!nh('moi')&&!!nh('ht'),'Chiếu sáng: mặc định làm mới, có nút Mới / HT và HT+');
+   datChe('cs');ok(moiBut()===true&&!!nh('tt')&&!!nh('ht'),'Chiếu sáng: mặc định làm mới, có nút Mới / HT và HT+');
    ok(denGan({x:H1.x,y:H1.y},12)!==H1,'GPS Chiếu sáng: không lắp nhầm đèn vào cột HT ngoài tuyến');
    datChe('tt');ok(moiBut()===false,'Trung thế: mặc định hiện trạng');
   }finally{dongDen();htNhanh=null;mocNhanh=null;delete DB.ds.thu51;D=D0;V=V0;if(mb0===undefined)delete DB.moiBut;else DB.moiBut=mb0;DB.che=che0;datChe(che0,true);tool=t0;nutCongCu();veNhanh();saveNow();draw()}
@@ -779,7 +779,7 @@ console.log('26. Bản 55: cột thép hiện trạng (ZP_COT_THEP_HT) + tủ Đ
  }
 }
 console.log('27. Bản 56: nút Xà + Ghi chú nhanh, cột H tự vuông / LT tự tròn, Trung thế LT20, bảng chọn cột gọn + Chi tiết');
-{ok(/tt:\{cot:\['LT12','LT14','LT16','LT18','LT20','2LT12'\]/.test(html)&&/cot\.slice\(0,DB\.che==='tt'\?5:4\)/.test(html),'Trung thế: phím chọn nhanh thêm LT20 (5 loại cột ở thanh phải)');
+{ok(/tt:\{cot:\['LT12','LT14','LT16','LT18','LT20','2LT12'\]/.test(html)&&/cot\.slice\(0,DB\.che==='tt'\?6:5\)/.test(html),'Trung thế: phím chọn nhanh thêm LT20 (5 loại cột ở thanh phải)');
  ok(/<div id="qs-chitiet" hidden>/.test(html)&&/id="qs-giongct"/.test(html)&&/id="qs-ct"/.test(html)&&html.indexOf('id="qs-loai"')>html.indexOf('id="qs-chitiet"'),'bảng chọn cột: dòng chính (Ô nhập, Giống, Xoá, Chi tiết, Xong); loại cột / dây ở phần Chi tiết');
  if(typeof hinhTheoMa==='function'&&typeof document!=='undefined'){
   ok(hinhTheoMa('H7,5')==='vuong'&&hinhTheoMa('2H7,5')==='vuong'&&hinhTheoMa('H12')==='vuong'&&hinhTheoMa('LT8,5')==='tron'&&hinhTheoMa('2LT12')==='tron'&&hinhTheoMa('Cột thép 8m')===''&&hinhTheoMa('')==='','hinhTheoMa: H… vuông, LT… tròn, cột thép / trống giữ nguyên');
@@ -826,6 +826,42 @@ console.log('27. Bản 56: nút Xà + Ghi chú nhanh, cột H tự vuông / LT t
    panel.querySelector('[data-a="gc-xong"]').click();ok(panel.hidden,'Xong: đóng bảng ghi chú');
   }finally{closePanel();dongDen();delete DB.ds.thu56;D=D0;V=V0;
    const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('moiBut',mb0);tra('qChiTiet',qc0);tra('xaGan',xg0);tra('gcGan',gg0);tra('cotBut',cb0);
+   DB.che=che0;datChe(che0,true);saveNow();draw()}
+ }
+}
+console.log('28. Bản 58: cột phải dùng chung cố định, Mới / HT / Thu hồi, 🎤 ô riêng, ký hiệu Đôi, Trung thế đủ hai cột, chấm cột mới mở bảng gọn');
+{ok(/const chung=gcn\+moc\+doan\+day\+/.test(html)&&/innerHTML=mic\+`<div class="nh2">/.test(html),'thanh phải: 🎤 ô riêng trên cùng, cột phải là nút dùng chung');
+ ok(/if\(!im\)\{if\(DB\.che!=='cs'&&!auto\)moCot\(p\);else openSheet\(p\)\}/.test(html),'Hạ / Trung: chấm cột mới mở bảng gọn (luồng tự động, Chiếu sáng giữ ô nhập)');
+ if(typeof ttNhanh==='function'&&typeof document!=='undefined'){
+  const D0=D,V0=V,che0=DB.che,mb0=DB.moiBut,tb0=DB.ttBut,
+    q=s=>document.querySelector('#nhanh '+s),qa=s=>[...document.querySelectorAll('#nhanh '+s)],
+    dau4=()=>qa('.nh2>.nhc:last-child>button').slice(0,4).map(b=>b.dataset.nh).join(),dem=i=>qa(`.nh2>.nhc:nth-child(${i})>button`).length,
+    coTok=(p,t)=>{const f=parse(p.code);return f.dd.concat(f.gc).some(x=>norm(x)===norm(t))};
+  try{
+   D={id:'thu58',ten:'Thử bản 58',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:0,poles:[],edges:[]};DB.ds.thu58=D;delete DB.moiBut;delete DB.ttBut;
+   const o=[];for(const c of ['cs','ha','tt']){datChe(c);o.push(dau4())}
+   ok(o.every(x=>x==='gc,moc,doan,day'),'cột phải ba phần cùng thứ tự ✎ ⚑ ✂ dây: '+o.join(' | '));
+   ok(!!document.querySelector('#nhanh>.mic')&&!document.querySelector('#nhanh .nhc .mic'),'🎤 ô riêng trên cùng, không nằm trong cột');
+   datChe('tt');ok(dem(1)===dem(2)&&!!q('[data-nh="cot"][data-v="2LT12"]')&&!!q('[data-nh="dayma"][data-v="AC150"]')&&!!q('[data-nh="hinh"][data-v="csv"]'),`Trung thế: hai cột kín (trái ${dem(1)}, phải ${dem(2)} nút), có 2LT12, AC150, ⚡ CSV`);
+   datChe('ha');ok(dem(1)===dem(2)&&!q('[data-nh="hinh"][data-v="csv"]'),`Hạ áp: hai cột kín (trái ${dem(1)}, phải ${dem(2)} nút), không có CSV`);
+   ok(ttBut()==='ht'&&q('[data-nh="tt"][data-v="ht"]').classList.contains('on')&&qa('[data-nh="tt"]').length===3,'Hạ áp: ba nút Mới / HT / Thu hồi, mặc định HT sáng');
+   ok(q('[data-nh="hinh"][data-v="doi"] svg').querySelectorAll('circle').length===2,'nút Đôi: ký hiệu hai vòng tròn');
+   addPole(0,0,'tron',null,false,false);const A=D.poles[0];
+   ok(!qsheet.hidden&&sheet.hidden&&denId===A.id&&!editId,'Hạ áp: chấm cột mới mở bảng gọn, không mở ô nhập lớn');
+   ok(q('[data-nh="hinh"][data-v="tron"]').classList.contains('on')&&!q('[data-nh="hinh"][data-v="vuong"]').classList.contains('on'),'nút hình sáng theo cột đang chọn (Tròn)');
+   hinhNhanh('vuong');ok(q('[data-nh="hinh"][data-v="doi"] svg').querySelectorAll('rect').length===2&&q('[data-nh="hinh"][data-v="vuong"]').classList.contains('on'),'cột đang chọn vuông: Vuông sáng, nút Đôi vẽ hai ô vuông');
+   q('[data-nh="tt"][data-v="th"]').click();
+   ok(ttBut()==='th'&&parse(A.code).cotTT[0]==='Nhổ bỏ'&&!A.moi&&DB.ttBut.ha==='th'&&DB.moiBut.ha===false,'bấm Thu hồi khi đang mở cột: cột đó nhổ bỏ, nhớ cho Hạ áp');
+   dongDen();addPole(30,0,null,null,false,true);const B=D.poles[1];render();
+   ok(parse(B.code).cotTT[0]==='Nhổ bỏ'&&!B.moi&&document.querySelectorAll('#cv path.pole.th').length===2,'cột chấm tiếp khi chọn Thu hồi: nhổ bỏ, vẽ dấu ✕ cam');
+   q('[data-nh="tt"][data-v="moi"]').click();addPole(60,0,null,null,false,true);const C=D.poles[2];
+   ok(C.moi===true&&parse(C.code).cotTT[0]!=='Nhổ bỏ'&&moiBut()===true&&DB.moiBut.ha===true,'bấm Mới: cột chấm tiếp làm mới, không nhổ bỏ');
+   moCot(B);q('[data-nh="tt"][data-v="ht"]').click();ok(parse(B.code).cotTT[0]!=='Nhổ bỏ'&&!B.moi&&ttBut()==='ht','bấm HT khi mở cột thu hồi: về hiện trạng');dongDen();
+   datChe('tt');moCot(C);hinhNhanh('csv');ok(coTok(C,'Chống sét van')&&q('[data-nh="hinh"][data-v="csv"]').classList.contains('on'),`Trung thế: ⚡ CSV gắn chống sét van («${C.code}»)`);
+   hinhNhanh('csv');ok(!coTok(C,'Chống sét van'),'bấm lại CSV: bỏ');hinhNhanh('cd');ok(coTok(C,'Cầu dao')&&parse(C.code).dd.some(x=>norm(x)==='CẦUDAO'),'Cầu dao vẫn vào đặc điểm');dongDen();
+   datChe('cs');addPole(90,0,null,null,false,false);ok(!!editId&&!sheet.hidden,'Chiếu sáng: chấm cột mới vẫn mở ô nhập');finishSheet();
+  }finally{dongDen();if(editId)finishSheet();delete DB.ds.thu58;D=D0;V=V0;
+   const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('moiBut',mb0);tra('ttBut',tb0);
    DB.che=che0;datChe(che0,true);saveNow();draw()}
  }
 }
