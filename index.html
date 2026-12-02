@@ -220,6 +220,66 @@ button{font:inherit;color:inherit;cursor:pointer}
 #nhanh .tt small{opacity:1}
 #nhanh .htle{border-style:dashed;border-color:var(--c-ht);color:var(--c-ht);font-size:11px}#nhanh .htle.on{background:var(--c-ht);color:#fff;border-style:solid}
 .btn.armed{background:var(--warn);color:#fff;border-color:var(--warn)}
+/* ===== bản 61: bố trí nút BA CẠNH (body.bt3) — TRÊN #canh-tren · PHẢI #nhanh · DƯỚI #canh-duoi (hai hàng #d1, #d2); mẫu «Kiểu cũ» không có lớp bt3 ===== */
+.tools[hidden],.canh[hidden]{display:none}
+#canh-tren{display:flex;align-items:stretch;gap:5px;padding:5px 6px;background:var(--bg);border-bottom:1px solid var(--line)}
+#canh-tren .che{display:flex;flex:2.2 1 0;min-width:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+#canh-tren .che button{flex:1 1 0;min-width:0;height:36px;border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;font:800 0/1 var(--f);color:var(--fg);padding:0;white-space:nowrap}
+#canh-tren .che button:last-child{border-right:0}
+#canh-tren .che button::after{content:attr(data-ngan);font-size:12.5px;line-height:1}
+#canh-tren .che button.on{background:var(--ink);color:var(--ink-fg)}
+#canh-tren>button{flex:1 1 0;min-width:0;width:auto;height:38px;min-height:0;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--fg);box-shadow:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 15px/1 var(--f);padding:0}
+#canh-tren>button small{display:block;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:0}
+#canh-tren>button.on{background:var(--hi-soft);border-color:var(--hi);border-width:2px}
+#canh-tren>.mic{border-color:#E0412F}#canh-tren>.mic small{color:#E0412F}
+#canh-tren>.mic.on{background:#E0412F;color:#fff;animation:nhm 1.2s infinite}#canh-tren>.mic.on small{color:#fff}
+#canh-duoi{display:flex;flex-direction:column;gap:4px;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.hang{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.hang button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:44px;min-width:0;width:auto;border-radius:11px;border:1.5px solid var(--line);
+  background:var(--paper);color:var(--fg);font:800 15px/1 var(--f);padding:0 1px;white-space:nowrap;overflow:hidden}
+#d2 button{height:52px}
+.hang button small{display:block;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:-.2px;line-height:1.1}
+.hang button i{font-style:normal;font-size:18px;line-height:20px;height:20px;display:flex;align-items:center;justify-content:center;color:var(--fg)}
+.hang button[data-tool],.hang #b-gps{font:600 10px/1.1 var(--f);color:var(--muted)}
+.hang #b-undo{font-size:20px}.hang #b-undo::after{content:'Hoàn tác';font:600 10px/1.1 var(--f);color:var(--muted)}
+.hang button.on{background:var(--hi-soft);border-color:var(--hi);border-width:2px}
+.hang #b-gps{background:var(--ink);border-color:var(--ink);color:var(--ink-fg)}.hang #b-gps i{color:var(--ink-fg)}
+.hang .gcn{background:var(--hi-soft);border-color:var(--hi)}
+.hang .moc{color:var(--moc)}.hang .moc.on{background:var(--moc);color:#fff;border-color:var(--moc)}.hang .moc.on small{color:#fff}
+.hang .xoa{color:var(--warn)}.hang .xoa small{color:var(--warn)}
+.hang .xoa.armed{background:var(--warn);color:#fff;border-color:var(--warn)}.hang .xoa.armed small{color:#fff;font-weight:800}
+.hang svg.ic{display:block;width:24px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7}.hang svg.ic .icf{fill:currentColor;stroke:none}
+.hang [data-v="tba"] .ic{color:var(--c-moi)}
+.hang button[data-n]:not([data-n=""])::before{content:attr(data-n);position:absolute;top:0;right:0;min-width:14px;height:14px;border-radius:0 9px 0 8px;background:var(--fg);color:var(--paper);
+  font:800 9.5px/14px var(--f);text-align:center;padding:0 3px;box-sizing:border-box}
+.hang .ic-den{min-width:0;padding:0 3px;font-size:10.5px}
+/* cạnh phải: bám đáy, nút 40 × 36 (bản 60: 34 × 26); máy thấp thì nhanhCo() hạ --nhh cho vừa chiều cao vùng bản đồ */
+body.bt3 #nhanh{top:auto;bottom:6px;--nhh:36px}
+body.bt3 #nhanh .nh2{align-items:flex-end}
+body.bt3 #nhanh button{width:40px;min-height:0;height:var(--nhh);font-size:10.5px;border-radius:9px;margin-top:0;overflow:hidden}
+body.bt3 #nhanh small{font-size:8px}
+body.bt3 #nhanh .phu{font-size:11px}body.bt3 #nhanh .hinh{font-size:15px}body.bt3 #nhanh .htle small{font-size:7px}
+body.bt3 #nhanh .dm{font-size:10.5px}
+body.bt3 #nhanh .hinh+button:not(.hinh){margin-top:0}
+body.bt3 #mapctl{display:none}
+body.bt3 #status{right:100px}
+/* thẻ cột đang chọn (góc trên trái) — thay bảng cột tự mở */
+#status .pill.the{background:var(--paper);color:var(--fg);border:2px solid var(--hi);font-weight:800;font-size:14px;padding:3px 4px 3px 12px;box-shadow:0 2px 10px rgba(0,0,0,.22);max-width:100%}
+#status .pill.the>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#status .pill.the button{background:var(--hi-soft);color:var(--fg);height:28px;font-size:12.5px;flex:0 0 auto;white-space:nowrap}
+/* bảng Chi tiết / đèn / đường mở PHÍA TRÊN cạnh dưới — không che nút */
+body.bt3 #qsheet,body.bt3 #dsheet,body.bt3 #rsheet{bottom:var(--duoi,0px)}
+body.bt3 #qsheet{max-height:calc(100% - var(--duoi,0px) - 150px);overflow-y:auto;overscroll-behavior:contain}
+body.bt3 #qs-giongct,body.bt3 #qs-xoa,body.bt3 #qs-ct{display:none}
+.q61{display:none}body.bt3 .q61{display:flex}
+#qs-61{flex-direction:column;gap:5px}
+.qgc{flex-wrap:wrap;gap:4px;align-items:center}
+.qgc .gct{display:inline-flex;align-items:center;gap:4px;background:var(--hi-soft);border:1.5px solid var(--hi);border-radius:999px;padding:0 3px 0 9px;min-height:28px;font:700 12px var(--f);max-width:100%}
+.qgc .gct button{width:22px;height:22px;border-radius:50%;border:0;background:var(--fg);color:var(--paper);font:800 11px var(--f);padding:0;flex:0 0 auto}
+.qgc .gcm{height:28px;padding:0 10px;border-radius:999px;border:1.5px dashed var(--muted);background:transparent;font:700 12px var(--f);color:var(--fg)}
+#qsheet .qn button{width:34px;height:30px;font-size:18px}#qsheet .qn b{min-width:30px;font-size:13.5px;padding:0 2px}
+#qs-61 .qdd{flex:1 1 0;min-width:0}
 .sact{flex:0 0 auto;background:var(--bg);display:flex;gap:6px;padding:6px 0 calc(8px + env(safe-area-inset-bottom,0px))}
 .sact .btn{flex:1;padding:0 6px}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex:0 0 auto}
@@ -302,9 +362,10 @@ label.btn{display:flex;align-items:center;justify-content:center}
   <button id="b-table" class="ib" aria-label="Bảng cột">▤</button>
   <button id="b-export" class="ib pri">Xuất</button>
 </header>
+<div id="canh-tren" class="canh" hidden aria-label="Phần khảo sát và nhìn bản đồ"></div>
 <div id="stage"><canvas id="nen" aria-hidden="true"></canvas><svg id="cv" role="img" aria-label="Sơ đồ tuyến"></svg><svg id="meo" aria-hidden="true"></svg><div id="nenattr" hidden></div><div id="mapctl"><button id="b-nen" class="mb" aria-label="Ảnh vệ tinh: chạm bật / tắt, giữ lâu: nguồn ảnh, độ đậm, dời ảnh" aria-pressed="false"><span>🛰</span><small>Ảnh</small></button><button id="b-cad" class="mb" aria-label="Bản vẽ CAD .dxf: nạp, ẩn / hiện, lớp, dời"><span>📐</span><small>CAD</small></button><button id="b-fit" class="mb" aria-label="Xem toàn bộ tuyến"><span>⤢</span><small>Xem hết</small></button></div><div id="nhanh" aria-label="Phím nhanh"></div><div id="status"></div></div>
 <nav class="tools" aria-label="Công cụ">
-  <div class="che" role="group" aria-label="Phần khảo sát"><button data-che="cs">💡 Chiếu sáng</button><button data-che="ha" class="on">Hạ áp</button><button data-che="tt">Trung thế</button></div>
+  <div class="che" role="group" aria-label="Phần khảo sát"><button data-che="cs" data-ngan="💡 CS">💡 Chiếu sáng</button><button data-che="ha" class="on" data-ngan="Hạ áp">Hạ áp</button><button data-che="tt" data-ngan="Trung">Trung thế</button></div>
   <button data-tool="den" data-den="L60" aria-label="Đèn LED 60W"><i><span class="ic-den L60">60W</span></i>LED</button>
   <button data-tool="den" data-den="L100" aria-label="Đèn LED 100W"><i><span class="ic-den L100">100W</span></i>LED</button>
   <button data-tool="den" data-den="L150" aria-label="Đèn LED 150W"><i><span class="ic-den L150">150W</span></i>LED</button>
@@ -318,6 +379,8 @@ label.btn{display:flex;align-items:center;justify-content:center}
   <button data-tool="noi" class="ha"><i>╱</i>Nối dây</button>
   <button id="b-gps"><i>⌖</i><span id="gps-lab">GPS</span></button>
 </nav>
+<nav id="canh-duoi" class="canh" hidden aria-label="Thao tác"><div id="d1" class="hang"></div><div id="d2" class="hang"></div></nav>
+<div id="kho-nut" hidden></div>
 <section id="sheet" class="sheet" hidden aria-label="Nhập cột">
   <button id="sh-grip" class="grip" type="button" aria-label="Thu gọn hoặc mở rộng ô nhập"><span></span><em id="sh-sum"></em></button>
   <div class="shh">
@@ -361,14 +424,22 @@ label.btn{display:flex;align-items:center;justify-content:center}
 <section id="qsheet" class="sheet" hidden aria-label="Chi tiết cột">
   <!-- bản 56 (Truong 30/11): dòng chính gọn; loại cột / dây / đặc điểm / nhổ / thu ở «Chi tiết» (nhớ lần mở trước) -->
   <div class="shh qtop"><b id="ds-so2" class="qso"></b>
-    <button id="qs-cot" class="btn sm" type="button" aria-label="Mở ô nhập cột đầy đủ">Ô nhập</button><button id="qs-giongct" class="btn sm" type="button" aria-label="Giống cột trước: chép loại cột, dây, hình (trừ số, khoảng, ghi chú)">⧉ Giống</button><button id="qs-xoa" class="btn sm danger" type="button">Xoá</button><button id="qs-ct" class="btn sm" type="button" aria-expanded="false">Chi tiết ▾</button><button id="qs-ok" class="btn sm pri" type="button">Xong</button></div>
+    <button id="qs-anh" class="btn sm q61" type="button" aria-label="Chụp ảnh cột đang chọn">📷 Ảnh<span id="qs-anh-n"></span></button><button id="qs-cot" class="btn sm" type="button" aria-label="Mở ô nhập cột đầy đủ">Ô nhập</button><button id="qs-giongct" class="btn sm" type="button" aria-label="Giống cột trước: chép loại cột, dây, hình (trừ số, khoảng, ghi chú)">⧉ Giống</button><button id="qs-xoa" class="btn sm danger" type="button">Xoá</button><button id="qs-ct" class="btn sm" type="button" aria-expanded="false">Chi tiết ▾</button><button id="qs-ok" class="btn sm pri" type="button">Xong</button></div>
   <div id="qs-chitiet" hidden>
+    <div id="qs-gc" class="qgc q61"></div>
     <div class="dsr"><button id="qs-prev" class="btn sm" type="button" aria-label="Cột trước">◀</button><span class="k">Loại cột — chạm để đổi</span><span class="grow"></span><button id="qs-next" class="btn sm" type="button" aria-label="Cột sau">▶</button></div>
     <div id="qs-loai" class="dsg qsg"></div>
     <div class="dsr"><span class="k">Dây</span><span class="grow"></span><button id="qs-giong" class="btn sm" type="button">⧉ Dây giống cột trước</button></div>
     <div id="qs-day" class="dsg qsg"></div>
     <div id="qs-dd" class="qdd"></div>
     <div class="dsr"><button id="qs-nho" class="btn sm" type="button">Nhổ bỏ cột</button><button id="qs-thu" class="btn sm" type="button">Thu hồi dây</button><button id="qs-cap" class="btn sm" type="button">Hạ thế</button></div>
+    <div id="qs-61" class="q61">
+      <div class="dsr"><span class="k">Số cột</span><span class="dsn qn"><button type="button" data-q="so" data-d="-1" aria-label="Số cột bớt 1">−</button><b id="qs-so"></b><button type="button" data-q="so" data-d="1" aria-label="Số cột thêm 1">+</button></span><span class="k">Khoảng</span><span class="dsn qn"><button type="button" data-q="kc" data-d="-1" aria-label="Khoảng cột bớt 1 m">−</button><b id="qs-kc"></b><button type="button" data-q="kc" data-d="1" aria-label="Khoảng cột thêm 1 m">+</button></span></div>
+      <div class="dsr"><span class="k">Thay cột →</span><div id="qs-cott" class="qdd"></div></div>
+      <div class="dsr"><span class="k">Thay dây →</span><div id="qs-dayt" class="qdd"></div></div>
+      <div class="dsr qha"><span class="k">Sau công tơ</span><div id="qs-sau" class="qdd"></div></div>
+      <div class="dsr qha"><span class="k">Hòm H1</span><span class="dsn qn"><button type="button" data-q="h1" data-d="-1" aria-label="Hòm H1 bớt 1">−</button><b id="qs-h1">0</b><button type="button" data-q="h1" data-d="1" aria-label="Hòm H1 thêm 1">+</button></span><span class="k">Tủ công tơ</span><span class="dsn qn"><button type="button" data-q="tuMoi" data-d="-1" aria-label="Tủ công tơ bớt 1">−</button><b id="qs-tu">0</b><button type="button" data-q="tuMoi" data-d="1" aria-label="Tủ công tơ thêm 1">+</button></span></div>
+    </div>
   </div>
 </section>
 <section id="panel" hidden></section>
@@ -840,7 +911,7 @@ let gpsMCu=null;   /* màu chấm GPS lúc dựng thanh trạng thái lần cu�
 /* đang đo GPS (4 lần / giây): chỉ đổi chữ, đổi màu mới dựng lại thanh trạng thái — không dựng lại sơ đồ */
 function gpsPill(){if(!gpsM)return;const g=gpsTxt(),el=$('#gps-t');if(!el||g.m!==gpsMCu){status();return}el.textContent=g.h}
 function status(){
-  const a=activeP(),ed=editId&&byId(editId);let h='';
+  const a=activeP(),ed=editId&&byId(editId),pc=boTri()==='ba'&&denId&&dsheet.hidden&&byId(denId);let h='';   /* pc (bản 61) = cột đang chọn → thẻ góc trên trái */
   if(tool==='noi')h=`<span class="pill solo">${noiA?'Chạm cột thứ hai để nối / bỏ nối':'Nối dây: chạm cột thứ nhất'}</span>`;
   else if(tool==='chon')h=`<span class="pill solo">Kéo cột, mốc để dời · chạm cột để sửa</span>`;
   else if(tool==='ht')h=`<span class="pill">HT+ Chạm chỗ cột hiện trạng<button data-st="hx">Thôi</button></span>`;
@@ -851,6 +922,7 @@ function status(){
   else if(tool==='den'){const c=denDem(D.poles),k=DB.denBut||'L100';
     h=`<span class="pill solo">${k==='hong'?'Chạm đèn: đánh / bỏ hỏng':'Chạm trống: thêm đèn · chạm đèn: sửa / xoá'} · ${c.tong} đèn${c.tong?` (60W ${c.L60} · 100W ${c.L100} · 150W ${c.L150} · 200W ${c.L200} · SĐ ${c.SD} · hỏng ${c.hong})`:''}</span>`}
   else if(ed&&ed.auto)h=`<span class="pill solo">Cột tự đặt thẳng tuyến — chạm chỗ khác để dời tới đó</span>`;
+  else if(pc)h='';
   else if(a){const so=parse(a.code).so;h=`<span class="pill solo">${so?'Vẽ tiếp từ '+esc(so):'Vẽ tiếp từ cột chưa đánh số'}${khongDay()?' · không dây':''}</span>`}
   else h=`<span class="pill solo">${D.poles.length?(D.doanMoi==='lo'?'Lộ mới (cùng tủ) — đèn sau không nối':D.doanMoi?'Đoạn mới — đánh lại từ đầu, cột sau không nối':'Đoạn mới — cột sau không nối'):'Chạm lên bảng để đặt cột đầu tiên'}</span>`;
   if(cadDoi&&cadMuc(cadDoi)){const c=cadMuc(cadDoi),l=c.lech||[0,0],m=v=>vn1(Math.abs(v));
@@ -860,6 +932,8 @@ function status(){
   gpsMCu=null;
   if(gpsM){const g=gpsTxt();gpsMCu=g.m;h+=`<span class="pill" id="gps-pill">${g.m?`<span class="qdot q-${g.m}"></span>`:''}<span id="gps-t">${esc(g.h)}</span><button data-st="gstop">${gpsM.ds.length?'Dừng sớm':'Huỷ'}</button></span>`;
     if(g.m==='do')h+=`<span class="pill solo nhac">${GPS_NHAC}</span>`}
+  if(pc){const f=parse(pc.code);
+    h=`<span class="pill the" data-st="ct"><b>${esc([f.so||'Cột chưa số',f.cotHT[0],f.dayHT[0]].filter(Boolean).join(' · '))}</b><button data-st="ct" aria-expanded="${!qsheet.hidden}" aria-label="Chi tiết cột đang chọn">${qsheet.hidden?'Chi tiết ▾':'Đóng ▴'}</button></span>`+h}
   $('#status').innerHTML=h;
 }
 function persistView(){D.view={s:V.s,tx:V.tx,ty:V.ty};clearTimeout(viewT);viewT=setTimeout(luuView,400)}
@@ -1267,11 +1341,12 @@ function onTap(pt,h){
   if(tool==='ht'){const [x,y]=toW(pt);htThem(x,y);return}
   if(tool==='moc'){const [x,y]=toW(pt);mocTen(x,y);return}
   if((!h||h.ten===undefined)&&(tool==='cot'||tool==='chon')){const sp=hitSpan(pt,h);if(sp){nhapKcThat(sp);return}}
-  if(h&&h.ten===undefined){if(h.id!==editId)dropAuto();chamChon=h.id;const q=byId(h.id);if(q&&(DB.che!=='cs'||q.le)){moCot(q);return}datAct(q||h);save();openSheet(q||h);return}
+  if(h&&h.ten===undefined){if(h.id!==editId)dropAuto();chamChon=h.id;const q=byId(h.id);if(q&&(DB.che!=='cs'||q.le)){if(boTri()==='ba'&&denId===q.id&&qsheet.hidden)chiTietMo();else moCot(q);return}datAct(q||h);save();openSheet(q||h);return}
   if(tool==='chon'){finishSheet();dongDen();return}
   const [wx,wy]=toW(pt),q=snapToRoad(wx,wy),ed=editId&&byId(editId);
   if(ed&&ed.auto){snap();ed.x=q.x;ed.y=q.y;save();draw();return}
-  const kb=cotBut();if(kb){cotNhanh(q.x,q.y,null,kb);return}if(denId){dongDen();return}
+  const kb=cotBut();if(kb){cotNhanh(q.x,q.y,null,kb);return}
+  if(denId){if(boTri()!=='ba'){dongDen();return}if(!qsheet.hidden){chiTietDong();return}}   /* bản 61: không còn nút Xong — chạm chỗ trống là chấm cột tiếp (đang mở Chi tiết thì chỉ đóng bảng) */
   addPole(q.x,q.y);
 }
 
@@ -1342,7 +1417,7 @@ function xoaCotNoi(p){const so=parse(p.code).so||'',ke=D.edges.filter(([a,c])=>a
   clearTimeout(qXoaT);qXoaT=null;denId=null;dsheet.hidden=true;qsheet.hidden=true;save();draw();toast(`Đã xoá cột ${so}`+(ke.length===2?' — nối lại dây hai bên':''))}
 function denSang(d,loc=denCo,ve=veDen){const o=sorted(),i=o.findIndex(q=>q.id===denId);if(i<0)return;
   for(let j=i+d;j>=0&&j<o.length;j+=d)if(loc(o[j])){const q=byId(o[j].id);denId=q.id;datAct(q);ve();
-    const sx=q.x*V.s+V.tx,sy=q.y*V.s+V.ty,visH=Math.max(window.innerHeight-(qsheet.hidden?dsheet:qsheet).offsetHeight-stage.getBoundingClientRect().top,120);
+    const sx=q.x*V.s+V.tx,sy=q.y*V.s+V.ty,visH=Math.max(window.innerHeight-(qsheet.hidden?dsheet:qsheet).offsetHeight-$('#canh-duoi').offsetHeight-stage.getBoundingClientRect().top,120);
     if(sx<50||sx>W-50||sy<50||sy>visH-50){V.tx+=W/2-sx;V.ty+=visH/2-sy;persistView()}draw();return}
   toast(loc===denCo?(d>0?'Đây là đèn cuối':'Đây là đèn đầu'):(d>0?'Đây là cột cuối':'Đây là cột đầu'))}
 $('#ds-prev').addEventListener('click',()=>denSang(-1));$('#ds-next').addEventListener('click',()=>denSang(1));
@@ -1406,7 +1481,7 @@ function nutMaGoc(){const c=DB.che==='tt'?'tt':'ha';nutSua=null;closePanel();if(
   veNhanh();toast(`Nút cột / dây ${c==='tt'?'Trung thế':'Hạ áp'} về mặc định`)}
 function cotBut(){return DB.che==='cs'?'':(DB.cotBut||{})[DB.che]||''}
 function dayBut(){return DB.che==='cs'?'':(DB.dayBut||{})[DB.che]||''}
-function moCot(p){if(editId)finishSheet();rsheet.hidden=true;dsheet.hidden=true;denId=p.id;datAct(p);qsheet.hidden=false;veCot();hopSoVe();draw()}
+function moCot(p){if(editId)finishSheet();rsheet.hidden=true;dsheet.hidden=true;denId=p.id;datAct(p);if(boTri()!=='ba')qsheet.hidden=false;veCot();hopSoVe();draw()}   /* bản 61: mẫu ba cạnh không tự mở bảng — cột đang chọn hiện ở thẻ */
 function veCot(){const p=denId&&byId(denId);if(!p){dongDen();return}
   const f=parse(p.code),N=nhanhCua(),cot=f.cotHT[0]||'',day=f.dayHT[0]||'',L=(a,v)=>(a=a.slice(0,5),v&&!a.some(x=>norm(x)===norm(v))?[v,...a.slice(0,4)]:a);
   const chip=(a,v)=>L(a,v).map(x=>`<button type="button" data-v="${esc(x)}" class="${v&&norm(x)===norm(v)?'on':''}">${esc(x)}</button>`).join('');
@@ -1419,7 +1494,7 @@ function veCot(){const p=denId&&byId(denId);if(!p){dongDen();return}
   $('#qs-giong').disabled=!(tr&&parse(tr.code).dayHT.length);
   {const b=$('#qs-cap'),c=capCua(p,f);b.hidden=!c;b.classList.toggle('on',c==='tt');b.textContent=c==='tt'?'◎ Trung thế':'○ Hạ thế';
     b.setAttribute('aria-label',`Cột đang là ${c==='tt'?'TRUNG THẾ (viền 2 vòng)':'HẠ THẾ (viền 1 vòng)'} — chạm để đổi`)}
-  const x=$('#qs-xoa');x.classList.remove('armed');x.textContent='Xoá';$('#qs-giongct').disabled=!cotTruoc(p);qsChiTiet()}
+  const x=$('#qs-xoa');x.classList.remove('armed');x.textContent='Xoá';$('#qs-giongct').disabled=!cotTruoc(p);qsChiTiet();veCot61(p,f)}
 function cotSua(fn,m){const p=denId&&byId(denId);if(!p)return;const f=parse(p.code),cu=f.cotHT[0]||'';fn(f);const c=chuanHoa(codeOf(f)),
     sh=norm(cu)!==norm(f.cotHT[0]||'')?hinhTheo(p.shape,f.cotHT[0]):p.shape;if(c===p.code&&sh===p.shape)return;
   snap();p.code=c;p.shape=sh;p.auto=false;save();draw();veCot();if(m)toast((f.so||'Cột')+': '+m)}
@@ -1436,16 +1511,63 @@ $('#qs-thu').addEventListener('click',()=>cotSua(f=>{f.dayTT[0]=f.dayTT[0]==='Th
 $('#qs-giong').addEventListener('click',()=>{const p=byId(denId),tr=p&&p.from&&byId(p.from);if(tr)cotSua(f=>{f.dayHT=parse(tr.code).dayHT.slice()},'dây giống cột trước')});
 $('#qs-cap').addEventListener('click',()=>{const p=byId(denId),c=p&&capCua(p);if(!c)return;snap();p.cap=c==='tt'?'ha':'tt';save();draw();veCot();
   toast(`${parse(p.code).so||'Cột'}: ${p.cap==='tt'?'TRUNG THẾ — viền 2 vòng':'HẠ THẾ — viền 1 vòng'}`)});
-$('#qs-ok').addEventListener('click',dongDen);
+$('#qs-ok').addEventListener('click',()=>boTri()==='ba'?chiTietDong():dongDen());
 $('#qs-cot').addEventListener('click',()=>{const p=byId(denId);dongDen();if(p){datAct(p);save();openSheet(p)}});
 $('#qs-xoa').addEventListener('click',e=>{const b=e.currentTarget,p=byId(denId);if(!p)return;
   if(!qXoaT){b.classList.add('armed');b.textContent='Xoá thật?';qXoaT=setTimeout(()=>{qXoaT=null;b.classList.remove('armed');b.textContent='Xoá'},3000);return}
   clearTimeout(qXoaT);qXoaT=null;xoaCotNoi(p)});
 $('#qs-prev').addEventListener('click',()=>denSang(-1,()=>true,veCot));$('#qs-next').addEventListener('click',()=>denSang(1,()=>true,veCot));
 $('#qs-ct').addEventListener('click',()=>{DB.qChiTiet=!DB.qChiTiet;saveNow();qsChiTiet()});
-$('#qs-giongct').addEventListener('click',()=>{const p=byId(denId),src=p&&cotTruoc(p);if(!src){toast('Chưa có cột trước để chép');return}
+function cotGiong(p){const src=p&&cotTruoc(p);if(!src){toast('Chưa có cột trước để chép');return}
   const r=parse(src.code),f=parse(p.code);snap();p.code=chuanHoa(codeOf({...r,so:f.so,kc:f.kc,dd:f.dd,gc:f.gc}));
-  if(src.shape!=='tba'){p.shape=src.shape;p.doi=!!src.doi}p.auto=false;save();draw();veCot();toast(`${f.so||'Cột'}: giống cột ${r.so||'trước'} (trừ số, khoảng, ghi chú)`)});
+  if(src.shape!=='tba'){p.shape=src.shape;p.doi=!!src.doi}p.auto=false;save();draw();if(denId===p.id)(dsheet.hidden?veCot:veDen)();toast(`${f.so||'Cột'}: giống cột ${r.so||'trước'} (trừ số, khoảng, ghi chú)`)}
+$('#qs-giongct').addEventListener('click',()=>cotGiong(byId(denId)));
+/* ===== bản 61 — bảng «Chi tiết» của cột đang chọn (mẫu ba cạnh): mở phía trên cạnh dưới nên không che nút. Thêm: ghi chú dạng thẻ ✕,
+   Số cột ±, Khoảng ±, 📷 Ảnh, Thay cột, Thay dây, Sau công tơ, Hòm H1, Tủ công tơ (trước chỉ ô nhập lớn mới sửa được) ===== */
+let anhCho=null,maHoiK=null;
+const MA_HOI={cotTT:['Thay cột','cot','LT10'],dayTT:['Thay dây','day','ABC4x95'],sau:['Dây sau công tơ','sau','CXV2x6']};
+function veCot61(p,f){const ba=boTri()==='ba';$('#qs-ok').textContent=ba?'Đóng ▾':'Xong';if(!ba)return;
+  const N=nhanhCua(),dd=N.dd.map(norm),gc=gcTach(f,true).vang.filter(x=>!dd.includes(norm(x))),tt=capCua(p,f)==='tt';
+  $('#qs-gc').innerHTML=gc.map(x=>`<span class="gct"><span>${esc(x)}</span><button type="button" data-x="${esc(x)}" aria-label="Xoá ghi chú ${esc(x)}">✕</button></span>`).join('')
+    +'<button type="button" class="gcm" data-x="+" aria-label="Thêm ghi chú cho cột đang chọn">+ Ghi chú</button>';
+  const kc=f.kc===''||f.kc==null||isNaN(f.kc)?'':String(f.kc).replace('.',',');
+  $('#qs-so').textContent=f.so||'—';$('#qs-kc').textContent=kc?kc+' m':'—';$('#qs-h1').textContent=f.h1||0;$('#qs-tu').textContent=f.tuMoi||0;
+  const ch=(ds,v)=>{ds=ds.slice(0,3);if(v&&!ds.some(x=>norm(x)===norm(v)))ds=[v,...ds.slice(0,2)];
+    return ds.map(x=>`<button type="button" data-v="${esc(x)}" class="${v&&norm(x)===norm(v)?'on':''}">${esc(x)}</button>`).join('')+'<button type="button" data-v="?">Khác…</button>'};
+  $('#qs-cott').innerHTML=ch(N.cot,f.cotTT[0]==='Nhổ bỏ'?'':f.cotTT[0]||'');$('#qs-dayt').innerHTML=ch(N.day,f.dayTT[0]==='Thu hồi'?'':f.dayTT[0]||'');
+  $('#qs-sau').innerHTML=ch(['CXV2x6','CXV2x10','CXV4x10'],f.sau[0]||'');
+  for(const e of document.querySelectorAll('#qs-61 .qha'))e.style.display=tt?'none':'';   /* sau công tơ, hòm H1, tủ công tơ: chỉ cột hạ thế */
+  const id=p.id;try{ANH.cuaCot(id).then(a=>{if(denId===id)$('#qs-anh-n').textContent=a.length?' '+a.length:''}).catch(()=>{})}catch(e){}}
+$('#qs-gc').addEventListener('click',e=>{const b=e.target.closest('[data-x]'),p=b&&byId(denId);if(!p)return;
+  if(b.dataset.x==='+'){gcMoCot(p.id);return}
+  if(cotTok(p.id,b.dataset.x)===false)baoNut(`${parse(p.code).so||'Cột'}: bỏ ghi chú «${b.dataset.x}»`,[['lui','↶ Hoàn tác']])});
+$('#qs-61').addEventListener('click',e=>{const b=e.target.closest('[data-q]'),p=b&&byId(denId);if(!p)return;const q=b.dataset.q,d=+b.dataset.d,f0=parse(p.code);
+  if(q==='so'){const w=String(f0.so||'').trim().split(/\s+/),s=parseSo(w[0]);
+    if(!s||s.num+d<0){toast('Số cột này không có phần số để tăng / giảm — sửa ở Ô nhập');return}
+    w[0]=s.pre+String(s.num+d).padStart(s.w,'0');cotSua(f=>{f.so=w.join(' ')},'đổi từ số '+f0.so);return}
+  if(q==='kc'){const k=Math.round(((+f0.kc||0)+d)*10)/10;cotSua(f=>{f.kc=k>0?k:''},k>0?`khoảng cột ${String(k).replace('.',',')} m`:'bỏ khoảng cột');return}
+  const n=Math.max(0,(f0[q]||0)+d),ten=q==='h1'?'hòm H1':'tủ công tơ';if(n===(f0[q]||0)){toast(`${f0.so||'Cột'}: chưa có ${ten}`);return}
+  cotSua(f=>{f[q]=n},n?`${ten} × ${n}`:`không còn ${ten}`)});
+/* Thay cột / Thay dây / Sau công tơ: chạm mã = đặt, chạm lại = bỏ; «Khác…» mở bảng chọn + ô gõ mã */
+function thayDat(k,v){const p=byId(denId),T=MA_HOI[k];if(!p)return;if(v==='?'){maHoi(k);return}const f0=parse(p.code);
+  if(k!=='sau'&&!(k==='cotTT'?f0.cotHT[0]:f0.dayHT[0])){toast(`Chọn ${k==='cotTT'?'loại cột':'dây'} hiện có trước rồi mới ghi ${T[0].toLowerCase()}`);return}
+  const bo=norm((k==='sau'?f0.sau[0]:f0[k][0])||'')===norm(v);
+  cotSua(f=>{if(k==='sau'){if(bo)f.sau.shift();else f.sau[0]=v}else f[k][0]=bo?'':v},(bo?'bỏ ':'')+T[0].toLowerCase()+' '+v)}
+qChon('#qs-cott',v=>thayDat('cotTT',v));qChon('#qs-dayt',v=>thayDat('dayTT',v));qChon('#qs-sau',v=>thayDat('sau',v));
+function maHoi(k){const p=byId(denId),T=MA_HOI[k];if(!p||!T)return;maHoiK=k;const B=capCua(p)==='tt'?{...BASE,...BASE_TT}:BASE;
+  panel.innerHTML=`<div class="pin">
+    <div class="row" style="align-items:center"><h2 style="flex:1 1 auto">${T[0]} — cột ${esc(parse(p.code).so||'đang chọn')}</h2><button class="btn" data-a="close" style="flex:0 0 auto">Bỏ</button></div>
+    <div class="mtw">${B[T[1]].map(x=>`<button class="btn sm" data-a="mh-chon" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <div class="row"><input id="mh-ten" class="rin" placeholder="Mã khác, vd: ${T[2]}" autocomplete="off" autocapitalize="characters" enterkeyhint="done"><button class="btn pri" data-a="mh-dat" style="flex:0 0 auto">Đặt</button></div>
+    <div class="row"><button class="btn sm" data-a="mh-chon" data-t="" style="flex:0 0 auto">Bỏ ${T[0].toLowerCase()}</button></div>
+  </div>`;panel.hidden=false}
+function maHoiDat(v){const k=maHoiK,T=MA_HOI[k],p=byId(denId);if(!T||!p){maHoiK=null;closePanel();return}
+  let t=String(v||'').replace(/[;>→]/g,'').trim();
+  if(t){const tok=(chuanHoa('0;'+(k==='sau'?'S:':'')+t+';').split(';')[1]||'').trim();t=k==='sau'?tok.replace(SAU_RE,'').trim():tok;
+    if(k!=='sau'&&(kindOf(t)!==T[1]||/^(NHỔBỎ|THUHỒI)$/.test(norm(t)))){toast(`«${t}» không phải mã ${T[1]==='day'?'dây — vd ABC4x95, AC70':'cột — vd LT10, H7,5'}`);return}}
+  maHoiK=null;closePanel();
+  cotSua(f=>{if(k==='sau'){if(t)f.sau[0]=t;else f.sau.shift()}else f[k][0]=t},t?T[0].toLowerCase()+' '+t:'bỏ '+T[0].toLowerCase())}
+$('#qs-anh').addEventListener('click',()=>{if(!denId||!byId(denId))return;anhCho=denId;$('#anh-in').value='';$('#anh-in').click()});
 /* ===== bản 56 (Truong 30/11) =====
    - hình cột theo mã: H… vuông, LT / BT / NPC tròn — chỉ khi loại cột đổi và cột đang là tròn / vuông (không đụng cột CS, TBA);
      ⚑ cột đã vẽ trước bản 56 giữ hình cũ tới khi đổi loại cột
@@ -1469,7 +1591,7 @@ const GC_NH={ht:['Nghiêng','Nứt','Gãy','Trong ngõ','Ruộng','Vườn','Vư
   cs:['Nghiêng','Nứt','Gãy','Trong ngõ','Vướng cây','Sát nhà','Tủ bù','Tủ ĐKCS HT','Tủ ĐKCS mới','Tiếp địa','Hộp đấu dây','Chống sét']};
 let xaCot=null,gcCot=null;
 function cotTruoc(p){if(!p)return null;const o=sorted();return (p.from&&byId(p.from))||o[o.indexOf(p)-1]||null}
-function qsChiTiet(){const m=!!DB.qChiTiet,b=$('#qs-ct');$('#qs-chitiet').hidden=!m;b.textContent=m?'Gọn ▴':'Chi tiết ▾';b.setAttribute('aria-expanded',m)}
+function qsChiTiet(){const m=boTri()==='ba'||!!DB.qChiTiet,b=$('#qs-ct');$('#qs-chitiet').hidden=!m;b.textContent=m?'Gọn ▴':'Chi tiết ▾';b.setAttribute('aria-expanded',m)}
 function cotTok(id,tok){const p=byId(id);if(!p)return null;const f=parse(p.code),r=batTok(f,tok);if(r===null)return null;
   snap();p.code=chuanHoa(codeOf(f));p.auto=false;save();draw();if(denId===p.id){if(!qsheet.hidden)veCot();else if(!dsheet.hidden)veDen()}return r}
 const nutChon=(a,x,on)=>`<button class="btn sm${on?' on':''}" data-a="${a}" data-t="${esc(x)}">${on?'✓ ':''}${esc(x)}</button>`;
@@ -1528,10 +1650,64 @@ function gcHet(b){const p=byId(gcCot);if(!p){closePanel();return}
   snap();f.dd=[];f.gc=f.gc.filter(x=>laXa(x)||denLoai(x)||denSlTok(x));p.code=chuanHoa(codeOf(f));p.auto=false;save();draw();gcVeCot(p);
   gcSua=null;gcVe();baoNut(`${f.so||'Cột'}: đã xoá ${n} ghi chú`,[['lui','↶ Hoàn tác']])}
 /* số xà / ghi chú của cột đang chọn hiện dưới nút (gọi cùng số hòm mỗi lần vẽ lại) */
-function xaGcSoVe(){const xb=document.querySelector('#nhanh [data-nh="xa"]'),gb=document.querySelector('#nhanh [data-nh="gc"]');if(!xb&&!gb)return;
+function xaGcSoVe(){const xb=document.querySelector('[data-nh="xa"]'),gb=document.querySelector('[data-nh="gc"]');if(!xb&&!gb)return;
   const p=hopCot(),f=p&&parse(p.code),nx=f?f.gc.filter(laXa).length:0,ng=f?gcTach(f,true).vang.length:0;
-  if(xb){xb.classList.toggle('on',!!nx);xb.lastChild.textContent=nx?'× '+nx:'chọn'}
-  if(gb){gb.classList.toggle('on',!!ng);gb.lastChild.textContent=ng?'× '+ng:'Ghi chú'}}
+  const dat=(b,n,chu)=>{b.classList.toggle('on',!!n);if(b.closest('.hang'))b.dataset.n=n||'';else b.lastChild.textContent=n?'× '+n:chu};   /* bản 61: ở cạnh dưới số hiện thành huy hiệu góc nút */
+  if(xb)dat(xb,nx,'chọn');if(gb)dat(gb,ng,'Ghi chú')}
+/* ===== bản 61 (Truong 02/12 «cho phép bố trí nút cạnh trên, cạnh dưới và cạnh phải… khoa học và tiện dùng») =====
+   SỔ NÚT — mọi nút khai báo một chỗ: NUT_TINH = nút có sẵn trong trang (dời nguyên phần tử nên giữ nguyên sự kiện);
+   nút dựng theo trạng thái (data-nh) do veNhanh() sinh vào bảng M theo cùng bộ mã.
+   BẢNG BỐ TRÍ BO_TRI[mẫu][cạnh] = danh sách mã nút (cạnh đổi theo phần thì chia cs / ha / tt); boTriXep() dựng mọi cạnh từ bảng,
+   nút đặt cạnh nào cũng chạy như nhau (nền cho «Sắp nút» bản 62). 'cot*' / 'dayma*' = cả dãy nút cột / dây; '|' = khe hở.
+   Mẫu 'ba' (mặc định): TRÊN = phần + nhìn bản đồ · PHẢI = chọn sẵn cho cột chấm tiếp (bám đáy, cột ngoài cùng = loại cột + dây) ·
+   DƯỚI = thao tác (hàng trên gắn cho cột đang chọn, hàng dưới Hoàn tác … GPS). Mẫu 'cu' = y như bản 60 (đổi ở ☰) */
+const NUT_TINH={list:'#b-list',title:'#b-title',undo:'#b-undo',gpsp:'#b-gpsp',table:'#b-table',export:'#b-export',nen:'#b-nen',cad:'#b-cad',fit:'#b-fit',che:'nav.tools .che',
+  L60:'[data-den="L60"]',L100:'[data-den="L100"]',L150:'[data-den="L150"]',L200:'[data-den="L200"]',SD:'[data-den="SD"]',hong:'[data-den="hong"]',
+  cot:'[data-tool="cot"]',duong:'[data-tool="duong"]',mocT:'[data-tool="moc"]',chon:'[data-tool="chon"]',noi:'[data-tool="noi"]',gps:'#b-gps'};
+const NUT_EL={};for(const k in NUT_TINH)NUT_EL[k]=document.querySelector(NUT_TINH[k]);
+const BO_TRI=(()=>{const den=['L60','L100','L150','L200','SD','hong'],tt=['tt-moi','tt-ht','tt-th','ht'],cd=['cot*','|','dayma*','|','day','doan'],d2=['undo','xoa','giong','gc','chon'];
+  return {cu:{tieu:['list','title','undo','gpsp','table','export'],map:['nen','cad','fit'],cu:['che',...den,'cot','duong','mocT','chon','noi','gps']},
+    ba:{tieu:['list','title','gpsp','table','export'],tren:['che','nen','cad','fit','mic'],
+      phai:{cs:[tt,['hinh-tron','hinh-vuong','day','doan']],ha:[[...tt,'|','hinh-tba','hinh-tron','hinh-vuong','hinh-doi','hinh-cd'],cd],tt:[[...tt,'|','hinh-tron','hinh-vuong','hinh-doi'],cd]},
+      d1:{cs:[...den,'moc'],ha:['hop-h2','hop-h4','hop-p3','xa','moc','noi','duong'],tt:['xa','hinh-csv','hinh-cd','hinh-tba','moc','noi','duong']},
+      d2:{cs:[...d2,'lomoi','gps'],ha:[...d2,'cot','gps'],tt:[...d2,'cot','gps']}}}})();
+const VUNG={tieu:'header.top',map:'#mapctl',cu:'nav.tools',tren:'#canh-tren',d1:'#d1',d2:'#d2'};
+function boTri(){return DB.boTri==='cu'?'cu':'ba'}
+const cheMa=()=>DB.che==='cs'?'cs':DB.che==='tt'?'tt':'ha';
+/* cột «đang mở» để nút dây / cột đổi luôn: mẫu cũ = bảng cột đang mở; mẫu ba cạnh = cột đang chọn (thẻ góc trên trái) */
+const cotMo=()=>denId&&(boTri()==='ba'?dsheet.hidden:!qsheet.hidden)&&byId(denId);
+/* dựng một cạnh theo danh sách mã: nút có sẵn giữ nguyên phần tử (đúng chỗ rồi thì không đụng), nút data-nh dựng mới;
+   nút có sẵn không còn trong danh sách → #kho-nut (ẩn) chờ cạnh khác lấy */
+function hangVe(el,ids,M){const kids=[],t=document.createElement('template');
+  for(const k of ids){if(NUT_EL[k]){kids.push(NUT_EL[k]);continue}t.innerHTML=M[k]||'';kids.push(...t.content.children)}
+  for(const c of [...el.children])if(c.dataset.nh!==undefined)c.remove();
+  kids.forEach((c,i)=>{if(el.children[i]!==c)el.insertBefore(c,el.children[i]||null)});
+  for(const c of [...el.children])if(!kids.includes(c))$('#kho-nut').appendChild(c)}
+function boTriXep(M){const ba=!!M,B=BO_TRI[ba?'ba':'cu'],c=cheMa();document.body.classList.toggle('bt3',ba);
+  for(const v in VUNG){const a=B[v];hangVe($(VUNG[v]),!a?[]:Array.isArray(a)?a:a[c],M||{})}
+  $('#canh-tren').hidden=$('#canh-duoi').hidden=!ba;$('nav.tools').hidden=ba;
+  document.documentElement.style.setProperty('--duoi',(ba?$('#canh-duoi').offsetHeight:0)+'px')}
+/* cạnh phải tự co theo máy thấp: cột nút cao nhất phải vừa vùng bản đồ (nút 36 px, thấp nhất 22 px) */
+function nhanhCo(){const a=$('#nhanh');if(!a)return;if(boTri()!=='ba'){a.style.removeProperty('--nhh');return}
+  const cao=$('#stage').clientHeight-10;let m=36;
+  for(const c of a.querySelectorAll('.nhc')){const n=c.querySelectorAll('button').length,s=c.querySelectorAll('.nhv').length;if(n&&cao>0)m=Math.min(m,Math.floor((cao-(n-1)*4-s*7)/n))}
+  a.style.setProperty('--nhh',Math.max(22,m)+'px')}
+addEventListener('resize',()=>nhanhCo());
+if(window.ResizeObserver)new ResizeObserver(()=>nhanhCo()).observe($('#stage'));
+function boTriDat(m,im){m=m==='cu'?'cu':'ba';const doi=m!==boTri();DB.boTri=m;if(!doi)return;
+  dongDen();saveNow();veNhanh();nutCongCu();sizeUp();draw();
+  if(!im)toast(m==='ba'?'Bố trí nút BA CẠNH: trên = phần + nhìn bản đồ · phải = chọn sẵn · dưới = thao tác':'Bố trí nút KIỂU CŨ (như bản 60)')}
+/* nút Xoá cột (cạnh dưới): bấm hai lần trong 3 giây — lần đầu nút đổi thành «Xoá <số cột>?» */
+let xoaCho=null;
+function xoaNutVe(){const b=document.querySelector('[data-nh="xoa"]');if(!b)return;const p=xoaCho&&byId(xoaCho.id);
+  b.classList.toggle('armed',!!p);b.lastChild.textContent=p?`Xoá ${parse(p.code).so||'cột'}?`:'Xoá cột'}
+function xoaNut(){const p=hopCot();if(!p){toast('Chấm hoặc chạm cột trước rồi bấm Xoá cột');return}
+  if(!xoaCho||xoaCho.id!==p.id){if(xoaCho)clearTimeout(xoaCho.t);xoaCho={id:p.id,t:setTimeout(()=>{xoaCho=null;xoaNutVe()},3000)};xoaNutVe();
+    toast(`Bấm lần nữa để xoá cột ${parse(p.code).so||'đang chọn'}`);return}
+  clearTimeout(xoaCho.t);xoaCho=null;xoaNutVe();xoaCotNoi(p)}
+/* bảng Chi tiết của cột đang chọn: chạm thẻ / chạm lại cột đang chọn thì mở, đóng thì cột vẫn đang chọn */
+function chiTietMo(){const p=denId&&byId(denId);if(!p)return;if(editId)finishSheet();rsheet.hidden=true;dsheet.hidden=true;qsheet.hidden=false;veCot();draw()}
+function chiTietDong(){qsheet.hidden=true;draw()}
 /* phím nhanh bên phải: 🎤 (nghe ở cả ba phần), loại cột chọn sẵn (Hạ / Trung), đoạn mới */
 /* 22/11 bố cục: Hạ / Trung 2 cột (trái loại cột, phải 🎤 ✂ dây) + 4 nút hình lưới 2×2 — một cột 11 nút chồng lên nút Ảnh / CAD ở máy thấp */
 function veNhanh(){const kb=cotBut(),kd=khongDay(),tt=ttBut();
@@ -1545,18 +1721,28 @@ function veNhanh(){const kb=cotBut(),kd=khongDay(),tt=ttBut();
   const ht=`<button type="button" data-nh="ht" class="phu htle${htNhanh!==null?' on':''}" aria-label="Chấm cột hiện trạng NGOÀI TUYẾN: đánh số HT riêng, không nối dây">HT+<small>ngoài tuyến</small></button>`;
   const hinhNut=v=>{const [,,t,n]=HINH_TH.find(x=>x[0]===v);return `<button type="button" data-nh="hinh" data-v="${v}" class="phu hinh" aria-label="${t} cho cột đang chọn">${icoNh(v)}<small>${n}</small></button>`};
   /* bản 53: Hạ áp thêm hòm H2 / H4 / HF3 (3 pha) — mỗi lần ấn +1 cho cột đang chọn, giữ lâu −1 */
-  const hop=DB.che==='ha'?'<i class="nhv"></i>'+HOP_NH.map(([k,l,t])=>`<button type="button" data-nh="hop" data-v="${k}" class="phu hop" aria-label="${t}: ấn mỗi lần +1 cho cột đang chọn, giữ lâu bớt 1">${l}<small data-hop="${k}">hòm</small></button>`).join(''):'';
+  const hopNut=([k,l,t])=>`<button type="button" data-nh="hop" data-v="${k}" class="phu hop" aria-label="${t}: ấn mỗi lần +1 cho cột đang chọn, giữ lâu bớt 1">${l}<small data-hop="${k}">hòm</small></button>`,hop=DB.che==='ha'?'<i class="nhv"></i>'+HOP_NH.map(hopNut).join(''):'';
   const moc=`<button type="button" data-nh="moc" class="phu moc${mocNhanh?' on':''}" aria-label="Thêm mốc lưu ý: bấm rồi chạm chỗ trên bản đồ, chọn tên">⚑<small>Mốc</small></button>`;
   const xa=`<button type="button" data-nh="xa" class="phu xa" aria-label="Xà cho cột đang chọn: ấn hiện các loại xà">Xà<small>chọn</small></button>`;
   const gcn=`<button type="button" data-nh="gc" class="phu gcn" aria-label="Ghi chú nhanh cho cột đang chọn">✎<small>Ghi chú</small></button>`;
   const chung=gcn+moc+doan+day+'<i class="nhv"></i>'+ttNut('moi')+ttNut('ht')+ttNut('th')+ht;
-  let trai,phai;
-  if(DB.che==='cs'){trai=`<button type="button" data-nh="lomoi" class="phu lo" aria-label="Lộ mới: cùng tủ, lộ khác — đèn tiếp theo số lộ mới, không nối dây">L+1<small>Lộ mới</small></button>`+'<i class="nhv"></i>'+hinhNut('tron')+hinhNut('vuong');phai=chung}
-  else{const cot=nutDs('cot').map((v,i)=>`<button type="button" data-nh="cot" data-i="${i}" data-v="${esc(v)}" class="${v===kb?'on':''}" aria-label="Chọn sẵn cột ${esc(v)}: chạm chỗ trống là thêm cột loại này — giữ lâu để đổi mã của nút">${esc(v)}<small>cột</small></button>`).join('');
-    const db=dayBut(),dm=nutDs('day').map((v,i)=>`<button type="button" data-nh="dayma" data-i="${i}" data-v="${esc(v)}" class="dm${v===db?' on':''}" aria-label="Chọn sẵn dây ${esc(v)}: cột chấm tiếp mang dây này — giữ lâu để đổi mã của nút">${esc(v.replace(/^ABC/i,''))}<small>${/^ABC/i.test(v)?'ABC':'dây'}</small></button>`).join('');
+  const lomoi=`<button type="button" data-nh="lomoi" class="phu lo" aria-label="Lộ mới: cùng tủ, lộ khác — đèn tiếp theo số lộ mới, không nối dây">L+1<small>Lộ mới</small></button>`;
+  let trai,phai,cot='',dm='';
+  if(DB.che==='cs'){trai=lomoi+'<i class="nhv"></i>'+hinhNut('tron')+hinhNut('vuong');phai=chung}
+  else{cot=nutDs('cot').map((v,i)=>`<button type="button" data-nh="cot" data-i="${i}" data-v="${esc(v)}" class="${v===kb?'on':''}" aria-label="Chọn sẵn cột ${esc(v)}: chạm chỗ trống là thêm cột loại này — giữ lâu để đổi mã của nút">${esc(v)}<small>cột</small></button>`).join('');
+    const db=dayBut();dm=nutDs('day').map((v,i)=>`<button type="button" data-nh="dayma" data-i="${i}" data-v="${esc(v)}" class="dm${v===db?' on':''}" aria-label="Chọn sẵn dây ${esc(v)}: cột chấm tiếp mang dây này — giữ lâu để đổi mã của nút">${esc(v.replace(/^ABC/i,''))}<small>${/^ABC/i.test(v)?'ABC':'dây'}</small></button>`).join('');
     trai=`${cot}<i class="nhv"></i>${dm}<i class="nhv"></i>${xa}${hop}${DB.che==='tt'?hinhNut('csv'):''}`;
     phai=chung+'<i class="nhv"></i>'+HINH_NH.map(([v])=>hinhNut(v)).join('')}
-  $('#nhanh').innerHTML=mic+`<div class="nh2"><div class="nhc">${trai}</div><div class="nhc nhchung">${phai}</div></div>`;hopSoVe();nhanhNe()}
+  /* bản 61: mẫu «Kiểu cũ» dựng cột phải như bản 60; mẫu «Ba cạnh» chia nút theo BO_TRI.ba (cạnh phải ở đây, cạnh trên / dưới ở boTriXep) */
+  let M=null;
+  if(boTri()!=='ba')$('#nhanh').innerHTML=mic+`<div class="nh2"><div class="nhc">${trai}</div><div class="nhc nhchung">${phai}</div></div>`;
+  else{const xp=xoaCho&&byId(xoaCho.id);
+    M={mic,doan,day,ht,moc,xa,gc:gcn,lomoi,'cot*':cot,'dayma*':dm,'|':'<i class="nhv"></i>',
+      xoa:`<button type="button" data-nh="xoa" class="xoa${xp?' armed':''}" aria-label="Xoá cột đang chọn: bấm hai lần">🗑<small>${xp?`Xoá ${esc(parse(xp.code).so||'cột')}?`:'Xoá cột'}</small></button>`,
+      giong:`<button type="button" data-nh="giong" aria-label="Giống cột trước: chép loại cột, dây, hình (trừ số, khoảng, ghi chú)">⧉<small>Giống</small></button>`};
+    for(const v of ['moi','ht','th'])M['tt-'+v]=ttNut(v);for(const [v] of HINH_TH)M['hinh-'+v]=hinhNut(v);for(const h of HOP_NH)M['hop-'+h[0]]=hopNut(h);
+    $('#nhanh').innerHTML=`<div class="nh2">${BO_TRI.ba.phai[cheMa()].map(a=>`<div class="nhc">${a.map(k=>M[k]||'').join('')}</div>`).join('')}</div>`}
+  boTriXep(M);hopSoVe();nhanhNe();nhanhCo()}
 /* bản 50 (Truong 24/11): ⚑ Mốc ở thanh phải cả ba phần — bấm rồi chạm bản đồ, chọn tên nhanh; đặt xong về công cụ đang dùng */
 const MOC_SAN=['Cổng UBND','Chợ','Trường học','Nhà văn hoá','Trạm y tế','Đình / chùa','Ngã ba','Ngã tư','Cầu','Cống','Trạm biến áp','Cây to'];
 function nutCongCu(){for(const x of document.querySelectorAll('[data-tool]'))x.classList.toggle('on',tool==='den'?x.dataset.den===(DB.denBut||'L100'):x.dataset.tool===tool)}
@@ -1633,7 +1819,7 @@ function icoNh(v,vu){const s=b=>`<svg class="ic" viewBox="0 0 22 14" aria-hidden
    :v==='th'?s('<circle cx="11" cy="7" r="4.6"/><path d="M4.5 .5L17.5 13.5M4.5 13.5L17.5 .5"/>')
    :(HINH_TH.find(x=>x[0]===v)||[,''])[1]}
 function hinhSoVe(){const p=hopCot(),f=p&&parse(p.code);
-  for(const b of document.querySelectorAll('#nhanh [data-nh="hinh"]')){const v=b.dataset.v,t=p&&p.shape;
+  for(const b of document.querySelectorAll('[data-nh="hinh"]')){const v=b.dataset.v,t=p&&p.shape;
     b.classList.toggle('on',!!p&&(v==='doi'?t!=='tba'&&isDoi(p,f):v==='tron'?t==='tron'||t==='cs':v==='vuong'||v==='tba'?t===v
       :!!DD_NH[v]&&f.dd.concat(f.gc).some(x=>norm(x)===norm(DD_NH[v]))));
     if(v==='doi'){const ic=b.querySelector('svg'),vu=t==='vuong',n=vu?'rect':'circle';if(ic&&!ic.querySelector(n))ic.outerHTML=icoNh('doi',vu)}}}
@@ -1646,8 +1832,8 @@ function hopNhanh(k,d){if(editId)finishSheet();const p=hopCot(),ten=HOP_NH.find(
   const tg=HOP_NH.map(([q,l])=>f[q]?l+' × '+f[q]:'').filter(Boolean).join(' · ');
   toast(`${f.so||'Cột'}: ${tg||'không còn hòm'}${d>0?' — giữ lâu nút để bớt':''}`)}
 /* số hòm của cột đang chọn hiện ngay dưới nút (gọi mỗi lần vẽ lại) */
-function hopSoVe(){xaGcSoVe();hinhSoVe();const e=document.querySelectorAll('#nhanh [data-hop]');if(!e.length)return;const p=hopCot(),f=p&&parse(p.code);
-  for(const x of e){const n=f?f[x.dataset.hop]||0:0;x.textContent=n?'× '+n:'hòm';x.parentNode.classList.toggle('on',!!n)}}
+function hopSoVe(){xaGcSoVe();hinhSoVe();const e=document.querySelectorAll('[data-hop]');if(!e.length)return;const p=hopCot(),f=p&&parse(p.code);
+  for(const x of e){const n=f?f[x.dataset.hop]||0:0;if(x.closest('.hang'))x.parentNode.dataset.n=n||'';else x.textContent=n?'× '+n:'hòm';x.parentNode.classList.toggle('on',!!n)}}
 function hinhNhanh(v){if(editId)finishSheet();const p=(denId&&byId(denId))||activeP();
   if(!p){toast('Chấm cột trước rồi bấm '+HINH_TH.find(x=>x[0]===v)[2]);return}
   snap();let m;
@@ -1669,7 +1855,10 @@ $('#nhanh').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-n
   for(const ev of ['pointerup','pointerleave','pointercancel'])nh.addEventListener(ev,()=>clearTimeout(t));
   nh.addEventListener('contextmenu',e=>{const b=e.target.closest(CHON);if(!b)return;e.preventDefault();clearTimeout(t);if(!dai)mo(b)});
   nh.addEventListener('click',e=>{if(dai){dai=false;e.stopImmediatePropagation()}},true)}
-$('#nhanh').addEventListener('click',e=>{const b=e.target.closest('[data-nh]');if(!b)return;const k=b.dataset.nh;
+/* bản 61: một hàm bấm cho nút data-nh ở cả ba cạnh (#nhanh, #canh-tren, #canh-duoi) */
+const nhBam=e=>{const b=e.target.closest('[data-nh]');if(!b)return;const k=b.dataset.nh;
+  if(k==='xoa'){xoaNut();return}
+  if(k==='giong'){const p=hopCot();if(!p||p.shape==='tba'){toast('Chấm hoặc chạm cột trước rồi bấm Giống');return}cotGiong(p);return}
   if(k==='mic'){micNhanh();return}
   if(k==='moc'){mocNut();return}
   if(k==='tt'){ttNhanh(b.dataset.v);return}
@@ -1679,7 +1868,7 @@ $('#nhanh').addEventListener('click',e=>{const b=e.target.closest('[data-nh]');i
   if(k==='gc'){gcMo();return}
   if(k==='doan'){finishSheet();dongDen();D.active=null;D.doanMoi=1;save();draw();toast(doanBao());return}
   if(k==='lomoi'){finishSheet();dongDen();D.active=null;D.doanMoi='lo';save();draw();toast(doanBao('lo'));return}
-  if(k==='dayma'){const B=DB.dayBut||(DB.dayBut={}),v=b.dataset.v,p0=denId&&!qsheet.hidden&&byId(denId),doi=p0&&norm(maCot(p0,'day'))!==norm(v);
+  if(k==='dayma'){const B=DB.dayBut||(DB.dayBut={}),v=b.dataset.v,p0=cotMo(),doi=p0&&norm(maCot(p0,'day'))!==norm(v);
     B[DB.che]=doi?v:B[DB.che]===v?'':v;saveNow();   /* bản 60: cột đang mở mang dây khác → đổi luôn (không tắt chọn sẵn) */
     const p=B[DB.che]&&p0;if(p)cotSua(f=>{f.dayHT[0]=v});veNhanh();
     toast(B[DB.che]?`Đã chọn sẵn dây ${v}: cột chấm tiếp mang dây này${p?' (đã đặt cho cột '+(parse(p.code).so||'đang mở')+')':''} — chạm lại phím để thôi`:'Thôi chọn sẵn loại dây');return}
@@ -1688,11 +1877,13 @@ $('#nhanh').addEventListener('click',e=>{const b=e.target.closest('[data-nh]');i
   if(k==='day'){const K=DB.khongDay||(DB.khongDay={}),c=DB.che||'ha';K[c]=!K[c];saveNow();veNhanh();draw();
     toast(K[c]?'Không vẽ dây: cột / đèn chấm tiếp vẫn đánh số tiếp, không nối dây. Cần nối tay: công cụ Nối dây':'Có dây: cột / đèn chấm tiếp nối dây với cột trước');return}
   /* bản 60: vừa chạm chọn một cột có sẵn (chamChon) rồi chạm nút cột → đổi loại cột đó luôn */
-  const B=DB.cotBut||(DB.cotBut={}),v=b.dataset.v,p0=denId&&!qsheet.hidden&&chamChon===denId&&byId(denId),doi=p0&&p0.shape!=='tba'&&norm(maCot(p0,'cot'))!==norm(v);
+  const B=DB.cotBut||(DB.cotBut={}),v=b.dataset.v,p0=chamChon===denId&&cotMo(),doi=p0&&p0.shape!=='tba'&&norm(maCot(p0,'cot'))!==norm(v);
   B[DB.che]=doi?v:B[DB.che]===v?'':v;saveNow();
   if(B[DB.che]){tool='cot';noiA=null;roadStart=null;for(const x of document.querySelectorAll('[data-tool]'))x.classList.toggle('on',x.dataset.tool==='cot')}
   if(doi){cotSua(f=>{f.cotHT[0]=v});veNhanh();draw();baoNut(`Cột ${parse(p0.code).so||'đang chọn'}: đổi thành ${v} · cột chấm tiếp cũng ${v}`,[['lui','↶ Hoàn tác']]);return}
-  veNhanh();draw();toast(B[DB.che]?`Đã chọn sẵn cột ${B[DB.che]}: chạm chỗ trống hoặc bấm GPS là thêm cột — chạm lại phím để thôi`:'Thôi chọn sẵn loại cột')});
+  veNhanh();draw();toast(B[DB.che]?`Đã chọn sẵn cột ${B[DB.che]}: chạm chỗ trống hoặc bấm GPS là thêm cột — chạm lại phím để thôi`:'Thôi chọn sẵn loại cột')};
+for(const s of ['#nhanh','#canh-tren','#canh-duoi'])$(s).addEventListener('click',nhBam);
+$('#canh-duoi').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-nh="hop"]');if(!b)return;e.preventDefault();hopNhanh(b.dataset.v,-1)});   /* hòm ở cạnh dưới: giữ lâu = bớt 1 */
 
 /* ================= ô nhập cột (dạng ô) ================= */
 const sheet=$('#sheet'), rsheet=$('#rsheet'), dsheet=$('#dsheet'), qsheet=$('#qsheet');
@@ -1903,7 +2094,7 @@ async function veAnhCot(){
   n.textContent=ds.length||'';box.hidden=!ds.length;
   box.innerHTML=ds.map(a=>{const u=URL.createObjectURL(a.blob);anhUrl.push(u);return `<img src="${u}" data-anh="${a.id}" alt="Ảnh cột">`}).join('');
 }
-$('#sh-anh').addEventListener('click',()=>{if(!editId)return;$('#anh-in').value='';$('#anh-in').click()});
+$('#sh-anh').addEventListener('click',()=>{if(!editId)return;anhCho=null;$('#anh-in').value='';$('#anh-in').click()});
 /* 🎤 nói cả câu → tự điền ô (Web Speech API, tiếng Việt). ⚑ Chrome Android cần mạng để nhận giọng; câu nói được đọc thành ô bằng giongMa ngay trên máy.
    Máy không có API (Firefox, WebView cũ) → hiện ô gõ câu: gõ, hoặc bấm 🎤 trên bàn phím điện thoại rồi nói, xong bấm Điền */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,GHE=null;
@@ -2070,7 +2261,7 @@ $('#o-noi').addEventListener('input',e=>{giongDem=e.target.value.trim();if(GHE)g
   if(k)giongGo=setTimeout(()=>{const v=$('#o-noi').value;if(editId&&giongLenh(v,DB.giongTu).lenh)giongLam(v)},GIONG_CHO.go)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&giongNghe)giongTat()});
 $('#anh-in').addEventListener('change',async e=>{
-  const f=e.target.files&&e.target.files[0],id=editId;if(!f||!id||!D)return;
+  const f=e.target.files&&e.target.files[0],id=anhCho||editId;anhCho=null;if(!f||!id||!D)return;   /* bản 61: anhCho = cột đang chọn (nút 📷 ở bảng Chi tiết) */
   try{const p=byId(id),so=(p&&parse(p.code).so)||'x',t=Date.now(),lat=fix&&fix.lat,lon=fix&&fix.lon;
     const blob=await nenAnh(f,nhanAnh(p,t,lat,lon));
     await ANH.them({id:uid(),ds:D.id,cot:id,t,blob,lat,lon,so:(p&&parse(p.code).so)||''});
@@ -2080,7 +2271,7 @@ $('#anh-in').addEventListener('change',async e=>{
     try{const goc=new File([f],ten,{type:f.type||'image/jpeg'}),u=URL.createObjectURL(goc),a=document.createElement('a');
       a.href=u;a.download=ten;a.style.display='none';document.body.appendChild(a);a.click();
       setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},8000)}catch(e2){}
-    await veAnhCot();toast(`Đã lưu ảnh cột ${so} · bản gốc vào Tải xuống (${ten})`)}
+    await veAnhCot();if(denId===id&&!qsheet.hidden)veCot();toast(`Đã lưu ảnh cột ${so} · bản gốc vào Tải xuống (${ten})`)}
   catch(err){toast('Chưa lưu được ảnh: '+(err&&err.message||err))}
 });
 $('#sh-anhs').addEventListener('click',async e=>{
@@ -2222,9 +2413,9 @@ for(const b of document.querySelectorAll('[data-tool]'))b.addEventListener('clic
   if(tool!=='cot')finishSheet();draw()});
 /* phần khảo sát: Chiếu sáng (thanh nút đèn) · Hạ áp (như cũ) · Trung thế (như Hạ áp, danh sách cột / dây trung thế) */
 function datChe(c,dau){const cu=DB.che;DB.che=c;dongDen();const nv=$('nav.tools');nv.classList.toggle('che-cs',c==='cs');
-  for(const b of nv.querySelectorAll('[data-che]'))b.classList.toggle('on',b.dataset.che===c);
+  for(const b of document.querySelectorAll('[data-che]'))b.classList.toggle('on',b.dataset.che===c);
   tool=c==='cs'?'den':'cot';noiA=null;roadStart=null;mocNhanh=null;htNhanh=null;
-  for(const x of nv.querySelectorAll('[data-tool]'))x.classList.toggle('on',tool==='den'?x.dataset.den===(DB.denBut||'L100'):x.dataset.tool==='cot');
+  for(const x of document.querySelectorAll('[data-tool]'))x.classList.toggle('on',tool==='den'?x.dataset.den===(DB.denBut||'L100'):x.dataset.tool==='cot');
   veNhanh();if(dau)return;closeRoad();finishSheet();
   /* bản 49 (Anti THU 24/11, lỗi CHẶN): sang Hạ áp ↔ Trung thế thì cột tiếp KHÔNG nối dây từ cột phần kia (trước nối luôn, chép cả dây AC70) */
   let ngat=false;if(cu!==c&&cu!=='cs'&&c!=='cs'&&D.active){D.active=null;D.doanMoi=1;ngat=true}
@@ -2232,7 +2423,8 @@ function datChe(c,dau){const cu=DB.che;DB.che=c;dongDen();const nv=$('nav.tools'
 for(const b of document.querySelectorAll('[data-che]'))b.addEventListener('click',()=>datChe(b.dataset.che));
 if(DB.che==='cs'||DB.che==='tt')datChe(DB.che,true);else veNhanh();
 $('#status').addEventListener('click',e=>{
-  const s=e.target.dataset&&e.target.dataset.st;if(!s)return;const r=selRoad&&D.roads.find(x=>x.id===selRoad);
+  const st=e.target.closest&&e.target.closest('[data-st]'),s=st&&st.dataset.st;if(!s)return;const r=selRoad&&D.roads.find(x=>x.id===selRoad);
+  if(s==='ct'){if(qsheet.hidden)chiTietMo();else chiTietDong();return}
   if(s==='new'){finishSheet();D.active=null;D.doanMoi=1;save();draw();toast(doanBao())}
   else if(s==='rx'){roadStart=null;draw()}
   else if(s==='mx'){mocVe();toast('Thôi đặt mốc')}
@@ -2245,7 +2437,7 @@ $('#status').addEventListener('click',e=>{
   else if(s==='nd0'){const l=nenLech();l[0]=0;l[1]=0;nenDoi=false;save();nenVe();status();toast('Ảnh nền về chỗ cũ')}
 });
 $('#b-undo').addEventListener('click',()=>{const s=undoSt.pop();if(!s){toast('Không còn gì để hoàn tác');return}
-  Object.assign(D,JSON.parse(s));editId=null;F=null;sheet.hidden=true;closeRoad();if(denId)(qsheet.hidden?veDen:veCot)();save();draw();toast('Đã hoàn tác')});
+  Object.assign(D,JSON.parse(s));editId=null;F=null;sheet.hidden=true;closeRoad();if(denId)(dsheet.hidden?veCot:veDen)();save();draw();toast('Đã hoàn tác')});
 $('#b-cad').addEventListener('click',()=>showNen('cad'));
 function cadNut(){const b=$('#b-cad');if(b)b.classList.toggle('on',!!(D&&D.cad&&D.cad.some(m=>m.bat)))}
 $('#b-fit').addEventListener('click',()=>{V=fitView(W,H,40);persistView();draw()});
@@ -2762,7 +2954,7 @@ function giongGop(list,them,ghiDe){
 /* 🎤 KHẨU LỆNH ở CUỐI câu nói (07/11): «điền» · «tiếp» (= Tiếp ▸) · «dừng» (= Dừng) · «đoạn mới» · «nói lại» / «xoá câu»
    → {lenh:'dien'|'tiep'|'dung'|'doan'|'xoa'|null, con: phần câu trước lệnh}. Chỉ nhận ở CUỐI câu, có chốt chặn:
    «tiếp địa», «nối tiếp», «trạm dừng», «xã Quảng Điền» không thành lệnh */
-const BAN_APP='kstuyen-60';
+const BAN_APP='kstuyen-61';
 /* 🎤 chờ bao lâu (ms) rồi mới làm khẩu lệnh cuối câu (07/11 rút ngắn ⚑): máy đã chốt câu → làm gần như ngay;
    còn chữ tạm → chờ ngắn xem có nói tiếp không («tiếp», «dừng» chờ lâu hơn chút vì hay đi tiếp chữ, vd «tiếp địa»);
    gõ tay / 🎤 bàn phím chờ lâu nhất; lai = nghỉ trước khi mở phiên nghe mới */
@@ -3698,6 +3890,7 @@ function showList(){
       <input id="gop" type="file" accept=".json,application/json" multiple hidden></label>
     ${ds.map(d=>`<div class="card${d.id===D.id?' cur':''}"><button class="tx" data-a="open" data-id="${d.id}"><b>${esc(d.ten)}</b>
       <span>${esc(d.ngay||'')} · ${d.poles.length} cột</span></button><button class="btn danger" data-a="del" data-id="${d.id}">Xoá</button></div>`).join('')}
+    <div class="row" style="align-items:center"><b style="flex:1 1 auto;font-size:13.5px">Bố trí nút</b><button class="btn sm${boTri()==='ba'?' pri':''}" data-a="bt" data-m="ba" style="flex:0 0 auto">Ba cạnh</button><button class="btn sm${boTri()==='cu'?' pri':''}" data-a="bt" data-m="cu" style="flex:0 0 auto">Kiểu cũ</button></div>
     <p class="note">Bản vẽ lưu ngay trên điện thoại này, không cần mạng. Xoá dữ liệu trình duyệt hoặc gỡ app là mất — xuất file gửi đi trước.</p>
     <p class="note" id="ban-app">Bản app: ${BAN_APP}</p>
   </div>`;
@@ -3725,7 +3918,7 @@ function showExport(){
   panel.hidden=false;napXlsx().catch(()=>{});   /* nạp sẵn bộ tạo Excel trong lúc chọn */
 }
 let delListT={};
-panel.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const k={'xa-ten':'xa-them','gc-ten':'gc-them','mt-ten':'mt-dat','nm-ten':'nm-dat','ms-ten':'ms-luu'}[e.target.id];
+panel.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const k={'xa-ten':'xa-them','gc-ten':'gc-them','mt-ten':'mt-dat','nm-ten':'nm-dat','ms-ten':'ms-luu','mh-ten':'mh-dat'}[e.target.id];
   if(k){e.preventDefault();const b=panel.querySelector(`[data-a="${k}"]`);if(b)b.click()}});   /* bản 56: Enter ở ô gõ = Thêm / Đặt */
 panel.addEventListener('click',e=>{
   const tr=e.target.closest('tr[data-id]');
@@ -3765,6 +3958,9 @@ panel.addEventListener('click',e=>{
   else if(a==='nm-chon')nutMaDat(b.dataset.t);
   else if(a==='nm-dat')nutMaDat($('#nm-ten').value);
   else if(a==='nm-goc')nutMaGoc();
+  else if(a==='mh-chon')maHoiDat(b.dataset.t);
+  else if(a==='mh-dat'){const v=$('#mh-ten').value;if(!v.trim()){toast('Gõ mã rồi bấm Đặt');return}maHoiDat(v)}
+  else if(a==='bt'){boTriDat(b.dataset.m);showList()}
   else if(a==='ms-luu')mocLuu($('#ms-ten').value);
   else if(a==='ms-xoa')mocXoa();
   else if(a==='nen-bang')showNen('nen');
