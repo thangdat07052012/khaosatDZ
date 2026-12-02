@@ -368,7 +368,7 @@ console.log('17. Bản vẽ CAD phủ lên: VN-2000 → WGS-84, đọc DXF');
   ok(/data-den="L60"/.test(html)&&/\.tools\.che-cs\{grid-template-columns:repeat\(8,/.test(html)&&/`LED 60W: \$\{c\.L60\}`/.test(html)&&/60W \$\{c\.L60\}/.test(html),'nút LED 60W trên thanh chiếu sáng (7 ô), đếm ở thanh trạng thái + Excel');
   ok(/function denKhung\(d,x,y,rw,rh\)/.test(html)&&/<rect class="db db-\$\{d\.loai\|\|'x'\}\$\{d\.hong\?' dbh':''\}"/.test(html)&&/\.db-L60\{fill:#8E44AD\}\.db-L100\{fill:#2E9E5B\}\.db-L150\{fill:#2F6FD0\}\.db-SD\{fill:#F0A30A\}/.test(html)&&
      /const b=denKhung\(denDoc\(q\.p\.code\),q\.x,q\.y,q\.Rw,q\.Rh\);if\(b\)add\(/.test(html)&&!/class="dn dn-/.test(html),'đèn vẽ thẻ màu có chữ 60 / 100 / 150 / SĐ (không còn chấm nhỏ), nhãn số cột tránh thẻ');
-  ok(/r\.dd\.concat\(boDen\?r\.gc\.filter\(t=>!denLoai\(t\)&&!denSlTok\(t\)\):r\.gc\)/.test(html)&&/labelLines\(p,r,!o\.print\)/.test(html)&&/for\(const l of labelLines\(p,r\)\)\{txt\(/.test(html),'nhãn màn hình bỏ chữ «Đèn LED …» (đã có thẻ đèn), ảnh xuất + DXF vẫn ghi');
+  ok(/r\.dd\.concat\(boDen\?r\.gc\.filter\(t=>!denLoai\(t\)&&!denSlTok\(t\)\):r\.gc\)/.test(html)&&/labelLines\(p,rx,!o\.print\)/.test(html)&&/for\(const l of labelLines\(p,r\)\)\{txt\(/.test(html),'nhãn màn hình bỏ chữ «Đèn LED …» (đã có thẻ đèn), ảnh xuất + DXF vẫn ghi');
   ok(/if\(d\.hong\)\{const r=f\(Math\.max\(rw,rh\)\+11\);s\+=`<circle class="dnl"[^`]*<circle class="dnh"/.test(html)&&/\.dnh\{[^}]*stroke-dasharray/.test(html)&&!/class="dnh" d="M/.test(html),'đèn hỏng: vòng đỏ nét đứt, không gạch chéo (gạch chéo = bóng thu hồi)');
   ok(/const DL=\{L60:\['KS_DEN_LED60',6\],L100:\['KS_DEN_LED100',3\],L150:\['KS_DEN_LED150',5\],L200:\['KS_DEN_LED200',34\],SD:\['KS_DEN_SOIDOT',30\],x:\['KS_DEN_CHUA_RO',8\]\}/.test(html)&&/a\(0,'INSERT',8,ly,66,1,2,ly,/.test(html)&&/a\(0,'SEQEND',8,ly\)/.test(html)&&
      /'ATTDEF',8,'0'/.test(html)&&/if\(d\.hong\)ins\('KS_DEN_HONG',x,y,'KS_DEN_HONG'\)/.test(html)&&/'THỐNG KÊ ĐÈN CHIẾU SÁNG'/.test(html)&&/2,'DASHED',70,0/.test(html),'DXF: đèn mỗi loại một lớp + block thuộc tính SO_COT / LOAI_DEN / TINH_TRANG, hỏng lớp KS_DEN_HONG, bảng thống kê');
@@ -792,7 +792,7 @@ console.log('26. Bản 55: cột thép hiện trạng (ZP_COT_THEP_HT) + tủ Đ
  }
 }
 console.log('27. Bản 56: nút Xà + Ghi chú nhanh, cột H tự vuông / LT tự tròn, Trung thế LT20, bảng chọn cột gọn + Chi tiết');
-{ok(/tt:\{cot:\['LT12','LT14','LT16','LT18','LT20','2LT12'\]/.test(html)&&/cot\.slice\(0,DB\.che==='tt'\?6:5\)/.test(html),'Trung thế: phím chọn nhanh thêm LT20 (5 loại cột ở thanh phải)');
+{ok(/tt:\{cot:\['LT12','LT14','LT16','LT18','LT20','2LT12'\]/.test(html)&&/const NUT_SO=\{ha:\{cot:5,day:4\},tt:\{cot:6,day:5\}\}/.test(html),'Trung thế: phím chọn nhanh thêm LT20 (5 loại cột ở thanh phải)');
  ok(/<div id="qs-chitiet" hidden>/.test(html)&&/id="qs-giongct"/.test(html)&&/id="qs-ct"/.test(html)&&html.indexOf('id="qs-loai"')>html.indexOf('id="qs-chitiet"'),'bảng chọn cột: dòng chính (Ô nhập, Giống, Xoá, Chi tiết, Xong); loại cột / dây ở phần Chi tiết');
  if(typeof hinhTheoMa==='function'&&typeof document!=='undefined'){
   ok(hinhTheoMa('H7,5')==='vuong'&&hinhTheoMa('2H7,5')==='vuong'&&hinhTheoMa('H12')==='vuong'&&hinhTheoMa('LT8,5')==='tron'&&hinhTheoMa('2LT12')==='tron'&&hinhTheoMa('Cột thép 8m')===''&&hinhTheoMa('')==='','hinhTheoMa: H… vuông, LT… tròn, cột thép / trống giữ nguyên');
@@ -876,6 +876,89 @@ console.log('28. Bản 58: cột phải dùng chung cố định, Mới / HT / T
   }finally{dongDen();if(editId)finishSheet();delete DB.ds.thu58;D=D0;V=V0;
    const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('moiBut',mb0);tra('ttBut',tb0);
    DB.che=che0;datChe(che0,true);saveNow();draw()}
+ }
+}
+console.log('29. Bản 60: thẻ vàng ghi chú + xoá / sửa, giữ lâu đổi mã nút dây / cột + cả đoạn, cột trung thế viền 2 vòng, kéo dời cột đang chọn, bảng mốc');
+{ok(/function gcTach\(r,boDen\)/.test(html)&&/<rect class="gct"/.test(html)&&(html.match(/\.gct\{fill:#FFE08A/g)||[]).length===2,'thẻ vàng ghi chú: vẽ ở màn hình và có màu trong ảnh xuất (PNGCSS)');
+ ok(!/prompt\('Tên mốc/.test(html)&&/function mocSua\(m\)/.test(html)&&/hit\(pt\)\|\|\(tool==='noi'\|\|tool==='duong'\|\|tool==='ht'\?null:hitMoc\(pt\)\)/.test(html),'mốc: chạm được ở mọi công cụ (trừ Nối dây, Đường, HT+), bảng Đổi tên / Xoá thay ô prompt');
+ ok(/G\.hit\.id===editId\|\|\(denId&&G\.hit\.id===denId\)/.test(html)&&/baoNut\('Đã dời cột '/.test(html),'cột đang chọn (vòng vàng) kéo dời được luôn, dòng báo có ↶');
+ ok(/if\(DB\.che!=='cs'\)p\.cap=DB\.che==='tt'\?'tt':'ha';/.test(html)&&!/'KS_CAP'|cap:/.test(html.slice(html.indexOf('function buildDxf'),html.indexOf('function buildDxf')+200)),'cột mới ghi trường cap theo phần đang vẽ');
+ if(typeof gcTach==='function'&&typeof document!=='undefined'){
+  {const ma='5;LT10;ABC4x50;Néo;Xà XĐ4-1T;Đèn LED 100W;Sát nhà;',t=gcTach(parse(ma),true),t2=gcTach(parse(ma),false);
+   ok(t.vang.join('|')==='Néo|Sát nhà'&&t.rx.gc.join('|')==='Xà XĐ4-1T'&&!t.rx.dd.length,`gcTach: thẻ vàng = đặc điểm + ghi chú, «Xà …» ở lại dòng xám, màn hình bỏ chữ đèn (${t.vang.join(' | ')})`);
+   ok(t2.rx.gc.includes('Đèn LED 100W')&&t2.vang.length===2,'gcTach ảnh xuất: chữ đèn vẫn ở dòng xám')}
+  ok(capCua({shape:'tron',code:'1;LT10;ABC4x50;'})==='ha'&&capCua({shape:'tron',code:'1;LT12;AC70;'})==='tt'&&capCua({shape:'vuong',code:'1;2LT14;'})==='tt'&&capCua({shape:'tron',cap:'ha',code:'1;LT14;AC70;'})==='ha'
+    &&capCua({shape:'tron',cap:'tt',code:'1;LT10;'})==='tt'&&capCua({shape:'tba',code:'T;'})===''&&capCua({shape:'cs',code:'1;'})==='','capCua: theo trường cap; cột cũ đoán theo dây AC… / cột LT14–20; TBA, cột CS không xét');
+  {const K=kichCot({shape:'tron',cap:'tt',code:'1;LT14;'},null,7),K2=kichCot({shape:'tron',cap:'ha',code:'1;LT10;'},null,7),K3=kichCot({shape:'tron',doi:true,cap:'tt',code:'1;LT14;'},null,7);
+   ok(Math.abs(K.rw-10.15)<1e-6&&K2.rw===7&&Math.abs(K3.rw-16.8)<1e-6&&Math.abs(K3.rh-10.15)<1e-6,'kichCot: cột trung thế chiếm rộng hơn (vòng ngoài 1,45 R; cột đôi 2,4 R)')}
+  const D0=D,V0=V,che0=DB.che,nm0=DB.nutMa,cb0=DB.cotBut,db0=DB.dayBut,gg0=DB.gcGan,tool0=tool,u0=undoSt.length,
+    q=s=>document.querySelector('#nhanh '+s),c=i=>parse(D.poles[i].code),tn=a=>document.querySelector('#toast [data-tn="'+a+'"]'),vang=i=>gcTach(c(i),true).vang;
+  try{
+   D={id:'thu60',ten:'Thử bản 60',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:0,poles:[],edges:[]};DB.ds.thu60=D;delete DB.nutMa;DB.cotBut={};DB.dayBut={};
+   datChe('ha');V={s:3,tx:60,ty:300};tool='cot';
+   for(let i=0;i<4;i++)addPole(i*30,0,'tron',null,false,true);
+   D.poles[0].code='1;LT8,5;ABC4x50;';D.poles[1].code='2;LT8,5;ABC4x50;30m;Nghiêng;Sát nhà;';D.poles[2].code='3;LT8,5;ABC4x50;30m;';D.poles[3].code='4;LT8,5;ABC4x70;30m;';
+   ok(D.poles.every(p=>p.cap==='ha')&&D.edges.length===3,'cột chấm ở Hạ áp ghi cap = ha');
+   render();
+   ok(document.querySelectorAll('#cv rect.gct').length===1&&/^✎ Nghiêng; Sát nhà$/.test(document.querySelector('#cv text.gcx').textContent)&&![...document.querySelectorAll('#cv text.dt')].some(t=>/Nghiêng|Sát nhà/.test(t.textContent))
+     &&lastGC.length===1&&lastGC[0].id===D.poles[1].id,'ghi chú hiện thành thẻ vàng ✎ riêng dưới nhãn cột 2, không còn lẫn trong dòng chữ xám');
+   {const g=lastGC[0];onTap({x:(g.x0+g.x1)/2+V.tx,y:(g.y0+g.y1)/2+V.ty},null);
+    ok(!panel.hidden&&/Ghi chú — cột 2/.test(panel.textContent)&&panel.querySelectorAll('.gcd').length===2&&D.poles.length===4,'chạm thẻ vàng: mở bảng Ghi chú của cột đó (mỗi ghi chú một dòng), không thêm cột')}
+   [...panel.querySelectorAll('[data-a="gc-sua"]')].find(b=>b.dataset.t==='Sát nhà').click();
+   ok($('#gc-ten').value==='Sát nhà'&&panel.querySelector('[data-a="gc-them"]').textContent==='Lưu','✎ Sửa: chữ ghi chú lên ô gõ, nút thành Lưu');
+   $('#gc-ten').value='Sát nhà ông Ba';panel.querySelector('[data-a="gc-them"]').click();
+   ok(vang(1).join('|')==='Nghiêng|Sát nhà ông Ba'&&c(1).dayHT[0]==='ABC4x50'&&c(1).kc==30&&panel.querySelector('[data-a="gc-them"]').textContent==='Thêm',`Lưu: thay chữ tại chỗ, không đụng mã khác («${D.poles[1].code}»)`);
+   [...panel.querySelectorAll('.gcd [data-a="gc-chon"]')].find(b=>b.dataset.t==='Nghiêng').click();
+   ok(vang(1).join('|')==='Sát nhà ông Ba'&&panel.querySelectorAll('.gcd').length===1&&!panel.querySelector('[data-a="gc-het"]'),'✕ Xoá: bỏ đúng một ghi chú');
+   gcChon('Vướng cây');
+   {const b=panel.querySelector('[data-a="gc-het"]');b.click();ok(b.classList.contains('armed')&&vang(1).length===2,'Xoá hết: lần đầu hỏi lại «Xoá hết thật?»');b.click();
+    ok(vang(1).length===0&&c(1).dayHT[0]==='ABC4x50'&&c(1).cotHT[0]==='LT8,5'&&!!tn('lui'),'Xoá hết thật: sạch ghi chú, giữ loại cột / dây, dòng báo có ↶')}
+   closePanel();render();ok(!document.querySelector('#cv rect.gct')&&lastGC.length===0,'hết ghi chú: thẻ vàng mất');
+   /* A3 */
+   ok(q('[data-nh="dayma"][data-v="ABC4x50"]').dataset.i==='0'&&nutDs('day').join()==='ABC4x50,ABC4x70,ABC4x95,ABC4x120'&&nutDs('cot').length===5,'nút dây / cột mặc định như bản 59, có số thứ tự nút');
+   DB.dayBut.ha='ABC4x50';D.active=D.poles[2].id;veNhanh();
+   nutMaMo('day',0);ok(!panel.hidden&&/Đổi nút dây «ABC4x50» — Hạ áp/.test(panel.textContent)&&['ABC4x16','ABC4x25','ABC4x35'].every(x=>panel.querySelector(`[data-a="nm-chon"][data-t="${x}"]`))&&!!$('#nm-ten'),'giữ lâu nút dây: bảng đổi mã có ABC4x16 / 4x25 / 4x35 + ô gõ mã khác');
+   panel.querySelector('[data-a="nm-chon"][data-t="ABC4x16"]').click();
+   ok(panel.hidden&&DB.nutMa.ha.day[0]==='ABC4x16'&&DB.dayBut.ha==='ABC4x16'&&!!q('[data-nh="dayma"][data-v="ABC4x16"].on')&&!q('[data-nh="dayma"][data-v="ABC4x50"]')&&c(2).dayHT[0]==='ABC4x16'&&c(0).dayHT[0]==='ABC4x50',
+     'chọn ABC4x16: nút đổi mã + vẫn chọn sẵn, cột đang chọn (3) đổi theo, không hỏi thêm');
+   {const b=tn('doan');ok(!!b&&/Cả đoạn 1→3 \(3 cột\)/.test(b.textContent)&&!!tn('lui'),'dòng báo có nút «Cả đoạn 1→3 (3 cột)» + ↶: '+(b&&b.textContent));if(b)b.click()}
+   ok(c(0).dayHT[0]==='ABC4x16'&&c(1).dayHT[0]==='ABC4x16'&&c(3).dayHT[0]==='ABC4x70','Cả đoạn: cột 1, 2 (nối liền, cùng dây cũ) đổi theo; cột 4 dây khác giữ nguyên');
+   tn('lui').click();ok(c(0).dayHT[0]==='ABC4x50'&&c(1).dayHT[0]==='ABC4x50'&&c(2).dayHT[0]==='ABC4x16','↶ Hoàn tác: lùi phần «cả đoạn»');
+   datChe('tt');ok(nutDs('day')[0]==='AC50'&&!!q('[data-nh="dayma"][data-v="AC50"]'),'mã nút nhớ riêng từng phần: Trung thế vẫn AC50');datChe('ha');tool='cot';
+   D.active=D.poles[2].id;nutMaMo('day',1);panel.querySelector('[data-a="nm-chon"][data-t="ABC4x16"]').click();
+   ok(nutDs('day').join()==='ABC4x70,ABC4x16,ABC4x95,ABC4x120'&&c(2).dayHT[0]==='ABC4x16','chọn mã đang ở nút khác: hai nút đổi chỗ, cột không đổi');
+   nutMaMo('cot',0);nutMaDat('abc4x16');ok(!panel.hidden&&nutDs('cot')[0]==='LT8,5','gõ mã dây vào nút cột: không nhận, bảng vẫn mở');
+   nutMaDat('lt9');ok(panel.hidden&&nutDs('cot')[0]==='LT9'&&c(2).cotHT[0]==='LT9'&&/Cả đoạn/.test(tn('doan')?tn('doan').textContent:''),'gõ mã khác «lt9» cho nút cột: thành LT9, cột đang chọn đổi theo, có nút Cả đoạn');
+   nutMaMo('cot',0);panel.querySelector('[data-a="nm-goc"]').click();ok(!DB.nutMa&&nutDs('cot')[0]==='LT8,5'&&nutDs('day')[0]==='ABC4x50','Về các nút mặc định');
+   /* chạm chọn cột có sẵn rồi chạm nút cột = đổi luôn; cột vừa chấm thì nút cột chỉ là chọn sẵn */
+   dongDen();DB.cotBut={};veNhanh();{const A=D.poles[0];onTap({x:A.x*V.s+V.tx,y:A.y*V.s+V.ty},A)}
+   ok(denId===D.poles[0].id&&!qsheet.hidden,'chạm cột 1: mở bảng cột');
+   q('[data-nh="cot"][data-v="LT10"]').click();ok(c(0).cotHT[0]==='LT10'&&DB.cotBut.ha==='LT10'&&!!tn('lui'),'cột vừa chạm chọn + chạm nút LT10: cột đổi thành LT10 luôn, có ↶');
+   q('[data-nh="dayma"][data-v="ABC4x95"]').click();ok(c(0).dayHT[0]==='ABC4x95'&&DB.dayBut.ha==='ABC4x95','cột đang mở + chạm nút dây 4x95: đổi dây luôn');
+   dongDen();D.active=D.poles[3].id;addPole(120,0,null,null,false,false);{const N=D.poles[4],l0=parse(N.code).cotHT[0];
+    q('[data-nh="cot"][data-v="LT12"]').click();ok(denId===N.id&&parse(N.code).cotHT[0]===l0&&l0!=='LT12'&&DB.cotBut.ha==='LT12','cột VỪA CHẤM (bảng tự mở) + chạm nút LT12: chỉ chọn sẵn cho cột kế, không đổi cột vừa chấm')}
+   dongDen();DB.cotBut={};DB.dayBut={};
+   /* A4 */
+   datChe('tt');tool='cot';addPole(0,40,'tron',null,false,true);const T=D.poles[D.poles.length-1];render();
+   ok(T.cap==='tt'&&document.querySelectorAll('#cv rect.pole.v2').length===1&&document.querySelector('#cv rect.pole.v2').hasAttribute('rx'),'cột chấm ở Trung thế: cap = tt, vẽ thêm vòng ngoài (2 vòng); cột hạ thế 1 vòng');
+   T.shape='vuong';render();ok(!document.querySelector('#cv rect.pole.v2').hasAttribute('rx'),'cột vuông trung thế: khung ngoài vuông');T.shape='tron';
+   moCot(T);ok(!$('#qs-cap').hidden&&/Trung thế/.test($('#qs-cap').textContent),'bảng cột có nút cấp điện áp, đang ghi Trung thế');
+   $('#qs-cap').click();render();ok(T.cap==='ha'&&!document.querySelector('#cv rect.pole.v2')&&/Hạ thế/.test($('#qs-cap').textContent),'chạm nút: đổi thành Hạ thế, mất vòng ngoài');
+   $('#qs-cap').click();ok(T.cap==='tt','chạm lại: về Trung thế');dongDen();
+   delete T.cap;T.code='9;LT14;AC70;Sát nhà;';render();ok(document.querySelectorAll('#cv rect.pole.v2').length===1,'cột cũ chưa có cap: LT14 + AC70 vẫn vẽ 2 vòng');
+   {const s=pngSvg().s;ok(/class="pole[^"]* v2"/.test(s)&&/viền 2 vòng: cột trung thế/.test(s)&&/<rect class="gct"/.test(s)&&/thẻ vàng ✎: ghi chú/.test(s),'ảnh xuất PNG: cột trung thế 2 vòng + thẻ vàng ghi chú + chú giải')}
+   /* A5 mốc */
+   datChe('ha');tool='cot';D.mocs.push({id:'m60',x:60,y:-40,ten:'Chợ'});{const n=D.poles.length;onTap({x:0,y:0},D.mocs[0]);
+    ok(!panel.hidden&&/Mốc «Chợ»/.test(panel.textContent)&&D.poles.length===n&&$('#ms-ten').value==='Chợ','chạm mốc khi đang ở công cụ Cột: mở bảng Đổi tên / Xoá, không thêm cột')}
+   $('#ms-ten').value='Chợ Bến';panel.querySelector('[data-a="ms-luu"]').click();ok(panel.hidden&&D.mocs[0].ten==='Chợ Bến','Đổi tên mốc');
+   onTap({x:0,y:0},D.mocs[0]);panel.querySelector('[data-a="ms-xoa"]').click();ok(panel.hidden&&D.mocs.length===0&&!!tn('lui'),'Xoá mốc, dòng báo có ↶');
+   tn('lui').click();ok(D.mocs.length===1&&D.mocs[0].ten==='Chợ Bến','↶: mốc trở lại');
+   /* quá 300 cột trên màn hình: chỉ còn dấu ✎ */
+   D.poles=[];D.edges=[];D.mocs=[];D.active=null;for(let i=0;i<305;i++)D.poles.push({id:'g'+i,x:i%20*5,y:Math.floor(i/20)*5-60,shape:'tron',doi:false,cap:'ha',code:(i+1)+';'+(i===6?'LT10;Nghiêng;':''),from:null,t:0});
+   render();ok([...document.querySelectorAll('#cv text.gcx')].map(t=>t.textContent).join()==='✎'&&!document.querySelector('#cv text.dt'),'xem toàn tuyến (> 300 cột): nhãn gọn nhưng cột có ghi chú vẫn có dấu ✎');
+  }finally{closePanel();dongDen();$('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu60;D=D0;V=V0;tool=tool0;
+   const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('nutMa',nm0);tra('cotBut',cb0);tra('dayBut',db0);tra('gcGan',gg0);
+   DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
  }
 }
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0);
