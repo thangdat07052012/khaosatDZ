@@ -393,7 +393,7 @@ console.log('17. Bản vẽ CAD phủ lên: VN-2000 → WGS-84, đọc DXF');
   ok(/<section id="qsheet"/.test(html)&&/<div id="nhanh"/.test(html)&&/if\(q&&\(DB\.che!=='cs'\|\|q\.le\)\)\{if\(boTri\(\)==='ba'&&denId===q\.id&&qsheet\.hidden\)chiTietMo\(\);else moCot\(q\);return\}/.test(html)&&/const kb=cotBut\(\);if\(kb\)\{cotNhanh\(q\.x,q\.y,null,kb\);return\}/.test(html)&&
      /kb=cotBut\(\);if\(kb\)\{cotNhanh\(xy\.x,xy\.y,fix,kb\);return\}/.test(html)&&/function xoaCotNoi\(p\)/.test(html)&&(html.match(/xoaCotNoi\(p\)\}\);/g)||[]).length===2,
      'Hạ / Trung: chạm cột mở bảng gọn (loại cột, dây, đặc điểm, nhổ bỏ, thu hồi, xoá cột nối dây), chọn sẵn loại cột ở phím phải → chạm trống / GPS thêm cột loại đó');
-  ok(/function veNhanh\(\)/.test(html)&&/veNhanh\(\);if\(dau\)return/.test(html)&&/data-nh="mic"/.test(html)&&/data-nh="doan"/.test(html)&&/\$\('#nhanh \.mic'\)\?\.classList\.add\('on'\)/.test(html),'phím nhanh bên phải: 🎤 + loại cột + đoạn mới, vẽ lại khi đổi phần, 🎤 sáng cùng ô nhập');
+  ok(/function veNhanh\((nhe)?\)/.test(html)&&/veNhanh\(\);if\(dau\)return/.test(html)&&/data-nh="mic"/.test(html)&&/data-nh="doan"/.test(html)&&/\$\('#nhanh \.mic'\)\?\.classList\.add\('on'\)/.test(html),'phím nhanh bên phải: 🎤 + loại cột + đoạn mới, vẽ lại khi đổi phần, 🎤 sáng cùng ô nhập');
   {const G=new Function(html.slice(html.indexOf('const VN=(()=>{'),html.indexOf('/* === HẾT HÀM THUẦN === */'))+';return {giongDen,GIONG_CHO,xaGiai,xaTim}')();const d=G.giongDen;
    const a=d('đèn led 150 hai bóng','cs'),b=d('trung thế cột ly tâm 12 dây ac 70','ha'),c=d('tủ điều khiển chiếu sáng','ha'),e=d('đèn hỏng','ha'),f=d('sợi đốt','cs'),
      g=d('bỏ đèn','cs'),h=d('cột lt10 néo','cs'),i=d('chuyển sang chiếu sáng','tt'),j=d('đèn 200 oát','ha'),k=d('hết hỏng','cs'),l=d('Đèn một trăm rưỡi','cs'),m=d('cột 12 hỏng','ha'),o=d('cột 100 mét','cs');
@@ -1138,6 +1138,62 @@ console.log('\n31. Bản 62 — Sắp nút (kéo thả ba cạnh + Kho), ba mẫ
    const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('nutMa',nm0);tra('cotBut',cb0);tra('dayBut',db0);tra('btToi',bt0b);tra('bam',bam0);tra('oNhapCu',on0);
    boTriDat('cu',true);DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
  }
+}
+console.log('32. Bản 63 — tốc độ: lưu nhanh (nhật ký), nút đổi trạng thái tại chỗ, GPS nóng tính cả lúc đứng chờ');
+{const g=(typeof gpsThoiGian==='function')?gpsThoiGian:T.gpsThoiGian,nay=1e6,nong={acc:4,t:nay-1000},nguoi={acc:4,t:nay-9000};
+ if(g){ok(g('chuan',nong,nay)===3000&&g('chuan',nong,nay,0)===3000,'GPS nóng, vừa dừng chân bấm ngay: vẫn đo 3 s');
+  ok(g('chuan',nong,nay,2000)===1000,'GPS nóng, đã đứng yên 2 s trước khi bấm: chỉ chờ thêm 1 s');
+  ok(g('chuan',nong,nay,4000)===800&&g('nhanh',nong,nay,9999)===800,'đứng yên ≥ 3 s trước khi bấm: chờ tối thiểu 0,8 s');
+  ok(g('chuan',nguoi,nay,4000)===10000&&g('chuan',null,nay,4000)===10000&&g('ky',nong,nay,4000)===20000&&g('chuan',{acc:9,t:nay-500},nay,4000)===10000,'GPS nguội / sai số > 6 m / chế độ Kỹ: giữ đủ thời gian như cũ')}
+ else console.log('  · bỏ qua gpsThoiGian')}
+if(typeof nhatKyAp==='function'){
+ const kho=()=>({luuT:1000,cur:'a',cotBut:{ha:'LT8,5'},ds:{a:{id:'a',capNhat:900,poles:[1]},b:{id:'b',capNhat:500,poles:[]}}});
+ {const db=kho(),r=nhatKyAp(db,{t:1500,id:'a',d:{id:'a',capNhat:1400,poles:[1,2,3]},cf:{cur:'a',cotBut:{ha:'LT10'},luuT:1000}});
+  ok(r.ve&&r.cf&&db.ds.a.poles.length===3&&db.cotBut.ha==='LT10'&&db.ds.b,'nhật ký mới hơn kho: lấy bản vẽ đang mở + thiết lập, bản vẽ khác giữ nguyên')}
+ {const db=kho(),r=nhatKyAp(db,{t:800,id:'a',d:{id:'a',capNhat:700,poles:[]},cf:{cotBut:{ha:'X'}}});
+  ok(!r.ve&&!r.cf&&db.ds.a.poles.length===1&&db.cotBut.ha==='LT8,5','nhật ký CŨ hơn kho (kho ghi sau): bỏ qua, không lùi dữ liệu')}
+ {const db=kho();db.ds.b.capNhat=5000;const r=nhatKyAp(db,{t:1500,id:'a',d:{id:'a',capNhat:1400,poles:[1,2]},cf:{cotBut:{ha:'X'}}});
+  ok(r.ve&&!r.cf&&db.cotBut.ha==='LT8,5','kho có bản vẽ sửa SAU nhật ký (lùi bản app rồi lên lại): chỉ lấy bản vẽ mới hơn, thiết lập giữ theo kho')}
+ {const db=kho();delete db.ds.a;const r=nhatKyAp(db,{t:1500,id:'a',d:{id:'a',capNhat:1400,poles:[7]},cf:{ds:{hong:1},cur:'a'}});
+  ok(r.ve&&db.ds.a.poles[0]===7&&!db.ds.hong&&db.cur==='a','kho mất bản vẽ đang mở: nhật ký trả lại; phần ds trong thiết lập không bao giờ đè kho')}
+ {const db=kho(),s0=JSON.stringify(db);let loi=false;
+  try{nhatKyAp(db,null);nhatKyAp(db,'x');nhatKyAp(db,{t:9e9,id:'a',d:{id:'zzz',capNhat:9e9,poles:[]}});nhatKyAp(db,{t:9e9,id:'a',d:{id:'a',capNhat:9e9}});nhatKyAp(null,{})}catch(e){loi=true}
+  ok(!loi&&JSON.stringify(db)===s0,'nhật ký hỏng (rỗng, sai id, thiếu mảng cột): không đụng kho, không lỗi')}
+}
+if(coBT&&typeof luuNhanh==='function'){
+ const D0=D,V0=V,che0=DB.che,tool0=tool,u0=undoSt.length,cb0=DB.cotBut,db0=DB.dayBut,sao=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o)),tt0=sao(DB.ttBut),mb0=sao(DB.moiBut),kd0=DB.khongDay,bam0=sao(DB.bam),bt0c=DB.boTri,   /* bản sao: nút bấm sửa thẳng vào DB.ttBut / moiBut / bam */
+  ghi=[],set0=Storage.prototype.setItem,S=()=>['#nhanh','#canh-tren','#canh-duoi'].map(s=>$(s).innerHTML).join('¦');
+ try{
+  D={id:'thu63',ten:'Thử bản 63',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:1,poles:[],edges:[]};DB.ds.thu63=D;DB.cur='thu63';
+  DB.cotBut={};DB.dayBut={};DB.khongDay={};datChe('ha');V={s:3,tx:60,ty:300};tool='cot';boTriDat('ba',true);saveNow();
+  Storage.prototype.setItem=function(k,v){ghi.push([k,String(v).length]);return set0.call(this,k,v)};
+  /* chấm cột + bấm nút vật tư: không lần nào ghi cả kho */
+  onTap({x:80,y:300},null);onTap({x:170,y:300},null);render();
+  for(const q of ['[data-nh="cot"][data-i="1"]','[data-nh="dayma"][data-i="2"]','[data-nh="hop"][data-v="h4"]','[data-nh="tt"][data-v="moi"]','[data-nh="day"]','[data-nh="hinh"][data-v="vuong"]'])document.querySelector(q).click();
+  ok(!ghi.some(g=>g[0]===LSK),'chấm 2 cột + bấm 6 nút (cột, dây, hòm, Mới, Có dây, hình): KHÔNG lần nào ghi cả kho ngay lúc bấm');
+  luuNhanh();
+  {const n=ghi.filter(g=>g[0]===LSN),k=JSON.stringify(DB).length;
+   ok(n.length===1&&!ghi.some(g=>g[0]===LSK)&&luuCho,`lưu nhanh: chỉ ghi nhật ký ${n.length?n[0][1]:'?'} ký tự (cả kho ${k} ký tự)`);
+   const db=JSON.parse(localStorage.getItem(LSK)),r=nhatKyAp(db,JSON.parse(localStorage.getItem(LSN)));
+   ok(r.ve&&r.cf&&db.ds.thu63.poles.length===2&&JSON.stringify(db.ds.thu63.poles)===JSON.stringify(D.poles)&&db.khongDay.ha===true,'tắt app trước lần ghi cả kho: mở lại áp nhật ký → đủ 2 cột vừa chấm + thiết lập vừa đổi')}
+  saveNow();
+  ok(localStorage.getItem(LSN)===null&&!luuCho&&ghi.some(g=>g[0]===LSK)&&JSON.parse(localStorage.getItem(LSK)).ds.thu63.poles.length===2,'ghi cả kho (app ẩn / rảnh / đổi bản vẽ): kho đủ dữ liệu, nhật ký được xoá');
+  ok(/visibilitychange[^\n]*saveT\|\|luuCho\)saveNow\(\)/.test(html)&&/pagehide[^\n]*saveT\|\|luuCho\)saveNow\(\)/.test(html)&&/bamT=setTimeout\(luuCf,1500\)/.test(html),'app ẩn / đóng còn nhật ký chờ thì ghi cả kho; đếm lượt bấm không ghi cả kho sau mỗi lần bấm');
+  /* nút đổi trạng thái tại chỗ = y hệt dựng lại */
+  Storage.prototype.setItem=set0;DB.khongDay={};
+  const thu=(ten,dat)=>{veNhanh();const b=document.querySelector('[data-nh="doan"]');dat();veNhanh(true);const a=S(),con=b.isConnected;veNhanh();const d=S();
+   ok(a===d&&con,`${ten}: sửa tại chỗ (nút không bị dựng lại) cho kết quả giống hệt dựng lại cả ba cạnh`)};
+  thu('chọn sẵn cột LT10',()=>{DB.cotBut.ha='LT10'});thu('thôi chọn sẵn cột',()=>{DB.cotBut.ha=''});
+  thu('chọn sẵn dây',()=>{DB.dayBut.ha=nutDs('day')[1]});thu('nút Mới / HT / Thu hồi',()=>{(DB.ttBut||(DB.ttBut={})).ha='th'});
+  thu('Không dây',()=>{DB.khongDay.ha=true});thu('⚑ Mốc đang bật',()=>{mocNhanh='cot'});mocNhanh=null;
+  thu('HT+ đang bật',()=>{htNhanh='cot'});htNhanh=null;
+  thu('số hòm của cột đang chọn',()=>{const p=D.poles[1],f=parse(p.code);f.h4=3;p.code=chuanHoa(codeOf(f));denId=p.id});
+  datChe('tt');thu('Trung thế: chọn sẵn cột',()=>{DB.cotBut.tt=nutDs('cot')[0]});datChe('cs');thu('Chiếu sáng: Không dây',()=>{DB.khongDay.cs=true});datChe('ha');
+  {veNhanh();document.querySelector('[data-nh="doan"]').remove();const c=cheMa(),B=btBang(),kq=nhanhNhe(M_HT,[...B.tren,...B.phai[c][0],...B.phai[c][1],...B.d1[c],...B.d2[c]]);veNhanh(true);
+   ok(kq===false&&!!document.querySelector('[data-nh="doan"]'),'thiếu nút so với mã mới: lối nhẹ báo «phải dựng lại», veNhanh dựng lại đủ')}
+ }finally{Storage.prototype.setItem=set0;mocNhanh=null;htNhanh=null;closePanel();dongDen();finishSheet();$('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu63;D=D0;V=V0;tool=tool0;DB.cur=D0.id;
+  const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('cotBut',cb0);tra('dayBut',db0);tra('ttBut',tt0);tra('moiBut',mb0);tra('khongDay',kd0);tra('bam',bam0);
+  boTriDat('cu',true);if(bt0c===undefined)delete DB.boTri;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
 }
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
