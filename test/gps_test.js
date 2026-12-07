@@ -980,19 +980,19 @@ console.log('\n30. Bản 61 — bố trí nút ba cạnh: sổ nút + bảng b�
    D={id:'thu61',ten:'Thử bản 61',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:0,poles:[],edges:[]};DB.ds.thu61=D;delete DB.nutMa;DB.cotBut={};DB.dayBut={};
    datChe('ha');V={s:3,tx:60,ty:300};tool='cot';
    /* B1 mẫu «Kiểu cũ»: đúng vị trí nút như bản 60 */
-   ok(boTri()==='cu'&&!document.body.classList.contains('bt3')&&ds('header.top')===CU_TIEU&&ds('#mapctl')==='b-nen b-cad b-fit'&&ds('nav.tools')===CU_TOOLS,
+   ok(boTri()==='cu'&&!document.body.classList.contains('bt3')&&ds('header.top')===CU_TIEU&&ds('#mapctl')==='b-nen b-cad b-fit b-xoay'&&ds('nav.tools')===CU_TOOLS,
      `mẫu «Kiểu cũ»: hàng tiêu đề, cụm Ảnh / CAD / Xem hết, hàng công cụ đúng thứ tự bản 60 (${ds('nav.tools')})`);
    ok(hien($('nav.tools'))&&!hien($('#canh-tren'))&&!hien($('#canh-duoi'))&&!$('#kho-nut').children.length&&!!document.querySelector('#nhanh>.mic')&&document.querySelectorAll('#nhanh .nhc').length===2,
      'mẫu «Kiểu cũ»: không hiện cạnh trên / cạnh dưới mới, kho nút trống, 🎤 ở đầu cột phải');
    /* B2 mẫu «Ba cạnh» */
    boTriDat('ba',true);
    ok(boTri()==='ba'&&document.body.classList.contains('bt3')&&!hien($('nav.tools'))&&hien($('#canh-tren'))&&hien($('#canh-duoi'))&&!hien($('#mapctl')),'mẫu «Ba cạnh»: hiện cạnh trên + cạnh dưới, ẩn hàng công cụ cũ và cụm nút trên bản đồ');
-   ok(ds('header.top')==='b-list b-title b-gpsp b-table b-export'&&ds('#canh-tren')==='che b-nen b-cad b-fit mic',`TRÊN = phần + nhìn bản đồ: ${ds('#canh-tren')}; hàng tiêu đề còn ☰, tên tuyến, ◎, ▤, Xuất`);
+   ok(ds('header.top')==='b-list b-title b-gpsp b-table b-export'&&ds('#canh-tren')==='che b-nen b-cad b-fit b-xoay mic',`TRÊN = phần + nhìn bản đồ: ${ds('#canh-tren')}; hàng tiêu đề còn ☰, tên tuyến, ◎, ▤, Xuất`);
    ok(ds('#d1')==='hop:h2 hop:h4 hop:p3 xa moc noi duong'&&ds('#d2')==='b-undo xoa giong gc chon cot b-gps',`DƯỚI Hạ áp: ${ds('#d1')} / ${ds('#d2')}`);
    {const cc=[...document.querySelectorAll('#nhanh .nhc')],n1=[...cc[0].querySelectorAll('button')].map(ten).join(' '),n2=[...cc[1].querySelectorAll('button')].map(b=>b.dataset.nh).join(' ');
     ok(cc.length===2&&n1==='tt:moi tt:ht tt:th ht hinh:tba hinh:tron hinh:vuong hinh:doi hinh:cd'&&/^(cot )+(dayma )+day doan$/.test(n2)&&!document.querySelector('#nhanh .mic'),
       `PHẢI Hạ áp: cột trong Mới / HT / Thu hồi / HT+ / hình; cột ngoài cùng loại cột + dây + Có dây + Đoạn mới (${n2})`)}
-   datChe('tt');ok(ds('#d1')==='xa hinh:csv hinh:cd hinh:tba moc noi duong'&&ds('#d2')==='b-undo xoa giong gc chon cot b-gps'&&ds('#canh-tren')==='che b-nen b-cad b-fit mic',`DƯỚI Trung thế: ${ds('#d1')}; hàng dưới cùng + cạnh trên đứng yên`);
+   datChe('tt');ok(ds('#d1')==='xa hinh:csv hinh:cd hinh:tba moc noi duong'&&ds('#d2')==='b-undo xoa giong gc chon cot b-gps'&&ds('#canh-tren')==='che b-nen b-cad b-fit b-xoay mic',`DƯỚI Trung thế: ${ds('#d1')}; hàng dưới cùng + cạnh trên đứng yên`);
    datChe('cs');ok(ds('#d1')==='L60 L100 L150 L200 SD hong moc'&&ds('#d2')==='b-undo xoa giong gc chon lomoi b-gps'&&$('[data-che="cs"]').classList.contains('on')&&$('[data-den="'+(DB.denBut||'L100')+'"]').classList.contains('on'),
      `DƯỚI Chiếu sáng: ${ds('#d1')} / ${ds('#d2')} (L+1 ở chỗ nút Cột); nút phần + nút đèn sáng đúng`);
    datChe('ha');tool='cot';
@@ -1051,7 +1051,7 @@ console.log('\n30. Bản 61 — bố trí nút ba cạnh: sổ nút + bảng b�
    /* đổi mẫu ở ☰, quay về «Kiểu cũ» đúng chỗ cũ */
    showList();ok(!!panel.querySelector('[data-a="bt"][data-m="ba"].pri')&&!!panel.querySelector('[data-a="bt"][data-m="cu"]'),'☰ có hàng «Bố trí nút»: Ba cạnh (đang chọn) / Kiểu cũ');
    panel.querySelector('[data-a="bt"][data-m="cu"]').click();
-   ok(boTri()==='cu'&&!document.body.classList.contains('bt3')&&ds('header.top')===CU_TIEU&&ds('#mapctl')==='b-nen b-cad b-fit'&&ds('nav.tools')===CU_TOOLS&&!$('#kho-nut').children.length&&!$('#d1').children.length&&!$('#d2').children.length&&!!document.querySelector('#nhanh>.mic'),
+   ok(boTri()==='cu'&&!document.body.classList.contains('bt3')&&ds('header.top')===CU_TIEU&&ds('#mapctl')==='b-nen b-cad b-fit b-xoay'&&ds('nav.tools')===CU_TOOLS&&!$('#kho-nut').children.length&&!$('#d1').children.length&&!$('#d2').children.length&&!!document.querySelector('#nhanh>.mic'),
      'bấm «Kiểu cũ»: mọi nút về đúng chỗ, đúng thứ tự như bản 60');
    closePanel();onTap({x:330,y:300},null);ok(!qsheet.hidden&&/Xong/.test($('#qs-ok').textContent),'mẫu «Kiểu cũ»: chấm cột vẫn mở bảng cột như bản 60');dongDen();
   }finally{closePanel();dongDen();$('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu61;D=D0;V=V0;tool=tool0;
@@ -1193,6 +1193,67 @@ if(coBT&&typeof luuNhanh==='function'){
    ok(kq===false&&!!document.querySelector('[data-nh="doan"]'),'thiếu nút so với mã mới: lối nhẹ báo «phải dựng lại», veNhanh dựng lại đủ')}
  }finally{Storage.prototype.setItem=set0;mocNhanh=null;htNhanh=null;closePanel();dongDen();finishSheet();$('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu63;D=D0;V=V0;tool=tool0;DB.cur=D0.id;
   const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('cotBut',cb0);tra('dayBut',db0);tra('ttBut',tt0);tra('moiBut',mb0);tra('khongDay',kd0);tra('bam',bam0);
+  boTriDat('cu',true);if(bt0c===undefined)delete DB.boTri;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
+}
+console.log('33. Bản 64 — xoay / khoá xoay bản đồ: nút la bàn, thanh Xoay, chữ đứng thẳng, ảnh xuất luôn Bắc lên trên');
+if(coBT&&typeof xoayDat==='function'){
+ const D0=D,V0=V,che0=DB.che,tool0=tool,u0=undoSt.length,mo0=DB.moXoay,bt0c=DB.boTri,toi0=DB.btToi,x64=DB.btX64,nen0=DB.nen,gan=(a,b,e)=>Math.abs(a-b)<(e||1e-6),cv=$('#cv'),
+  toaDo=()=>JSON.stringify([D.poles.map(p=>[p.x,p.y]),D.roads.map(r=>r.pts),D.mocs.map(m=>[m.x,m.y])]);
+ try{
+  D={id:'thu64',ten:'Thử bản 64',ngay:'',roads:[{id:'r1',w:6,ten:'Đường thử',pts:[[0,20],[90,20]]}],mocs:[{id:'m1',x:45,y:-10,ten:'Chợ'}],mocDo:[],geo:null,active:null,view:null,capNhat:1,poles:[],edges:[]};DB.ds.thu64=D;DB.cur='thu64';
+  datChe('ha');boTriDat('ba',true);tool='cot';delete DB.moXoay;DB.nen=false;xoayMo=false;V={s:3,tx:60,ty:300};
+  addPole(0,0,null,null,false,true);addPole(30,0,null,null,false,true);addPole(60,0,null,null,false,true);
+  const goc=toaDo();render();
+  ok(vq()===0&&JSON.stringify(wS(10,5))===JSON.stringify([10*3+60,5*3+300])&&JSON.stringify(toW({x:90,y:315}))==='[10,5]'&&svgInner({...V,q:0},W,H)===svgInner(V,W,H)&&!/rotate/.test(cv.style.transform),'góc 0 (chưa xoay): đổi toạ độ + sơ đồ dựng y như bản 63');
+  /* xoay 90° quanh giữa màn hình */
+  const tam=toW({x:W/2,y:H/2});xoayDat(Math.PI/2);render();
+  {const t2=toW({x:W/2,y:H/2}),a=wS(10,0),b=wS(0,0);
+   ok(gan(vq(),Math.PI/2)&&gan(t2[0],tam[0])&&gan(t2[1],tam[1])&&gan(a[0],b[0])&&gan(a[1]-b[1],30),'xoay 90°: điểm giữa màn hình đứng yên, hướng Đông của bản vẽ quay xuống dưới màn hình');
+   ok(toaDo()===goc&&SVQ===0&&tmpRoad===null,'dựng sơ đồ đang xoay: toạ độ cột / đường / mốc trong bản vẽ KHÔNG đổi một số nào');
+   const c=[...document.querySelectorAll('#cv circle.pole')],P=D.poles.map(p=>wS(p.x,p.y));
+   ok(c.length>=3&&P.every(q=>c.some(e=>gan(+e.getAttribute('cx'),q[0],.11)&&gan(+e.getAttribute('cy'),q[1],.11))),'ký hiệu cột vẽ đúng chỗ đã xoay');
+   ok(!/rotate\(/.test(cv.innerHTML.replace(/patternTransform="rotate\(45\)"/g,''))&&document.querySelectorAll('#cv text.lb.so').length===3&&!cv.style.transform,'chữ nhãn luôn đứng thẳng (không phần tử nào bị xoay), đủ 3 nhãn số cột');
+   ok(D.poles.every(p=>{const q=wS(p.x,p.y);return hit({x:q[0]+3,y:q[1]-2})===p})&&hitMoc({x:wS(45,-10)[0],y:wS(45,-10)[1]-8})===D.mocs[0],'chạm cột / chạm mốc trúng đúng khi đang xoay');
+   const w1=toW({x:100,y:200}),w2=toW({x:110,y:200}),d=dW(10,0);
+   ok(gan(w2[0]-w1[0],d[0])&&gan(w2[1]-w1[1],d[1])&&gan(d[0],0)&&gan(d[1],-10/V.s),'kéo dời ảnh nền / CAD khi đang xoay: độ dời màn hình đổi đúng sang độ dời bản vẽ');
+   let loi='';try{nenNen()}catch(e){loi=String(e)}ok(!loi,'lưới ô vẽ được khi đang xoay'+(loi?' — '+loi:''))}
+  /* ảnh xuất + khung nhìn lưu + Xem hết */
+  {const v=fitView(900,700,95),a=svgInner(v,900,700,{print:true,k:1.5}),b=svgInner({...v,q:1.2},900,700,{print:true,k:1.5});
+   ok(a===b&&v.q===undefined&&toaDo()===goc,'ảnh xuất PNG: không dùng góc xoay — luôn Bắc lên trên');
+   persistView();ok(gan(D.view.q,Math.PI/2)&&isFinite(D.view.tx),'góc xoay nhớ theo bản vẽ (D.view.q)');
+   V=fitView(W,H,40,Math.PI/2);ok(gan(V.q,Math.PI/2)&&D.poles.every(p=>{const q=wS(p.x,p.y);return q[0]>=0&&q[0]<=W&&q[1]>=0&&q[1]<=H}),'Xem hết khi đang xoay: giữ hướng xoay, cả tuyến nằm trong màn hình')}
+  /* nút la bàn + thanh Xoay */
+  V={s:3,tx:60,ty:300};render();
+  ok(!!$('#b-xoay').closest('#canh-tren')&&$('#b-xoay small').textContent==='Bắc'&&!$('#xoay-pill'),'nút la bàn ở cạnh trên (mẫu Ba cạnh), chưa xoay ghi «Bắc», thanh Xoay chưa mở');
+  $('#b-xoay').click();
+  ok(!!$('#xoay-pill')&&xoayKhoa()&&/Đang khoá/.test($('#xoay-pill [data-st="xqk"]').textContent),'chạm la bàn: mở thanh Xoay; mặc định ĐANG KHOÁ xoay hai ngón');
+  $('#xoay-pill [data-st="xq+"]').click();render();
+  ok(xoayDo()===15&&$('#b-xoay small').textContent==='15°'&&/rotate\(15deg\)/.test($('#b-xoay svg').style.transform)&&/Xoay 15°/.test($('#xoay-pill').textContent),'⟳ (đang khoá vẫn bấm được): xoay 15°, la bàn quay theo và ghi 15°');
+  $('#xoay-pill [data-st="xq-"]').click();$('#xoay-pill [data-st="xq-"]').click();render();ok(xoayDo()===-15,'⟲ hai lần: −15°');
+  $('#xoay-pill [data-st="xq0"]').click();render();
+  ok(vq()===0&&!('q' in V)&&!('q' in D.view)&&$('#b-xoay small').textContent==='Bắc','«Bắc»: về hướng Bắc lên trên, khung nhìn lưu không còn góc');
+  $('#xoay-pill [data-st="xqk"]').click();
+  ok(!xoayKhoa()&&DB.moXoay===true&&/Đang mở/.test($('#xoay-pill [data-st="xqk"]').textContent),'bấm «Đang khoá»: MỞ xoay hai ngón, nhớ theo máy');
+  /* vặn hai ngón */
+  {const mo=(a,b)=>{G={type:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),a0:Math.atan2(b.y-a.y,b.x-a.x),c0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v0:{...V}}},A={x:100,y:300},B={x:200,y:300},Bq=t=>({x:100+100*Math.cos(t),y:300+100*Math.sin(t)});
+   V={s:3,tx:60,ty:300};mo(A,B);const wc=toW(G.c0);pinchDat(A,Bq(.1));const q1=vq();pinchDat(A,Bq(.5));const q2=vq();pinchDat(A,Bq(.8));
+   const cn={x:(A.x+Bq(.8).x)/2,y:(A.y+Bq(.8).y)/2},w2=toW(cn);
+   ok(q1===0&&q2===0&&gan(vq(),.3)&&gan(V.s,3,1e-9)&&gan(w2[0],wc[0])&&gan(w2[1],wc[1]),'đã MỞ: vặn dưới 10° chưa xoay; vặn quá 10° bắt đầu xoay êm (không giật), điểm giữa hai ngón giữ đúng chỗ trên bản vẽ');
+   $('#xoay-pill [data-st="xqk"]').click();ok(xoayKhoa()&&DB.moXoay===undefined,'bấm lần nữa: KHOÁ lại');
+   V={s:3,tx:60,ty:300};mo(A,B);pinchDat(A,Bq(.5));pinchDat(A,{x:100+200*Math.cos(.8),y:300+200*Math.sin(.8)});
+   ok(vq()===0&&gan(V.s,6,1e-9),'ĐANG KHOÁ: vặn hai ngón 46° bản đồ KHÔNG xoay, phóng to vẫn chạy');G=null}
+  /* tuyến nằm ngang */
+  D.poles.forEach((p,i)=>{p.x=i*30;p.y=i*30});$('#xoay-pill [data-st="xqn"]').click();render();
+  {const s=D.poles.map(p=>wS(p.x,p.y));
+   ok(xoayDo()===-45&&gan(s[0][1],s[2][1],.01)&&s[0][0]>=0&&s[2][0]<=W&&s[2][0]>s[0][0]&&D.poles[2].x===60,'«Ngang»: tuyến chéo 45° được xoay nằm ngang màn hình, nằm gọn trong khung, toạ độ cột giữ nguyên')}
+  $('#xoay-pill [data-st="xqx"]').click();ok(!$('#xoay-pill')&&!xoayMo&&xoayDo()===-45,'«Xong»: đóng thanh Xoay, giữ nguyên hướng đang xoay');
+  /* mẫu Của tôi cũ + Kiểu cũ */
+  {DB.btToi={tren:['che','nen','cad','fit','mic']};delete DB.btX64;const r=btToi(),lan1=r.tren.join(' ');r.tren=r.tren.filter(k=>k!=='xoay');DB.btToi=r;const lan2=btToi().tren.join(' ');
+   ok(lan1==='che nen cad fit xoay mic'&&lan2==='che nen cad fit mic'&&DB.btX64===1,'mẫu «Của tôi» sắp từ bản trước: la bàn tự thêm MỘT lần trước 🎤; anh cất đi thì không tự thêm lại')}
+  boTriDat('cu',true);ok(!!$('#b-xoay').closest('#mapctl'),'mẫu «Kiểu cũ»: la bàn nằm trong cụm Ảnh / CAD / Xem hết');
+  ok(/function svgInner\(v,w,h,o=\{\}\)\{const q=!o\.print&&\+v\.q\|\|0;/.test(html)&&/finally\{tra\(\)\}/.test(html)&&!/V\.s\+V\.tx/.test(html.replace(/function wS\(x,y\)\{[^\n]*/,'')),'mọi chỗ đổi toạ độ bản vẽ → màn hình đi qua wS (không còn chỗ tự nhân V.s cộng V.tx); xoay tạm luôn được trả lại');
+ }finally{xoayMo=false;G=null;$('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu64;D=D0;V=V0;tool=tool0;DB.cur=D0.id;
+  const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('moXoay',mo0);tra('btToi',toi0);tra('btX64',x64);tra('nen',nen0);
   boTriDat('cu',true);if(bt0c===undefined)delete DB.boTri;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
 }
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
