@@ -936,7 +936,7 @@ function svgVe(v,w,h,o={}){
     g+=symSvg(p,x,y,R,c,r);
     if(th){const d=R*1.25,w=doi?R*0.95:0;g+=`<path class="pole th" style="fill:none" d="M${f1(x-w-d)} ${f1(y-d)}L${f1(x+w+d)} ${f1(y+d)}M${f1(x-w-d)} ${f1(y+d)}L${f1(x+w+d)} ${f1(y-d)}"/>`}
     if(!o.print){const dn=denDoc(p.code);if(dn.loai||dn.hong)g+=denSvg(dn,x,y,R,K.rw,K.rh)}
-    if(homHong(r)){const m=f1(Math.max(K.rw,K.rh)+9),q=`x="${f1(x-m)}" y="${f1(y-m)}" width="${f1(2*m)}" height="${f1(2*m)}" rx="3"`;   /* bản 65: hòm công tơ hỏng = ô vuông đỏ nét đứt (đèn hỏng là vòng tròn) — cả ảnh xuất */
+    if(homHong(r)){const m=f1(Math.max(K.rw,K.rh)+5),   /* bản 67: sát cột hơn (bản 65: +9) */q=`x="${f1(x-m)}" y="${f1(y-m)}" width="${f1(2*m)}" height="${f1(2*m)}" rx="3"`;   /* bản 65: hòm công tơ hỏng = ô vuông đỏ nét đứt (đèn hỏng là vòng tròn) — cả ảnh xuất */
       g+=`<rect class="dnl" ${q}/><rect class="dnh hh" ${q}/>`}   /* chữ «Hòm hỏng» đã có ở thẻ vàng ✎ */
     if(!o.print){const rw=K.rw,rh=K.rh,cx=f1(x-rw-3),cy=f1(y+rh+3),m=p.lat!=null?gpsMau(p.acc):'';
       if(p.nan)g+=`<rect class="nanmk" x="${f1(cx-5.5)}" y="${f1(cy-5.5)}" width="11" height="11" rx="2"/>`;
@@ -2005,23 +2005,25 @@ function hopCot(){return (denId&&byId(denId))||activeP()}
    ⚑ một dấu cho cả cột (không tách hòm nào hỏng trong cột có nhiều hòm) — LOAI_HOM ghi đủ các hòm của cột */
 /* bản 66: hỏng theo loại = ô ghi chú «Hòm H2 hỏng» / «Hòm H4 hỏng x2» / «Hòm HF3 hỏng»; «Hòm hỏng» trơn (bản 65) = chưa rõ loại (x).
    Regex viết trong hàm (không const) — draw() lúc khởi động gọi được */
-function homHongLoai(x){const u=norm(x),m=u.match(/^(?:HÒM|HỘP)(?:CÔNGTƠ)?(H1|H2|H4|HF3|3P)?HỎNG(?:[X×](\d+))?$/)||u.match(/^(CÔNGTƠ)HỎNG()$/);
+function homHongLoai(x){const u=norm(x),m=u.match(/^(?:HÒM|HỘP)(?:CÔNGTƠ)?(H1|H2|H4|HF3|3P)?HỎNG(?:[X×](\d+))?$/)||u.match(/^(H1|H2|H4|HF3)HỎNG(?:[X×](\d+))?$/)||u.match(/^(CÔNGTƠ)HỎNG()$/);
   if(!m)return null;return {k:{H1:'h1',H2:'h2',H4:'h4',HF3:'p3','3P':'p3'}[m[1]]||'x',n:m[2]?+m[2]:1}}
 function homHongTok(x){return !!homHongLoai(x)}
 function homHongDoc(r){const o={h1:0,h2:0,h4:0,p3:0,x:0};for(const g of r.gc){const q=homHongLoai(g);if(q)o[q.k]+=q.n}return o}
 function homHong(r){const o=homHongDoc(r);return o.h1+o.h2+o.h4+o.p3+o.x>0}
 /* «H2x1 H4x1» — hòm hỏng của cột (x = chưa rõ loại) */
+/* bản 67: chữ ngắn trên bản vẽ «H2 hỏng; H4 hỏng x2» (chưa rõ loại = «Hòm hỏng») */
+function homHongNgan(o,sep){return [['H1',o.h1],['H2',o.h2],['H4',o.h4],['HF3',o.p3],['Hòm',o.x]].filter(x=>x[1]).map(x=>x[0]+' hỏng'+(x[1]>1?' x'+x[1]:'')).join(sep||'; ')}
 function homHongText(o,sep){return [['H1',o.h1],['H2',o.h2],['H4',o.h4],['HF3',o.p3],['chưa rõ loại ',o.x]].filter(x=>x[1]).map(x=>x[0]+'x'+x[1]).join(sep||' ')}
 const HH_TEN={h1:'H1',h2:'H2',h4:'H4',p3:'HF3'};
 function homHongGhi(f,k,n){const i=f.gc.findIndex(g=>{const q=homHongLoai(g);return q&&q.k===k});
-  f.gc=f.gc.filter(g=>{const q=homHongLoai(g);return !q||q.k!==k});if(n>0)f.gc.splice(i>=0?i:f.gc.length,0,`Hòm ${HH_TEN[k]} hỏng`+(n>1?' x'+n:''))}
+  f.gc=f.gc.filter(g=>{const q=homHongLoai(g);return !q||q.k!==k});if(n>0)f.gc.splice(i>=0?i:f.gc.length,0,`${HH_TEN[k]} hỏng`+(n>1?' x'+n:''))}   /* bản 67: ghi ngắn «H2 hỏng» (Truong 08/12 «bỏ chữ hòm») */
 function homText(r,sep){return [['H1',r.h1],['H2',r.h2],['H4',r.h4],['HF3',r.p3]].filter(x=>x[1]).map(x=>x[0]+'x'+x[1]).join(sep||' ')}
 function homHongNhanh(k,d){if(editId)finishSheet();const p=hopCot(),ten=HH_TEN[k];
   if(!p||p.shape==='tba'){toast('Chấm hoặc chạm cột trước rồi ấn '+ten+' hỏng');return}
   const f=parse(p.code),o=homHongDoc(f),n=Math.max(0,o[k]+d);if(n===o[k]){toast(`${f.so||'Cột'}: chưa có hòm ${ten} hỏng`);return}
   snap();const them=n>(f[k]||0);if(them)f[k]=n;homHongGhi(f,k,n);
   p.code=chuanHoa(codeOf(f));p.auto=false;save();draw();if(denId===p.id&&!qsheet.hidden)veCot();hopSoVe();
-  const hh=homHongText(homHongDoc(f),' · ');toast(`${f.so||'Cột'}: ${hh?'HÒM HỎNG '+hh:'không còn hòm hỏng'}${them?' — đã thêm hòm '+ten+' × '+n+' cho đủ':''}${d>0?' — giữ lâu để bớt':''}`)}
+  const hh=homHongText(homHongDoc(f),' · ');toast(`${f.so||'Cột'}: ${hh?homHongNgan(homHongDoc(f),', '):'không còn hòm hỏng'}${them?' — đã thêm hòm '+ten+' × '+n+' cho đủ':''}${d>0?' — giữ lâu để bớt':''}`)}
 function hopNhanh(k,d){if(editId)finishSheet();const p=hopCot(),ten=HOP_NH.find(x=>x[0]===k)[1];
   if(!p||p.shape==='tba'){toast('Chấm hoặc chạm cột trước rồi ấn '+ten);return}
   const f=parse(p.code),n=Math.max(0,(f[k]||0)+d);if(n===(f[k]||0)){toast((f.so||'Cột')+': chưa có hòm '+ten);return}
@@ -3264,7 +3266,7 @@ function giongGop(list,them,ghiDe){
 /* 🎤 KHẨU LỆNH ở CUỐI câu nói (07/11): «điền» · «tiếp» (= Tiếp ▸) · «dừng» (= Dừng) · «đoạn mới» · «nói lại» / «xoá câu»
    → {lenh:'dien'|'tiep'|'dung'|'doan'|'xoa'|null, con: phần câu trước lệnh}. Chỉ nhận ở CUỐI câu, có chốt chặn:
    «tiếp địa», «nối tiếp», «trạm dừng», «xã Quảng Điền» không thành lệnh */
-const BAN_APP='kstuyen-66';
+const BAN_APP='kstuyen-67';
 /* 🎤 chờ bao lâu (ms) rồi mới làm khẩu lệnh cuối câu (07/11 rút ngắn ⚑): máy đã chốt câu → làm gần như ngay;
    còn chữ tạm → chờ ngắn xem có nói tiếp không («tiếp», «dừng» chờ lâu hơn chút vì hay đi tiếp chữ, vd «tiếp địa»);
    gõ tay / 🎤 bàn phím chờ lâu nhất; lai = nghỉ trước khi mở phiên nghe mới */
@@ -4018,7 +4020,7 @@ function buildDxf(that){
   const sq2=(x0,y0,x1,y1)=>{line(x0,y0,x1,y0,'0');line(x1,y0,x1,y1,'0');line(x1,y1,x0,y1,'0');line(x0,y1,x0,y0,'0')};
   if(dsDen.length){for(const [k,[n]] of Object.entries(DL))BL[n]=()=>TH(DEN_SO[k]||'?');
     BL.KS_DEN_HONG=()=>a(0,'CIRCLE',8,'0',6,'DASHED',10,'0.0',20,'0.0',30,'0.0',40,f(R*1.75))}
-  if(dsHH.length)BL.KS_HOM_HONG=()=>{const m=R*2.1,c=[[-m,-m],[m,-m],[m,m],[-m,m]];   /* bản 66: thêm thuộc tính HOM_HONG */   /* ô vuông nét đứt (đèn hỏng là vòng tròn) — lớp 0, màu theo lớp KS_HOM_HONG */
+  if(dsHH.length)BL.KS_HOM_HONG=()=>{const m=R*1.5,   /* bản 67: sát cột (bản 65: R*2,1) */c=[[-m,-m],[m,-m],[m,m],[-m,m]];   /* bản 66: thêm thuộc tính HOM_HONG */   /* ô vuông nét đứt (đèn hỏng là vòng tròn) — lớp 0, màu theo lớp KS_HOM_HONG */
     for(let k=0;k<4;k++)a(0,'LINE',8,'0',6,'DASHED',10,f(c[k][0]),20,f(c[k][1]),30,'0.0',11,f(c[(k+1)%4][0]),21,f(c[(k+1)%4][1]),31,'0.0');
     for(const [i,tag,ten] of [[0,'SO_COT','Số cột'],[1,'HOM_HONG','Hòm hỏng'],[2,'LOAI_HOM','Hòm trên cột'],[3,'TINH_TRANG','Tình trạng']])
       a(0,'ATTDEF',8,'0',10,f(-m),20,f(-m-0.9-i*0.7),30,'0.0',40,'0.5',1,'',3,dxfTxt(ten),2,tag,70,1,7,'KS')};
@@ -4080,11 +4082,11 @@ function buildDxf(that){
     const TT={h1:0,h2:0,h4:0,p3:0,x:0};
     for(const p of dsHH){const r=parse(p.code),[x,y]=XY[p.id],doi=isDoi(p,r),w=doi?R*2:R,hm=homText(r),o=homHongDoc(r),hh=homHongText(o);for(const k in TT)TT[k]+=o[k];
       ds.push([r.so||'?',hh,hm||'(chưa ghi hòm)']);
-      a(0,'INSERT',8,LH,66,1,2,LH,10,f(x),20,f(y),30,'0.0',41,'1.0',42,'1.0',50,'0.0');
+      a(0,'INSERT',8,LH,66,1,2,LH,10,f(x),20,f(y),30,'0.0',41,doi?f((R*2+0.4)/(R*1.5)):'1.0',42,'1.0',50,'0.0');   /* bản 67: cột đôi giãn ngang ôm đủ hai cột */
       /* bản 66: HOM_HONG = hòm nào hỏng («H2x1»), LOAI_HOM = mọi hòm trên cột; chữ KHÔNG DẤU để ATTOUT đọc được */
-      [r.so||'',homHongText(o).replace('chưa rõ loại ','CHUA RO '),hm||'CHUA GHI','HONG'].forEach((v,i)=>a(0,'ATTRIB',8,LH,10,f(x-R*2.1),20,f(y-R*2.1-0.9-i*0.7),30,'0.0',40,'0.5',1,dxfTxt(v),2,['SO_COT','HOM_HONG','LOAI_HOM','TINH_TRANG'][i],70,1,7,'KS'));
+      [r.so||'',homHongText(o).replace('chưa rõ loại ','CHUA RO '),hm||'CHUA GHI','HONG'].forEach((v,i)=>a(0,'ATTRIB',8,LH,10,f(x-R*1.5),20,f(y-R*1.5-0.9-i*0.7),30,'0.0',40,'0.5',1,dxfTxt(v),2,['SO_COT','HOM_HONG','LOAI_HOM','TINH_TRANG'][i],70,1,7,'KS'));
       a(0,'SEQEND',8,LH);
-      const t='HÒM HỎNG '+hh,tx=x-w-0.6,ty=y-2.6;   /* chữ thấy được, bên TRÁI dưới cột (nhãn cột ở bên phải) */
+      const t=homHongNgan(o),tx=x-w-0.6,ty=y-2.6;   /* bản 67: «H2 hỏng; H4 hỏng x2» */   /* chữ thấy được, bên TRÁI dưới cột (nhãn cột ở bên phải) */
       a(0,'TEXT',8,LH,10,f(tx),20,f(ty),30,'0.0',40,'1.0',1,dxfTxt(t),7,'KS',72,2,11,f(tx),21,f(ty),31,'0.0')}
     if(yHH==null){yHH=-1/0;for(const p of D.poles){const [,y]=XY[p.id];if(y>yHH)yHH=y}}
     const x0=mxA+15,cw=[8,10,24,22],rh=3,W2=cw[0]+cw[1]+cw[2]+cw[3],rows=[['STT','Số cột','Hòm hỏng','Hòm trên cột'],...ds.map((d,i)=>[i+1,...d]),['','Cộng',homHongText(TT,' · '),`${ds.length} vị trí`]];

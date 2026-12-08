@@ -1256,7 +1256,7 @@ if(coBT&&typeof xoayDat==='function'){
   const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('moXoay',mo0);tra('btToi',toi0);tra('btX64',x64);tra('nen',nen0);
   boTriDat('cu',true);if(bt0c===undefined)delete DB.boTri;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
 }
-console.log('34. Bản 65 + 66 — ba nút nhỏ H2 / H4 / HF3 hỏng sau hòm cùng loại (Hạ áp), dấu hỏng theo loại ra ảnh, Excel, DXF đủ');
+console.log('34. Bản 65 + 66 + 67 — ba nút nhỏ H2 / H4 / HF3 hỏng sau hòm cùng loại (Hạ áp), dấu hỏng theo loại ra ảnh, Excel, DXF đủ');
 if(coBT&&typeof homHongNhanh==='function'){
  const D0=D,V0=V,che0=DB.che,tool0=tool,u0=undoSt.length,bt0c=DB.boTri,toi0=DB.btToi,hh0=DB.btHH66,den0=denId;
  const docE=s=>{const t=s.split(/\r?\n/),E=[];let sec='',cur=null;
@@ -1277,10 +1277,10 @@ if(coBT&&typeof homHongNhanh==='function'){
    ok(Math.abs(w('h2')*.6-nut('h2').getBoundingClientRect().width)<3&&cs.every(q=>q.right<=r.right+.5)&&$('#d1').scrollWidth<=$('#d1').clientWidth+1,
      `nút hỏng NHỎ (${Math.round(nut('h2').getBoundingClientRect().width)} px = 0,6 nút hòm ${Math.round(w('h2'))} px), cả hàng 9 nút vừa màn hình không vuốt ngang`)}
   nut('h4').click();
-  ok(/;Hòm H4 hỏng;/.test(D.poles[0].code)&&JSON.stringify(homHongDoc(parse(D.poles[0].code)))==='{"h1":0,"h2":0,"h4":1,"p3":0,"x":0}'&&nut('h4').classList.contains('on')&&nut('h4').dataset.n==='1'&&!nut('h2').classList.contains('on'),
-    `ấn «H4 hỏng»: cột 1 ghi «Hòm H4 hỏng» (${D.poles[0].code}), nút H4 hỏng sáng + số 1, nút H2 hỏng không sáng`);
+  ok(/;H4 hỏng;/.test(D.poles[0].code)&&!/Hòm/.test(D.poles[0].code)&&JSON.stringify(homHongDoc(parse(D.poles[0].code)))==='{"h1":0,"h2":0,"h4":1,"p3":0,"x":0}'&&nut('h4').classList.contains('on')&&nut('h4').dataset.n==='1'&&!nut('h2').classList.contains('on'),
+    `ấn «H4 hỏng»: cột 1 ghi ngắn «H4 hỏng» (không chữ Hòm) (${D.poles[0].code}), nút H4 hỏng sáng + số 1, nút H2 hỏng không sáng`);
   nut('h2').click();nut('h2').click();
-  ok(/;Hòm H2 hỏng x2;/.test(D.poles[0].code)&&homHongText(homHongDoc(parse(D.poles[0].code)))==='H2x2 H4x1'&&parse(D.poles[0].code).h2===2,'ấn «H2 hỏng» hai lần: «Hòm H2 hỏng x2» — phân biệt được H2 hỏng 2, H4 hỏng 1; số hòm H2 vẫn 2');
+  ok(/;H2 hỏng x2;/.test(D.poles[0].code)&&homHongText(homHongDoc(parse(D.poles[0].code)))==='H2x2 H4x1'&&parse(D.poles[0].code).h2===2,'ấn «H2 hỏng» hai lần: «H2 hỏng x2» — phân biệt được H2 hỏng 2, H4 hỏng 1; số hòm H2 vẫn 2');
   nut('h2').click();ok(parse(D.poles[0].code).h2===3&&homHongDoc(parse(D.poles[0].code)).h2===3,'hỏng nhiều hơn số hòm đang ghi: tự thêm hòm H2 cho đủ (2 → 3)');
   giu('h2');ok(homHongDoc(parse(D.poles[0].code)).h2===2&&parse(D.poles[0].code).h2===3,'giữ lâu «H2 hỏng»: bớt 1 hòm hỏng (3 → 2), số hòm giữ nguyên');
   D.active=D.poles[0].id;$('#d1 [data-nh="hop"][data-v="h2"]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
@@ -1288,19 +1288,19 @@ if(coBT&&typeof homHongNhanh==='function'){
   ok(parse(D.poles[0].code).h2===1&&homHongDoc(parse(D.poles[0].code)).h2===1,'bớt hòm H2 xuống 1: số H2 hỏng tự hạ theo (không quá số hòm)');
   ok(/class="dnh hh"/.test(svgInner(V,W,H))&&/class="dnh hh"/.test(svgInner(V,W,H,{print:true})),'bản đồ + ảnh xuất: ô vuông đỏ nét đứt quanh cột có hòm hỏng');
   D.active=D.poles[1].id;hopSoVe();ok(['h2','h4','p3'].every(k=>!nut(k).classList.contains('on')&&!nut(k).dataset.n),'chọn cột 2 (chưa hỏng): ba nút hỏng tắt, không số');
-  nut('p3').click();ok(/;Hòm HF3 hỏng;/.test(D.poles[1].code)&&parse(D.poles[1].code).p3===1,'cột chưa có HF3 mà ấn «HF3 hỏng»: thêm hòm HF3 × 1 + ghi «Hòm HF3 hỏng»');
+  nut('p3').click();ok(/;HF3 hỏng;/.test(D.poles[1].code)&&parse(D.poles[1].code).p3===1,'cột chưa có HF3 mà ấn «HF3 hỏng»: thêm hòm HF3 × 1 + ghi «HF3 hỏng»');
   D.active=D.poles[2].id;nut('h2').click();giu('h2');ok(!homHong(parse(D.poles[2].code)),'ấn rồi giữ lâu: bỏ hẳn dấu hỏng');
-  ok(['Hòm hỏng','hộp công tơ hỏng','Hòm H2 hỏng','hòm h4 hỏng x3','Hòm HF3 hỏng'].every(t=>homHongTok(t))&&!homHongTok('Đèn hỏng')&&!homHongTok('Hòm H2')
-     &&JSON.stringify(homHongDoc(parse('9;Hòm hỏng;hòm h4 hỏng x3;')))==='{"h1":0,"h2":0,"h4":3,"p3":0,"x":1}','đọc chữ gõ tay «hòm h4 hỏng x3»; «Hòm hỏng» bản 65 = chưa rõ loại; không nhầm «Đèn hỏng»');
-  {D.poles[0].code='1;H2:2;H4:1;Hòm H2 hỏng;Hòm H4 hỏng;';D.poles[1].code='2;H2:2;Hòm H2 hỏng x2;';
+  ok(['Hòm hỏng','hộp công tơ hỏng','Hòm H2 hỏng','hòm h4 hỏng x3','Hòm HF3 hỏng','H2 hỏng','hf3 hỏng x2'].every(t=>homHongTok(t))&&!homHongTok('Đèn hỏng')&&!homHongTok('hỏng')&&!homHongTok('3P hỏng')&&!homHongTok('Hòm H2')
+     &&JSON.stringify(homHongDoc(parse('9;Hòm hỏng;hòm h4 hỏng x3;')))==='{"h1":0,"h2":0,"h4":3,"p3":0,"x":1}','đọc «H2 hỏng» (bản 67), «hòm h4 hỏng x3» (bản 66); «Hòm hỏng» bản 65 = chưa rõ loại; không nhầm «Đèn hỏng»');
+  {D.poles[0].code='1;H2:2;H4:1;H2 hỏng;Hòm H4 hỏng;';D.poles[1].code='2;H2:2;H2 hỏng x2;';
    const dxf=buildDxf(false),E=docE(dxf),L=E.filter(e=>e.ly==='KS_HOM_HONG'),bl=L.filter(e=>e.k==='INSERT'&&e.n==='KS_HOM_HONG'),at=L.filter(e=>e.k==='ATTRIB'),tx=L.filter(e=>e.k==='TEXT'),T=E.filter(e=>e.ly==='KS_HOM_HONG_THONG_KE');
    ok(/\r\n0\r\nLAYER\r\n2\r\nKS_HOM_HONG\r\n70\r\n0\r\n62\r\n1\r\n/.test(dxf)&&/\r\n2\r\nKS_HOM_HONG\r\n70\r\n0\r\n10\r\n/.test(dxf)&&/\r\n2\r\nHOM_HONG\r\n/.test(dxf),'DXF: lớp KS_HOM_HONG (đỏ) + block KS_HOM_HONG có thuộc tính HOM_HONG');
    ok(bl.length===2&&bl.some(b=>Math.abs(b.x)<1e-6&&Math.abs(b.y)<1e-6)&&bl.some(b=>Math.abs(b.x-30)<1e-6),`DXF: đúng 2 block KS_HOM_HONG tại tâm cột 1, 2 (${bl.length})`);
    ok(at.some(a=>a.n==='HOM_HONG'&&a.s==='H2x1 H4x1')&&at.some(a=>a.n==='HOM_HONG'&&a.s==='H2x2')&&at.some(a=>a.n==='LOAI_HOM'&&a.s==='H2x2 H4x1')&&at.filter(a=>a.n==='TINH_TRANG'&&a.s==='HONG').length===2,
      'DXF: thuộc tính HOM_HONG ghi đúng hòm nào hỏng («H2x1 H4x1», «H2x2»), LOAI_HOM mọi hòm trên cột, TINH_TRANG HONG');
-   ok(tx.length===2&&tx.some(t=>t.s===dxfTxt('HÒM HỎNG H2x1 H4x1'))&&tx.some(t=>t.s===dxfTxt('HÒM HỎNG H2x2')),'DXF: chữ cạnh cột «HÒM HỎNG H2x1 H4x1», «HÒM HỎNG H2x2»');
+   ok(tx.length===2&&tx.some(t=>t.s===dxfTxt('H2 hỏng; H4 hỏng'))&&tx.some(t=>t.s===dxfTxt('H2 hỏng x2')),'DXF: chữ cạnh cột ngắn «H2 hỏng; H4 hỏng», «H2 hỏng x2» (không chữ Hòm)');
    ok(T.some(e=>e.s===dxfTxt('THỐNG KÊ HÒM CÔNG TƠ HỎNG'))&&T.some(e=>e.s===dxfTxt('Hòm hỏng'))&&T.some(e=>e.s===dxfTxt('H2x3 · H4x1'))&&T.some(e=>e.s===dxfTxt('2 vị trí')),'DXF: bảng thống kê có cột «Hòm hỏng», dòng Cộng «H2x3 · H4x1» / «2 vị trí»');
-   ok(E.some(e=>e.k==='TEXT'&&e.ly==='KS_CHU'&&e.s===dxfTxt('Hòm H2 hỏng; Hòm H4 hỏng'))&&dxf.includes(dxfTxt('Hòm H2 hỏng x2')+';'),'DXF: chữ hỏng còn trong nhãn KS_CHU và XDATA ZP_KS_MA của block cột (LispcadZP đọc được)');
+   ok(E.some(e=>e.k==='TEXT'&&e.ly==='KS_CHU'&&e.s===dxfTxt('H2 hỏng; Hòm H4 hỏng'))&&dxf.includes(dxfTxt('H2 hỏng x2')+';'),'DXF: chữ hỏng còn trong nhãn KS_CHU và XDATA ZP_KS_MA của block cột (LispcadZP đọc được)');
    D.poles[0].code='1;H2:1;';D.poles[1].code='2;';ok(!/KS_HOM_HONG/.test(buildDxf(false)),'không cột nào hỏng: DXF không thêm lớp / block hòm hỏng')}
   {DB.btToi={d1:{ha:['hop-h2','hop-h4','hop-p3','hop-hong','xa']}};delete DB.btHH66;const r=btToi(),l1=r.d1.ha.join(' ');r.d1.ha=r.d1.ha.filter(k=>k!=='hh-h4');DB.btToi=r;const l2=btToi().d1.ha.join(' ');
    ok(l1==='hop-h2 hh-h2 hop-h4 hh-h4 hop-p3 hh-p3 xa'&&l2==='hop-h2 hh-h2 hop-h4 hop-p3 hh-p3 xa'&&DB.btHH66===1,'mẫu «Của tôi» bản 65: bỏ nút Hỏng chung, thêm MỘT lần ba nút hỏng sau hòm cùng loại; anh cất đi thì không tự thêm lại')}
