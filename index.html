@@ -81,6 +81,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dbt{font:800 11px var(--f);fill:#fff;pointer-events:none}.dbt.dk{fill:#2A1A00}
 /* đèn hỏng: vòng đỏ nét đứt quanh cột (21/11 Truong: gạch chéo là ký hiệu bóng thu hồi) */
 .dnh{stroke:#E0412F;stroke-width:3.4;fill:none;stroke-dasharray:6 3.5}.dnl{stroke:#fff;stroke-width:6.5;fill:none;opacity:.9}
+/* bản 65: hòm công tơ hỏng — ô vuông đỏ nét đứt quanh cột (chữ ở thẻ vàng ✎); nút Hỏng (Hạ áp) sáng đỏ khi cột đang chọn có dấu */
+.hhong .ic-den.hong{min-width:17px;width:17px;height:17px;font-size:11px;border-width:2px}
+#nhanh .hhong.on,.hang .hhong.on,#canh-duoi .hhong.on{background:#FDE3DF;border-color:#E0412F;color:#B4261A}
 .fillk{fill:var(--fg)}
 .ring{fill:none;stroke:var(--hi);stroke-width:2;stroke-dasharray:4 3}
 .noiA{fill:var(--hi)}
@@ -931,6 +934,8 @@ function svgVe(v,w,h,o={}){
     g+=symSvg(p,x,y,R,c,r);
     if(th){const d=R*1.25,w=doi?R*0.95:0;g+=`<path class="pole th" style="fill:none" d="M${f1(x-w-d)} ${f1(y-d)}L${f1(x+w+d)} ${f1(y+d)}M${f1(x-w-d)} ${f1(y+d)}L${f1(x+w+d)} ${f1(y-d)}"/>`}
     if(!o.print){const dn=denDoc(p.code);if(dn.loai||dn.hong)g+=denSvg(dn,x,y,R,K.rw,K.rh)}
+    if(homHong(r)){const m=f1(Math.max(K.rw,K.rh)+9),q=`x="${f1(x-m)}" y="${f1(y-m)}" width="${f1(2*m)}" height="${f1(2*m)}" rx="3"`;   /* bản 65: hòm công tơ hỏng = ô vuông đỏ nét đứt (đèn hỏng là vòng tròn) — cả ảnh xuất */
+      g+=`<rect class="dnl" ${q}/><rect class="dnh hh" ${q}/>`}   /* chữ «Hòm hỏng» đã có ở thẻ vàng ✎ */
     if(!o.print){const rw=K.rw,rh=K.rh,cx=f1(x-rw-3),cy=f1(y+rh+3),m=p.lat!=null?gpsMau(p.acc):'';
       if(p.nan)g+=`<rect class="nanmk" x="${f1(cx-5.5)}" y="${f1(cy-5.5)}" width="11" height="11" rx="2"/>`;
       if(m)g+=`<circle class="qd q-${m}${hcCot(p)?' hc':''}" cx="${cx}" cy="${cy}" r="3.6"/>`}
@@ -1678,7 +1683,7 @@ function xaGoiY(ds,shape,doi){const h=shape==='vuong'?'vuong':'tron',n=doi?2:1,h
 /* bật / tắt một ghi chú trên mã cột đã parse: đặc điểm (Néo, Nghiêng…) vào dd, còn lại vào gc; trả true = thêm, false = bỏ */
 function batTok(f,tok){tok=String(tok||'').trim();if(!tok)return null;const k=kindOf(tok)==='dd'?'dd':'gc',a=f[k],i=a.findIndex(x=>norm(x)===norm(tok));
   if(i>=0){a.splice(i,1);return false}a.push(tok);return true}
-const GC_NH={ht:['Nghiêng','Nứt','Gãy','Trong ngõ','Ruộng','Vườn','Vướng cây','Sát nhà','Tiếp địa','Chống sét','Néo','Góc','Cuối','Rẽ nhánh','Đầu nguồn'],
+const GC_NH={ht:['Nghiêng','Nứt','Gãy','Trong ngõ','Ruộng','Vườn','Vướng cây','Sát nhà','Hòm hỏng','Tiếp địa','Chống sét','Néo','Góc','Cuối','Rẽ nhánh','Đầu nguồn'],
   cs:['Nghiêng','Nứt','Gãy','Trong ngõ','Vướng cây','Sát nhà','Tủ bù','Tủ ĐKCS HT','Tủ ĐKCS mới','Tiếp địa','Hộp đấu dây','Chống sét']};
 let xaCot=null,gcCot=null;
 function cotTruoc(p){if(!p)return null;const o=sorted();return (p.from&&byId(p.from))||o[o.indexOf(p)-1]||null}
@@ -1759,8 +1764,8 @@ const NUT_EL={};for(const k in NUT_TINH)NUT_EL[k]=document.querySelector(NUT_TIN
 const BO_TRI=(()=>{const den=['L60','L100','L150','L200','SD','hong'],tt=['tt-moi','tt-ht','tt-th','ht'],cd=['cot*','|','dayma*','|','day','doan'],d2=['undo','xoa','giong','gc','chon'];
   return {cu:{tieu:['list','title','undo','gpsp','table','export'],map:['nen','cad','fit','xoay'],cu:['che',...den,'cot','duong','mocT','chon','noi','gps']},
     ba:{tieu:['list','title','gpsp','table','export'],tren:['che','nen','cad','fit','xoay','mic'],
-      phai:{cs:[tt,['hinh-tron','hinh-vuong','day','doan']],ha:[[...tt,'|','hinh-tba','hinh-tron','hinh-vuong','hinh-doi','hinh-cd'],cd],tt:[[...tt,'|','hinh-tron','hinh-vuong','hinh-doi'],cd]},
-      d1:{cs:[...den,'moc'],ha:['hop-h2','hop-h4','hop-p3','xa','moc','noi','duong'],tt:['xa','hinh-csv','hinh-cd','hinh-tba','moc','noi','duong']},
+      phai:{cs:[tt,['hinh-tron','hinh-vuong','day','doan']],ha:[[...tt,'|','hinh-tba','hinh-tron','hinh-vuong','hinh-doi','hinh-cd','xa'],cd],tt:[[...tt,'|','hinh-tron','hinh-vuong','hinh-doi'],cd]},
+      d1:{cs:[...den,'moc'],ha:['hop-h2','hop-h4','hop-p3','hop-hong','moc','noi','duong'],tt:['xa','hinh-csv','hinh-cd','hinh-tba','moc','noi','duong']},
       d2:{cs:[...d2,'lomoi','gps'],ha:[...d2,'cot','gps'],tt:[...d2,'cot','gps']}}}})();
 const VUNG={tieu:'header.top',map:'#mapctl',cu:'nav.tools',tren:'#canh-tren',d1:'#d1',d2:'#d2'};
 function boTri(){return DB.boTri==='cu'?'cu':'ba'}
@@ -1787,6 +1792,10 @@ function btToi(){const g=BO_TRI.ba,B=DB.btToi&&typeof DB.btToi==='object'?DB.btT
   /* bản 64: mẫu «Của tôi» sắp từ bản trước chưa có nút la bàn → thêm MỘT lần vào cạnh trên (trước 🎤); sau đó anh cất vào Kho thì thôi */
   if(!DB.btX64){DB.btX64=1;const co=[r.tren,...['cs','ha','tt'].flatMap(c=>[...r.phai[c],r.d1[c],r.d2[c]])].some(a=>a.includes('xoay'));
     if(!co){const i=r.tren.indexOf('mic');r.tren.splice(i<0?r.tren.length:i,0,'xoay')}}
+  /* bản 65: «Của tôi» sắp từ bản trước chưa có nút Hỏng (hòm) → thêm MỘT lần ngay sau HF3 (không có HF3 thì cuối hàng dưới 1 Hạ áp).
+     Ba cạnh mặc định: hàng dưới Hạ áp giữ 7 nút (H2 H4 HF3 Hỏng Mốc Nối Đường) — Xà dời xuống cuối cột phải, sau các nút hình cột */
+  if(!DB.btHH65){DB.btHH65=1;const ds=[r.tren,...['cs','ha','tt'].flatMap(c=>[...r.phai[c],r.d1[c],r.d2[c]])];
+    if(!ds.some(a=>a.includes('hop-hong'))){const a=ds.find(a=>a.includes('hop-p3'));if(a)a.splice(a.indexOf('hop-p3')+1,0,'hop-hong');else r.d1.ha.push('hop-hong')}}
   return DB.btToi=r}
 function btBang(){return btMau()==='toi'?btToi():BO_TRI.ba}
 /* bản 62 C4: bỏ ô nhập lớn khỏi luồng chính (mẫu ba cạnh) — ☰ «Ô nhập kiểu cũ» bật lại được */
@@ -1848,7 +1857,10 @@ function veNhanh(nhe){const kb=cotBut(),kd=khongDay(),tt=ttBut();
   const ht=`<button type="button" data-nh="ht" class="phu htle${htNhanh!==null?' on':''}" aria-label="Chấm cột hiện trạng NGOÀI TUYẾN: đánh số HT riêng, không nối dây">HT+<small>ngoài tuyến</small></button>`;
   const hinhNut=v=>{const [,,t,n]=HINH_TH.find(x=>x[0]===v);return `<button type="button" data-nh="hinh" data-v="${v}" class="phu hinh" aria-label="${t} cho cột đang chọn">${icoNh(v)}<small>${n}</small></button>`};
   /* bản 53: Hạ áp thêm hòm H2 / H4 / HF3 (3 pha) — mỗi lần ấn +1 cho cột đang chọn, giữ lâu −1 */
-  const hopNut=([k,l,t])=>`<button type="button" data-nh="hop" data-v="${k}" class="phu hop" aria-label="${t}: ấn mỗi lần +1 cho cột đang chọn, giữ lâu bớt 1">${l}<small data-hop="${k}">hòm</small></button>`,hop=DB.che==='ha'?'<i class="nhv"></i>'+HOP_NH.map(hopNut).join(''):'';
+  const hopNut=([k,l,t])=>`<button type="button" data-nh="hop" data-v="${k}" class="phu hop" aria-label="${t}: ấn mỗi lần +1 cho cột đang chọn, giữ lâu bớt 1">${l}<small data-hop="${k}">hòm</small></button>`;
+  /* bản 65: nút Hỏng ngay sau HF3 — bật / tắt dấu «Hòm hỏng» cho cột đang chọn (như nút Hỏng đèn bên Chiếu sáng) */
+  const homHongNut=`<button type="button" data-nh="hophong" class="phu hop hhong" aria-label="Hòm công tơ hỏng: ấn để đánh / bỏ dấu hỏng cho cột đang chọn"><span class="ic-den hong">!</span><small>Hỏng</small></button>`;
+  const hop=DB.che==='ha'?'<i class="nhv"></i>'+HOP_NH.map(hopNut).join('')+homHongNut:'';
   const moc=`<button type="button" data-nh="moc" class="phu moc${mocNhanh?' on':''}" aria-label="Thêm mốc lưu ý: bấm rồi chạm chỗ trên bản đồ, chọn tên">⚑<small>Mốc</small></button>`;
   const xa=`<button type="button" data-nh="xa" class="phu xa" aria-label="Xà cho cột đang chọn: ấn hiện các loại xà">Xà<small>chọn</small></button>`;
   const gcn=`<button type="button" data-nh="gc" class="phu gcn" aria-label="Ghi chú nhanh cho cột đang chọn">✎<small>Ghi chú</small></button>`;
@@ -1867,7 +1879,7 @@ function veNhanh(nhe){const kb=cotBut(),kd=khongDay(),tt=ttBut();
     M={mic,doan,day,ht,moc,xa,gc:gcn,lomoi,'cot*':cot,'dayma*':dm,'|':'<i class="nhv"></i>',
       xoa:`<button type="button" data-nh="xoa" class="xoa${xp?' armed':''}" aria-label="Xoá cột đang chọn: bấm hai lần">🗑<small>${xp?`Xoá ${esc(parse(xp.code).so||'cột')}?`:'Xoá cột'}</small></button>`,
       giong:`<button type="button" data-nh="giong" aria-label="Giống cột trước: chép loại cột, dây, hình (trừ số, khoảng, ghi chú)">⧉<small>Giống</small></button>`};
-    for(const v of ['moi','ht','th'])M['tt-'+v]=ttNut(v);for(const [v] of HINH_TH)M['hinh-'+v]=hinhNut(v);for(const h of HOP_NH)M['hop-'+h[0]]=hopNut(h);
+    for(const v of ['moi','ht','th'])M['tt-'+v]=ttNut(v);for(const [v] of HINH_TH)M['hinh-'+v]=hinhNut(v);for(const h of HOP_NH)M['hop-'+h[0]]=hopNut(h);M['hop-hong']=homHongNut;
     /* bản 62: nút có sẵn trong Kho (chưa bày ra) — kéo ra cạnh nào cũng chạy */
     M.anh=`<button type="button" data-nh="anh" class="phu" aria-label="Chụp ảnh cho cột đang chọn">📷<small>Ảnh cột</small></button>`;
     for(const k in DD_THEM)M[k]=`<button type="button" data-nh="dd" data-v="${DD_THEM[k]}" class="phu" aria-label="Bật / tắt «${DD_THEM[k]}» cho cột đang chọn">${DD_THEM[k]}<small>đặc điểm</small></button>`;
@@ -1981,6 +1993,19 @@ function hinhSoVe(){const p=hopCot(),f=p&&parse(p.code);
     if(v==='doi'){const ic=b.querySelector('svg'),vu=t==='vuong',n=vu?'rect':'circle';if(ic&&!ic.querySelector(n))ic.outerHTML=icoNh('doi',vu)}}}
 const HOP_NH=[['h2','H2','Hòm H2'],['h4','H4','Hòm H4'],['p3','HF3','Hòm 3 pha (HF3)']];
 function hopCot(){return (denId&&byId(denId))||activeP()}
+/* bản 65 (Truong 08/12 «thêm nút hỏng cạnh hòm công tơ H2 H4 … kiểu như bên CS, xuất AutoCAD phải đủ, không được mất»):
+   dấu hỏng = ô ghi chú «Hòm hỏng» trong mã cột (như «Đèn hỏng») → bảng cột, Excel, nhãn, XDATA ZP_KS_MA tự mang theo;
+   DXF thêm block KS_HOM_HONG (ô vuông đỏ nét đứt + thuộc tính SO_COT / LOAI_HOM / TINH_TRANG) + chữ «HOM HONG …» + bảng thống kê.
+   ⚑ một dấu cho cả cột (không tách hòm nào hỏng trong cột có nhiều hòm) — LOAI_HOM ghi đủ các hòm của cột */
+function homHongTok(x){return /^(HÒM|HỘP|CÔNGTƠ|HÒMCÔNGTƠ|HỘPCÔNGTƠ)HỎNG$/.test(norm(x))}   /* hàm (không phải const) — draw() lúc khởi động gọi được */
+function homHong(r){return r.gc.some(homHongTok)}
+function homText(r,sep){return [['H1',r.h1],['H2',r.h2],['H4',r.h4],['HF3',r.p3]].filter(x=>x[1]).map(x=>x[0]+'x'+x[1]).join(sep||' ')}
+function homHongNhanh(){if(editId)finishSheet();const p=hopCot();
+  if(!p||p.shape==='tba'){toast('Chấm hoặc chạm cột trước rồi ấn Hỏng');return}
+  snap();const f=parse(p.code),co=homHong(f);
+  if(co)f.gc=f.gc.filter(x=>!homHongTok(x));else f.gc.push('Hòm hỏng');
+  p.code=chuanHoa(codeOf(f));p.auto=false;save();draw();if(denId===p.id&&!qsheet.hidden)veCot();hopSoVe();
+  const hm=homText(f,' · ');toast(`${f.so||'Cột'}: ${co?'bỏ dấu hòm hỏng':'HÒM CÔNG TƠ HỎNG'+(hm?' ('+hm+')':' — cột chưa ghi hòm nào, ấn H2 / H4 / HF3 để thêm')}`)}
 function hopNhanh(k,d){if(editId)finishSheet();const p=hopCot(),ten=HOP_NH.find(x=>x[0]===k)[1];
   if(!p||p.shape==='tba'){toast('Chấm hoặc chạm cột trước rồi ấn '+ten);return}
   const f=parse(p.code),n=Math.max(0,(f[k]||0)+d);if(n===(f[k]||0)){toast((f.so||'Cột')+': chưa có hòm '+ten);return}
@@ -1998,7 +2023,9 @@ function demSoVe(){const p=hopCot(),f=p&&parse(p.code);
     if(x.closest('.hang'))b.dataset.n=n||'';else x.textContent=n?'× '+n:x.dataset.dem==='h1'?'hòm':'công tơ';b.classList.toggle('on',!!n)}
   for(const b of document.querySelectorAll('[data-nh="dd"]'))b.classList.toggle('on',!!f&&f.dd.some(x=>norm(x)===norm(b.dataset.v)))}
 /* số hòm của cột đang chọn hiện ngay dưới nút (gọi mỗi lần vẽ lại) */
-function hopSoVe(){xaGcSoVe();hinhSoVe();demSoVe();const e=document.querySelectorAll('[data-hop]');if(!e.length)return;const p=hopCot(),f=p&&parse(p.code);
+function hopSoVe(){xaGcSoVe();hinhSoVe();demSoVe();
+  {const p=hopCot(),h=!!p&&homHong(parse(p.code));for(const b of document.querySelectorAll('[data-nh="hophong"]')){b.classList.toggle('on',h);b.setAttribute('aria-pressed',h)}}
+  const e=document.querySelectorAll('[data-hop]');if(!e.length)return;const p=hopCot(),f=p&&parse(p.code);
   for(const x of e){const n=f?f[x.dataset.hop]||0:0;if(x.closest('.hang'))x.parentNode.dataset.n=n||'';else x.textContent=n?'× '+n:'hòm';x.parentNode.classList.toggle('on',!!n)}}
 function hinhNhanh(v){if(editId)finishSheet();const p=(denId&&byId(denId))||activeP();
   if(!p){toast('Chấm cột trước rồi bấm '+HINH_TH.find(x=>x[0]===v)[2]);return}
@@ -2044,6 +2071,7 @@ const nhBam=e=>{const b=e.target.closest('[data-nh]');if(!b)return;const k=b.dat
     toast(B[DB.che]?`Đã chọn sẵn dây ${v}: cột chấm tiếp mang dây này${p?' (đã đặt cho cột '+(parse(p.code).so||'đang mở')+')':''} — chạm lại phím để thôi`:'Thôi chọn sẵn loại dây');return}
   if(k==='hinh'){hinhNhanh(b.dataset.v);return}
   if(k==='hop'){hopNhanh(b.dataset.v,1);return}
+  if(k==='hophong'){homHongNhanh();return}
   if(k==='day'){const K=DB.khongDay||(DB.khongDay={}),c=DB.che||'ha';K[c]=!K[c];luuCf();veNhanh(true);draw();
     toast(K[c]?'Không vẽ dây: cột / đèn chấm tiếp vẫn đánh số tiếp, không nối dây. Cần nối tay: công cụ Nối dây':'Có dây: cột / đèn chấm tiếp nối dây với cột trước');return}
   /* bản 60: vừa chạm chọn một cột có sẵn (chamChon) rồi chạm nút cột → đổi loại cột đó luôn */
@@ -3218,7 +3246,7 @@ function giongGop(list,them,ghiDe){
 /* 🎤 KHẨU LỆNH ở CUỐI câu nói (07/11): «điền» · «tiếp» (= Tiếp ▸) · «dừng» (= Dừng) · «đoạn mới» · «nói lại» / «xoá câu»
    → {lenh:'dien'|'tiep'|'dung'|'doan'|'xoa'|null, con: phần câu trước lệnh}. Chỉ nhận ở CUỐI câu, có chốt chặn:
    «tiếp địa», «nối tiếp», «trạm dừng», «xã Quảng Điền» không thành lệnh */
-const BAN_APP='kstuyen-64';
+const BAN_APP='kstuyen-65';
 /* 🎤 chờ bao lâu (ms) rồi mới làm khẩu lệnh cuối câu (07/11 rút ngắn ⚑): máy đã chốt câu → làm gần như ngay;
    còn chữ tạm → chờ ngắn xem có nói tiếp không («tiếp», «dừng» chờ lâu hơn chút vì hay đi tiếp chữ, vd «tiếp địa»);
    gõ tay / 🎤 bàn phím chờ lâu nhất; lai = nghỉ trước khi mở phiên nghe mới */
@@ -3855,7 +3883,7 @@ async function xuatXlsx(){
   const aoa=[[`BẢNG TỔNG KÊ KHỐI LƯỢNG HIỆN TRẠNG VÀ THAY THẾ: ${D.ten}`],[`Ngày khảo sát: ${D.ngay||''}`+(()=>{const d=diaDiemText();return (d.xa?` · Địa điểm: ${d.xa}${d.tinh?' – '+d.tinh:''}`:'')+(d.duong?` · Đường: ${d.duong}`:'')})()],
     ['STT','Số cột','Đặc điểm cột','Khoảng cột (m)','Loại cột','','Dây dẫn','','CT hiện trạng','','','','Tủ mới','Dây sau công tơ','Ghi chú'],
     ['','','','','Hiện trạng','Thay thế','Hiện trạng','Thay thế','H1','H2','H4','3 pha','','',''],...rows,
-    ['','Cộng','',sum('kc')||'','','','','',sum('h1')||'',sum('h2')||'',sum('h4')||'',sum('p3')||'',sum('tuMoi')||'','','']];
+    ['','Cộng','',sum('kc')||'','','','','',sum('h1')||'',sum('h2')||'',sum('h4')||'',sum('p3')||'',sum('tuMoi')||'','',(n=>n?'Hòm hỏng: '+n+' vị trí':'')(D.poles.filter(p=>p.shape!=='tba'&&homHong(parse(p.code))).length)]];   /* bản 65 */
   const ws=XLSX.utils.aoa_to_sheet(aoa),M=(a,b,c,d)=>({s:{r:a,c:b},e:{r:c,c:d}});
   ws['!merges']=[M(0,0,0,14),M(1,0,1,14),M(2,0,3,0),M(2,1,3,1),M(2,2,3,2),M(2,3,3,3),M(2,4,2,5),M(2,6,2,7),M(2,8,2,11),M(2,12,3,12),M(2,13,3,13),M(2,14,3,14)];
   ws['!cols']=[5,10,14,9,12,12,22,22,5,5,5,6,12,20,22].map(w=>({wch:w}));
@@ -3915,6 +3943,9 @@ function buildDxf(that){
      → QSELECT / LAYISO theo lớp, BCOUNT đếm, DATAEXTRACTION / ATTOUT ra bảng; hỏng thêm vòng nét đứt lớp KS_DEN_HONG; bảng thống kê đèn cạnh bản vẽ */
   const DL={L60:['KS_DEN_LED60',6],L100:['KS_DEN_LED100',3],L150:['KS_DEN_LED150',5],L200:['KS_DEN_LED200',34],SD:['KS_DEN_SOIDOT',30],x:['KS_DEN_CHUA_RO',8]};
   const dsDen=sorted().map(p=>({p,d:denDoc(p.code)})).filter(o=>o.d.loai||o.d.hong);
+  /* bản 65: hòm công tơ hỏng — lớp KS_HOM_HONG (đỏ): block ô vuông nét đứt có thuộc tính SO_COT / LOAI_HOM / TINH_TRANG + chữ «HÒM HỎNG …»;
+     bảng KS_HOM_HONG_THONG_KE cạnh bản vẽ. Chữ «Hòm hỏng» vẫn có trong nhãn KS_CHU và XDATA ZP_KS_MA của block cột */
+  const dsHH=sorted().filter(p=>p.shape!=='tba'&&homHong(parse(p.code)));
   /* 22/11 đồng bộ LispcadZP: layer / block theo thư viện ZP (ChuanBanVe\ThuVien_Layer_KyHieu.dwg) → mở DXF là KEDUONGDAY / XUATDUONGDAY /
      DOITRANGTHAI chạy được; bản vẽ đã có block thư viện cùng tên thì AutoCAD dùng ký hiệu thư viện. Vẫn giữ POINT KS_DIEM + chữ số cột KS_CHU (VVETUYENTUCOT) */
   /* bản 52: màu layer lấy đúng bảng layer thư viện (ThuVien_Layer_KyHieu.dwg 24/11) */
@@ -3926,7 +3957,8 @@ function buildDxf(that){
   const NGC=new Set(cotNgoaiCap().ngoai);   /* cột ngoài đoạn cáp → thêm POINT + chữ layer KS_NGOAI_CAP (xem capNgoai) */
   const LY=[['KS_DIEM',7],...LZ,['0_ZP_TEN_COT',202],['KS_CHU',7],['KS_KHOANG',3],['KS_DUONG',8],['KS_MOC',6],...LTU].concat(that?[['KS_COT_KHONG_GPS',30],['KS_MOC_HIEU_CHINH',6]]:[])
     .concat(NGC.size?[['KS_NGOAI_CAP',1]]:[])
-    .concat(dsDen.length?[...Object.values(DL),['KS_DEN_HONG',1],['KS_DEN_THONG_KE',7]]:[]);
+    .concat(dsDen.length?[...Object.values(DL),['KS_DEN_HONG',1],['KS_DEN_THONG_KE',7]]:[])
+    .concat(dsHH.length?[['KS_HOM_HONG',1],['KS_HOM_HONG_THONG_KE',7]]:[]);
   a(0,'TABLE',2,'LAYER',70,LY.length);for(const [n,c] of LY)a(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS');a(0,'ENDTAB');
   a(0,'TABLE',2,'STYLE',70,1,0,'STYLE',2,'KS',70,0,40,'0.0',41,'1.0',50,'0.0',71,0,42,'1.0',3,'arial.ttf',4,'',0,'ENDTAB');
   /* bản 59 (Truong 30/11 «khảo sát đã tích vật tư vị trí đó → vào CAD có luôn dữ liệu xuất bảng kê»): mã khảo sát nguyên văn của từng cột đi kèm block cột
@@ -3967,6 +3999,10 @@ function buildDxf(that){
   const sq2=(x0,y0,x1,y1)=>{line(x0,y0,x1,y0,'0');line(x1,y0,x1,y1,'0');line(x1,y1,x0,y1,'0');line(x0,y1,x0,y0,'0')};
   if(dsDen.length){for(const [k,[n]] of Object.entries(DL))BL[n]=()=>TH(DEN_SO[k]||'?');
     BL.KS_DEN_HONG=()=>a(0,'CIRCLE',8,'0',6,'DASHED',10,'0.0',20,'0.0',30,'0.0',40,f(R*1.75))}
+  if(dsHH.length)BL.KS_HOM_HONG=()=>{const m=R*2.1,c=[[-m,-m],[m,-m],[m,m],[-m,m]];   /* ô vuông nét đứt (đèn hỏng là vòng tròn) — lớp 0, màu theo lớp KS_HOM_HONG */
+    for(let k=0;k<4;k++)a(0,'LINE',8,'0',6,'DASHED',10,f(c[k][0]),20,f(c[k][1]),30,'0.0',11,f(c[(k+1)%4][0]),21,f(c[(k+1)%4][1]),31,'0.0');
+    for(const [i,tag,ten] of [[0,'SO_COT','Số cột'],[1,'LOAI_HOM','Hòm trên cột'],[2,'TINH_TRANG','Tình trạng']])
+      a(0,'ATTDEF',8,'0',10,f(-m),20,f(-m-0.9-i*0.7),30,'0.0',40,'0.5',1,'',3,dxfTxt(ten),2,tag,70,1,7,'KS')};
   a(0,'ENDSEC',0,'SECTION',2,'BLOCKS');
   for(const [n,fn] of Object.entries(BL)){a(0,'BLOCK',8,'0',2,n,70,0,10,'0.0',20,'0.0',30,'0.0',3,n);fn();a(0,'ENDBLK',8,'0')}
   a(0,'ENDSEC',0,'SECTION',2,'ENTITIES');
@@ -4004,6 +4040,7 @@ function buildDxf(that){
     if(r.so&&p.shape!=='tba'&&!p.le)txt(x+w+0.4,y+0.9,'1.5',r.so,'0_ZP_TEN_COT');   /* trùng chỗ chữ KS_CHU: XUATDUONGDAY lấy tên cột trên TEN_COT (VVETUYENTUCOT bỏ layer này nên vẫn đọc chữ KS_CHU) */
     if(LC)txt(x+w+0.4,y+2.6,'1.0','(cột không có GPS - vị trí phác)',LC);
     let yy=y-1.1;for(const l of labelLines(p,r)){txt(x+w+0.4,yy,'1.0',l,'KS_CHU');yy-=1.4}}
+  let yHH=null,mxA=-1/0;for(const p of D.poles){const [x]=XY[p.id];if(x>mxA)mxA=x}   /* bảng hòm hỏng: dưới bảng đèn nếu có */
   if(dsDen.length){const c={},ds=Object.keys(DL);for(const k of ds)c[k]={n:0,h:0};
     for(const {p,d} of dsDen){const k=d.loai||'x',[ly]=DL[k],[x,y]=XY[p.id];c[k].n+=d.n;if(d.hong)c[k].h+=d.n;
       a(0,'INSERT',8,ly,66,1,2,ly,10,f(x),20,f(y),30,'0.0',41,'1.0',42,'1.0',50,'0.0');
@@ -4019,7 +4056,20 @@ function buildDxf(that){
     txt(x0,my+1.2,'2.0','THỐNG KÊ ĐÈN CHIẾU SÁNG',T);
     rows.forEach((r,i)=>{let xx=x0;const yt=my-i*rh;r.forEach((v,j)=>{a(0,'TEXT',8,T,10,f(xx+cw[j]/2),20,f(yt-rh/2),30,'0.0',40,'1.2',1,dxfTxt(String(v)),7,'KS',72,1,73,2,11,f(xx+cw[j]/2),21,f(yt-rh/2),31,'0.0');xx+=cw[j]})});
     for(let i=0;i<=rows.length;i++)line(x0,my-i*rh,x0+W2,my-i*rh,T);
-    for(const xx of [0,cw[0],cw[0]+cw[1],W2])line(x0+xx,my,x0+xx,my-rows.length*rh,T)}
+    for(const xx of [0,cw[0],cw[0]+cw[1],W2])line(x0+xx,my,x0+xx,my-rows.length*rh,T);yHH=my-rows.length*rh-8}
+  if(dsHH.length){const LH='KS_HOM_HONG',T='KS_HOM_HONG_THONG_KE',ds=[];
+    for(const p of dsHH){const r=parse(p.code),[x,y]=XY[p.id],doi=isDoi(p,r),w=doi?R*2:R,hm=homText(r);ds.push([r.so||'?',hm||'(chưa ghi hòm)']);
+      a(0,'INSERT',8,LH,66,1,2,LH,10,f(x),20,f(y),30,'0.0',41,'1.0',42,'1.0',50,'0.0');
+      [r.so||'',hm||'CHUA GHI','HONG'].forEach((v,i)=>a(0,'ATTRIB',8,LH,10,f(x-R*2.1),20,f(y-R*2.1-0.9-i*0.7),30,'0.0',40,'0.5',1,dxfTxt(v),2,['SO_COT','LOAI_HOM','TINH_TRANG'][i],70,1,7,'KS'));
+      a(0,'SEQEND',8,LH);
+      const t='HÒM HỎNG'+(hm?' '+hm:''),tx=x-w-0.6,ty=y-2.6;   /* chữ thấy được, bên TRÁI dưới cột (nhãn cột ở bên phải) */
+      a(0,'TEXT',8,LH,10,f(tx),20,f(ty),30,'0.0',40,'1.0',1,dxfTxt(t),7,'KS',72,2,11,f(tx),21,f(ty),31,'0.0')}
+    if(yHH==null){yHH=-1/0;for(const p of D.poles){const [,y]=XY[p.id];if(y>yHH)yHH=y}}
+    const x0=mxA+15,cw=[8,12,24],rh=3,W2=cw[0]+cw[1]+cw[2],rows=[['STT','Số cột','Hòm trên cột'],...ds.map((d,i)=>[i+1,...d]),['','Cộng',`${ds.length} vị trí hỏng`]];
+    txt(x0,yHH+1.2,'2.0','THỐNG KÊ HÒM CÔNG TƠ HỎNG',T);
+    rows.forEach((r,i)=>{let xx=x0;const yt=yHH-i*rh;r.forEach((v,j)=>{a(0,'TEXT',8,T,10,f(xx+cw[j]/2),20,f(yt-rh/2),30,'0.0',40,'1.2',1,dxfTxt(String(v)),7,'KS',72,1,73,2,11,f(xx+cw[j]/2),21,f(yt-rh/2),31,'0.0');xx+=cw[j]})});
+    for(let i=0;i<=rows.length;i++)line(x0,yHH-i*rh,x0+W2,yHH-i*rh,T);
+    for(const xx of [0,cw[0],cw[0]+cw[1],W2])line(x0+xx,yHH,x0+xx,yHH-rows.length*rh,T)}
   a(0,'ENDSEC',0,'EOF');
   return L.join('\r\n')+'\r\n';
 }
@@ -4093,7 +4143,7 @@ function pngSvg(){
     ex+=`<path class="sb" d="M${x0} ${y0-8}V${y0}H${x0+L}V${y0-8}"/><text class="sbt" x="${x0+L/2}" y="${y0-14}" text-anchor="middle">${m} m</text>`;
     ex+=`<path class="na" d="M${w-60} 84L${w-72} 120L${w-60} 112L${w-48} 120Z"/><text class="sbt" x="${w-60}" y="76" text-anchor="middle">B</text>`;
   }
-  ex+=`<text class="lg" x="30" y="${h-24}">H1, H2, H4: số hòm công tơ theo loại · 3P: công tơ 3 pha · số màu xanh lá: khoảng cột (m) · <tspan style="fill:#B4361F;font-weight:700">?</tspan>: cột chưa đánh số${D.poles.some(p=>capCua(p)==='tt')?' · viền 2 vòng: cột trung thế':''}${D.poles.some(p=>gcTach(parse(p.code),false).vang.length)?' · thẻ vàng ✎: ghi chú':''}</text>`;
+  ex+=`<text class="lg" x="30" y="${h-24}">H1, H2, H4: số hòm công tơ theo loại · 3P: công tơ 3 pha · số màu xanh lá: khoảng cột (m) · <tspan style="fill:#B4361F;font-weight:700">?</tspan>: cột chưa đánh số${D.poles.some(p=>capCua(p)==='tt')?' · viền 2 vòng: cột trung thế':''}${D.poles.some(p=>gcTach(parse(p.code),false).vang.length)?' · thẻ vàng ✎: ghi chú':''}${D.poles.some(p=>homHong(parse(p.code)))?' · ô đỏ nét đứt: hòm công tơ hỏng':''}</text>`;
   const s=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><style>${PNGCSS}</style>
     <rect width="100%" height="100%" fill="#fff"/><text class="tt" x="30" y="46">${esc(tieuDe())}</text>
     ${svgInner(v,w,h,{noGrid:true,print:true,k:1.5})}${ex}</svg>`;
