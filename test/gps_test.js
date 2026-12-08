@@ -859,7 +859,7 @@ console.log('28. Bản 58: cột phải dùng chung cố định, Mới / HT / T
    ok(o.every(x=>x==='gc,moc,doan,day'),'cột phải ba phần cùng thứ tự ✎ ⚑ ✂ dây: '+o.join(' | '));
    ok(!!document.querySelector('#nhanh>.mic')&&!document.querySelector('#nhanh .nhc .mic'),'🎤 ô riêng trên cùng, không nằm trong cột');
    datChe('tt');ok(dem(1)===dem(2)&&!!q('[data-nh="cot"][data-v="2LT12"]')&&!!q('[data-nh="dayma"][data-v="AC150"]')&&!!q('[data-nh="hinh"][data-v="csv"]'),`Trung thế: hai cột kín (trái ${dem(1)}, phải ${dem(2)} nút), có 2LT12, AC150, ⚡ CSV`);
-   datChe('ha');ok(dem(1)===dem(2)+1&&!!q('[data-nh="hophong"]')&&!q('[data-nh="hinh"][data-v="csv"]'),`Hạ áp: hai cột kín (trái ${dem(1)} có nút Hỏng hòm bản 65, phải ${dem(2)} nút), không có CSV`);
+   datChe('ha');ok(dem(1)===dem(2)+3&&qa('[data-nh="hophong"]').length===3&&!q('[data-nh="hinh"][data-v="csv"]'),`Hạ áp: hai cột kín (trái ${dem(1)} có 3 nút H2 / H4 / HF3 hỏng bản 66, phải ${dem(2)} nút), không có CSV`);
    ok(ttBut()==='ht'&&q('[data-nh="tt"][data-v="ht"]').classList.contains('on')&&qa('[data-nh="tt"]').length===3,'Hạ áp: ba nút Mới / HT / Thu hồi, mặc định HT sáng');
    ok(q('[data-nh="hinh"][data-v="doi"] svg').querySelectorAll('circle').length===2,'nút Đôi: ký hiệu hai vòng tròn');
    addPole(0,0,'tron',null,false,false);const A=D.poles[0];
@@ -988,7 +988,7 @@ console.log('\n30. Bản 61 — bố trí nút ba cạnh: sổ nút + bảng b�
    boTriDat('ba',true);
    ok(boTri()==='ba'&&document.body.classList.contains('bt3')&&!hien($('nav.tools'))&&hien($('#canh-tren'))&&hien($('#canh-duoi'))&&!hien($('#mapctl')),'mẫu «Ba cạnh»: hiện cạnh trên + cạnh dưới, ẩn hàng công cụ cũ và cụm nút trên bản đồ');
    ok(ds('header.top')==='b-list b-title b-gpsp b-table b-export'&&ds('#canh-tren')==='che b-nen b-cad b-fit b-xoay mic',`TRÊN = phần + nhìn bản đồ: ${ds('#canh-tren')}; hàng tiêu đề còn ☰, tên tuyến, ◎, ▤, Xuất`);
-   ok(ds('#d1')==='hop:h2 hop:h4 hop:p3 hophong moc noi duong'&&ds('#d2')==='b-undo xoa giong gc chon cot b-gps',`DƯỚI Hạ áp: ${ds('#d1')} / ${ds('#d2')}`);
+   ok(ds('#d1')==='hop:h2 hophong:h2 hop:h4 hophong:h4 hop:p3 hophong:p3 moc noi duong'&&ds('#d2')==='b-undo xoa giong gc chon cot b-gps',`DƯỚI Hạ áp: ${ds('#d1')} / ${ds('#d2')}`);
    {const cc=[...document.querySelectorAll('#nhanh .nhc')],n1=[...cc[0].querySelectorAll('button')].map(ten).join(' '),n2=[...cc[1].querySelectorAll('button')].map(b=>b.dataset.nh).join(' ');
     ok(cc.length===2&&n1==='tt:moi tt:ht tt:th ht hinh:tba hinh:tron hinh:vuong hinh:doi hinh:cd xa'&&/^(cot )+(dayma )+day doan$/.test(n2)&&!document.querySelector('#nhanh .mic'),
       `PHẢI Hạ áp: cột trong Mới / HT / Thu hồi / HT+ / hình / Xà (bản 65); cột ngoài cùng loại cột + dây + Có dây + Đoạn mới (${n2})`)}
@@ -1000,8 +1000,8 @@ console.log('\n30. Bản 61 — bố trí nút ba cạnh: sổ nút + bảng b�
    {const st=$('#stage').getBoundingClientRect();
     if(st.height>300&&innerWidth>=340){const nb=[...document.querySelectorAll('#nhanh button')].map(b=>b.getBoundingClientRect()),hb=[...document.querySelectorAll('#canh-duoi button,#canh-tren>button')].map(b=>b.getBoundingClientRect());
      ok(nb.length>15&&nb.every(r=>Math.round(r.width)===40&&r.height>=22&&r.height<=36.5&&r.top>=st.top-.5&&r.bottom<=st.bottom+.5),`nút cạnh phải rộng 40, cao ${Math.round(nb[0].height)} px (22–36), không nút nào tràn khỏi vùng bản đồ`);
-     ok(hb.every(r=>r.left>=-.5&&r.right<=innerWidth+.5&&r.width>=38)&&[...document.querySelectorAll('#d1 button')].every(b=>b.offsetHeight===44)&&[...document.querySelectorAll('#d2 button')].every(b=>b.offsetHeight===52),
-       `cạnh dưới 7 nút / hàng cao 44 + 52 px, rộng ${Math.round(hb[0].width)} px, không tràn ngang`);
+     ok(hb.every(r=>r.left>=-.5&&r.right<=innerWidth+.5)&&[...document.querySelectorAll('#canh-duoi button,#canh-tren>button')].every(b=>b.getBoundingClientRect().width>=(b.classList.contains('nho')?22:38))&&[...document.querySelectorAll('#d1 button')].every(b=>b.offsetHeight===44)&&[...document.querySelectorAll('#d2 button')].every(b=>b.offsetHeight===52),
+       `cạnh dưới / hàng cao 44 + 52 px, rộng ${Math.round(hb[0].width)} px (nút «hỏng» nhỏ ≥ 22), không tràn ngang`);
      const tat=[...document.querySelectorAll('#nhanh button,#canh-duoi button,#canh-tren>button,#canh-tren .che')].map(b=>b.getBoundingClientRect());let chong=0;
      for(let i=0;i<tat.length;i++)for(let j=i+1;j<tat.length;j++){const a=tat[i],b=tat[j];if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)chong++}
      ok(chong===0,`không nút nào chồng lên nhau (${chong} cặp)`)}
@@ -1097,7 +1097,7 @@ console.log('\n31. Bản 62 — Sắp nút (kéo thả ba cạnh + Kho), ba mẫ
      datChe('tt');ok(/^b-undo anh xoa /.test(ds('#d2')),'đổi sang Trung thế: 📷 Ảnh đứng đúng chỗ đó (nút chung không nhảy chỗ)');datChe('ha');
      /* nút riêng Hạ áp lên cạnh trên: phần khác tự ẩn */
      keo($('#d1 [data-nh="hop"][data-v="h2"]'),...truoc(NUT_EL.nen));
-     ok(/che hop:h2 b-nen/.test(ds('#canh-tren'))&&!$('#d1 [data-v="h2"]'),`kéo H2 lên cạnh trên trước Ảnh: ${ds('#canh-tren')}`);
+     ok(/che hop:h2 b-nen/.test(ds('#canh-tren'))&&!$('#d1 [data-nh="hop"][data-v="h2"]'),`kéo H2 lên cạnh trên trước Ảnh: ${ds('#canh-tren')}`);
      datChe('cs');ok(!document.querySelector('#canh-tren [data-nh="hop"]'),'sang Chiếu sáng: H2 (nút riêng Hạ áp) tự ẩn ở cạnh trên');datChe('ha');
      /* nút có sẵn (GPS) sang cạnh phải, rồi đổi mẫu qua lại */
      {const r=$('#nhanh .nhc').querySelector('button').getBoundingClientRect();keo(NUT_EL.gps,r.left+r.width/2,r.top+3)}
@@ -1111,10 +1111,10 @@ console.log('\n31. Bản 62 — Sắp nút (kéo thả ba cạnh + Kho), ba mẫ
      ok(/dd:Néo dem:tuMoi$/.test(ds('#d1')),`thả Néo, Tủ vào cuối hàng trên: ${ds('#d1')}`);
      /* Về mặc định: bấm hai lần */
      const mac=$('#sap [data-s="mac"]');mac.click();ok(/Bấm lần nữa/.test(mac.textContent)&&/dd:Néo/.test(ds('#d1')),'Về mặc định bấm lần 1: chưa đổi, hỏi bấm lần nữa');
-     mac.click();ok(ds('#d2')==='b-undo xoa giong gc chon cot b-gps'&&ds('#d1')==='hop:h2 hop:h4 hop:p3 hophong moc noi duong'&&btMau()==='toi'&&mac.textContent==='Về mặc định'&&!mac.classList.contains('armed'),'bấm lần 2: «Của tôi» về như Ba cạnh mặc định, nút trở lại chữ «Về mặc định»');
+     mac.click();ok(ds('#d2')==='b-undo xoa giong gc chon cot b-gps'&&ds('#d1')==='hop:h2 hophong:h2 hop:h4 hophong:h4 hop:p3 hophong:p3 moc noi duong'&&btMau()==='toi'&&mac.textContent==='Về mặc định'&&!mac.classList.contains('armed'),'bấm lần 2: «Của tôi» về như Ba cạnh mặc định, nút trở lại chữ «Về mặc định»');
      {const s=$('#sap').getBoundingClientRect(),x=$('#sap [data-s="xong"]').getBoundingClientRect();ok(x.top>=s.top&&x.bottom<=s.bottom+1,'nút ✓ Xong nằm trong khung bảng Sắp nút (không phải cuộn mới thấy)')}
      keo(kho('neo'),...tam($('#d1')).map((v,i)=>i?v:$('#d1').getBoundingClientRect().right-4));keo(kho('tu'),...tam($('#d1')).map((v,i)=>i?v:$('#d1').getBoundingClientRect().right-4));
-     ok(ds('#d1').split(' ').length===9&&$('#d1').style.gridTemplateColumns.includes('repeat(9'),'hàng quá 7 nút: hàng giãn 9 ô, vuốt ngang được');
+     ok(ds('#d1').split(' ').length===11&&/minmax\(28px, ?0?\.6fr\)/.test($('#d1').style.gridTemplateColumns)&&$('#d1').scrollWidth>$('#d1').clientWidth,`hàng quá 8 ô (11 nút, 3 nút nhỏ): vuốt ngang được — ${$('#d1').style.gridTemplateColumns}`);
     }else console.log('  · bỏ qua kéo thả (khung xem quá nhỏ)')}
    /* ✓ Xong khoá lại; nút Kho chạy như nút thường; đếm lượt bấm */
    $('#sap [data-s="xong"]').click();ok(!sapBat&&!hien($('#sap'))&&!document.body.classList.contains('sap')&&!document.querySelector('.bam'),'✓ Xong: khoá nút, ẩn bảng Sắp nút + số lượt bấm');
@@ -1256,45 +1256,59 @@ if(coBT&&typeof xoayDat==='function'){
   const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('moXoay',mo0);tra('btToi',toi0);tra('btX64',x64);tra('nen',nen0);
   boTriDat('cu',true);if(bt0c===undefined)delete DB.boTri;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
 }
-console.log('34. Bản 65 — nút Hỏng cạnh hòm công tơ H2 / H4 / HF3 (Hạ áp), dấu hỏng ra ảnh, Excel, DXF đủ');
+console.log('34. Bản 65 + 66 — ba nút nhỏ H2 / H4 / HF3 hỏng sau hòm cùng loại (Hạ áp), dấu hỏng theo loại ra ảnh, Excel, DXF đủ');
 if(coBT&&typeof homHongNhanh==='function'){
- const D0=D,V0=V,che0=DB.che,tool0=tool,u0=undoSt.length,bt0c=DB.boTri,toi0=DB.btToi,hh0=DB.btHH65,den0=denId;
+ const D0=D,V0=V,che0=DB.che,tool0=tool,u0=undoSt.length,bt0c=DB.boTri,toi0=DB.btToi,hh0=DB.btHH66,den0=denId;
  const docE=s=>{const t=s.split(/\r?\n/),E=[];let sec='',cur=null;
    for(let i=0;i+1<t.length;i+=2){const c=t[i].trim(),v=t[i+1];
      if(c==='0'){cur=null;if(v==='SECTION')sec='?';else if(v==='ENDSEC')sec='';else if(sec==='ENTITIES'){cur={k:v,g:{}};E.push(cur)}continue}
      if(c==='2'&&sec==='?'){sec=v;continue}
      if(cur&&!(c in cur.g))cur.g[c]=v}
    return E.map(e=>({k:e.k,ly:e.g['8'],n:e.g['2'],x:+e.g['10'],y:+e.g['20'],s:e.g['1']}))};
+ const nut=k=>$(`#d1 [data-nh="hophong"][data-v="${k}"]`),giu=k=>nut(k).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
  try{
-  D={id:'thu65',ten:'Thử bản 65',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:1,poles:[],edges:[]};DB.ds.thu65=D;DB.cur='thu65';
+  D={id:'thu65',ten:'Thử bản 66',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:1,poles:[],edges:[]};DB.ds.thu65=D;DB.cur='thu65';
   datChe('ha');boTriDat('ba',true);tool='cot';denId=null;V={s:3,tx:60,ty:300};
   addPole(0,0,null,null,false,true);addPole(30,0,null,null,false,true);addPole(60,0,null,null,false,true);
-  D.poles[0].code='1;H2:1;H4:1;';D.poles[1].code='2;H2:2;';D.poles[2].code='3;';D.active=D.poles[0].id;veNhanh();render();
-  const d1=[...$('#d1').querySelectorAll('[data-nh]')].map(b=>b.dataset.nh+(b.dataset.v?':'+b.dataset.v:''));
-  ok(d1.indexOf('hophong')===d1.indexOf('hop:p3')+1&&d1.indexOf('hop:p3')>=0,'Ba cạnh, Hạ áp: nút «Hỏng» nằm ngay sau HF3 ở hàng dưới');
-  $('#d1 [data-nh="hophong"]').click();
-  ok(/;Hòm hỏng;/.test(D.poles[0].code)&&homHong(parse(D.poles[0].code))&&$('#d1 [data-nh="hophong"]').classList.contains('on'),`ấn Hỏng: cột 1 ghi «Hòm hỏng» trong mã (${D.poles[0].code}), nút sáng đỏ`);
-  ok(parse(D.poles[0].code).h2===1&&parse(D.poles[0].code).h4===1,'đánh hỏng không đụng số hòm H2 / H4 của cột');
-  ok(/class="dnh hh"/.test(svgInner(V,W,H))&&/class="dnh hh"/.test(svgInner(V,W,H,{print:true})),'bản đồ + ảnh xuất: ô vuông đỏ nét đứt quanh cột hòm hỏng');
-  D.active=D.poles[1].id;hopSoVe();ok(!$('#d1 [data-nh="hophong"]').classList.contains('on'),'chọn cột 2 (chưa hỏng): nút Hỏng tắt');
-  $('#d1 [data-nh="hophong"]').click();D.active=D.poles[2].id;$('#d1 [data-nh="hophong"]').click();$('#d1 [data-nh="hophong"]').click();
-  ok(homHong(parse(D.poles[1].code))&&!homHong(parse(D.poles[2].code)),'ấn lần hai: bỏ dấu hỏng (cột 3 đánh rồi bỏ)');
-  ok(['Hòm hỏng','hộp công tơ hỏng','HÒM CÔNG TƠ HỎNG'].every(t=>homHongTok(t))&&!homHongTok('Đèn hỏng')&&!homHongTok('Hòm H2'),'nhận chữ «Hòm hỏng» / «hộp công tơ hỏng» gõ tay; không nhầm «Đèn hỏng»');
-  {const dxf=buildDxf(false),E=docE(dxf),L=E.filter(e=>e.ly==='KS_HOM_HONG'),bl=L.filter(e=>e.k==='INSERT'&&e.n==='KS_HOM_HONG'),at=L.filter(e=>e.k==='ATTRIB'),tx=L.filter(e=>e.k==='TEXT');
-   ok(/\r\n0\r\nLAYER\r\n2\r\nKS_HOM_HONG\r\n70\r\n0\r\n62\r\n1\r\n/.test(dxf)&&/\r\n2\r\nKS_HOM_HONG\r\n70\r\n0\r\n10\r\n/.test(dxf),'DXF: lớp KS_HOM_HONG (đỏ) + định nghĩa block KS_HOM_HONG');
-   ok(bl.length===2&&bl.some(b=>Math.abs(b.x-0)<1e-6&&Math.abs(b.y-0)<1e-6)&&bl.some(b=>Math.abs(b.x-30)<1e-6),`DXF: đúng 2 block KS_HOM_HONG đặt tại tâm cột 1, 2 (${bl.length})`);
-   ok(at.filter(a=>a.s==='HONG').length===2&&at.some(a=>a.s==='H2x1 H4x1')&&at.some(a=>a.s==='H2x2')&&at.some(a=>a.s==='1'),'DXF: thuộc tính SO_COT / LOAI_HOM («H2x1 H4x1», «H2x2») / TINH_TRANG HONG — ATTOUT ra bảng được');
-   ok(tx.length===2&&tx.some(t=>t.s===dxfTxt('HÒM HỎNG H2x1 H4x1')),'DXF: chữ «HÒM HỎNG H2x1 H4x1» thấy được cạnh cột');
-   ok(E.some(e=>e.k==='TEXT'&&e.ly==='KS_HOM_HONG_THONG_KE'&&e.s===dxfTxt('THỐNG KÊ HÒM CÔNG TƠ HỎNG'))&&E.some(e=>e.ly==='KS_HOM_HONG_THONG_KE'&&e.s===dxfTxt('2 vị trí hỏng')),'DXF: bảng THỐNG KÊ HÒM CÔNG TƠ HỎNG, dòng Cộng «2 vị trí hỏng»');
-   ok(E.some(e=>e.k==='TEXT'&&e.ly==='KS_CHU'&&e.s===dxfTxt('Hòm hỏng'))&&dxf.includes(dxfTxt('Hòm hỏng')+';'),'DXF: «Hòm hỏng» còn trong nhãn KS_CHU và XDATA ZP_KS_MA của block cột (LispcadZP đọc được)');
-   D.poles[0].code='1;H2:1;';D.poles[1].code='2;';const d2=buildDxf(false);
-   ok(!/KS_HOM_HONG/.test(d2),'không cột nào hỏng: DXF không thêm lớp / block hòm hỏng')}
-  {DB.btToi={d1:{ha:['hop-h2','hop-h4','hop-p3','xa']}};delete DB.btHH65;const r=btToi(),l1=r.d1.ha.join(' ');r.d1.ha=r.d1.ha.filter(k=>k!=='hop-hong');DB.btToi=r;const l2=btToi().d1.ha.join(' ');
-   ok(l1==='hop-h2 hop-h4 hop-p3 hop-hong xa'&&l2==='hop-h2 hop-h4 hop-p3 xa'&&DB.btHH65===1,'mẫu «Của tôi» cũ: nút Hỏng tự thêm MỘT lần sau HF3; anh cất đi thì không tự thêm lại')}
-  boTriDat('cu',true);datChe('ha',true);veNhanh();ok(!!$('#nhanh [data-nh="hophong"]'),'mẫu «Kiểu cũ»: nút Hỏng ở cột trái ngay sau HF3');
-  ok(/Hòm hỏng: '\+n\+' vị trí/.test(html)&&GC_NH.ht.includes('Hòm hỏng'),'Excel: dòng Cộng ghi «Hòm hỏng: n vị trí»; Ghi chú nhanh có «Hòm hỏng»');
+  D.poles[0].code='1;H2:2;H4:1;';D.poles[1].code='2;H2:2;';D.poles[2].code='3;';D.active=D.poles[0].id;veNhanh();render();
+  const d1=[...$('#d1').children].map(e=>e.id||e.dataset.den||e.dataset.tool||(e.dataset.nh?e.dataset.nh+(e.dataset.v?':'+e.dataset.v:''):e.className)).join(' ');
+  ok(d1==='hop:h2 hophong:h2 hop:h4 hophong:h4 hop:p3 hophong:p3 moc noi duong','Ba cạnh, Hạ áp: mỗi hòm một nút «hỏng» NGAY SAU nó (H2 · H2 hỏng · H4 · H4 hỏng · HF3 · HF3 hỏng), không còn nút Hỏng chung: '+d1);
+  {const w=k=>$(`#d1 [data-v="${k}"]`).getBoundingClientRect().width,r=$('#d1').getBoundingClientRect(),cs=[...$('#d1').children].map(b=>b.getBoundingClientRect());
+   ok(Math.abs(w('h2')*.6-nut('h2').getBoundingClientRect().width)<3&&cs.every(q=>q.right<=r.right+.5)&&$('#d1').scrollWidth<=$('#d1').clientWidth+1,
+     `nút hỏng NHỎ (${Math.round(nut('h2').getBoundingClientRect().width)} px = 0,6 nút hòm ${Math.round(w('h2'))} px), cả hàng 9 nút vừa màn hình không vuốt ngang`)}
+  nut('h4').click();
+  ok(/;Hòm H4 hỏng;/.test(D.poles[0].code)&&JSON.stringify(homHongDoc(parse(D.poles[0].code)))==='{"h1":0,"h2":0,"h4":1,"p3":0,"x":0}'&&nut('h4').classList.contains('on')&&nut('h4').dataset.n==='1'&&!nut('h2').classList.contains('on'),
+    `ấn «H4 hỏng»: cột 1 ghi «Hòm H4 hỏng» (${D.poles[0].code}), nút H4 hỏng sáng + số 1, nút H2 hỏng không sáng`);
+  nut('h2').click();nut('h2').click();
+  ok(/;Hòm H2 hỏng x2;/.test(D.poles[0].code)&&homHongText(homHongDoc(parse(D.poles[0].code)))==='H2x2 H4x1'&&parse(D.poles[0].code).h2===2,'ấn «H2 hỏng» hai lần: «Hòm H2 hỏng x2» — phân biệt được H2 hỏng 2, H4 hỏng 1; số hòm H2 vẫn 2');
+  nut('h2').click();ok(parse(D.poles[0].code).h2===3&&homHongDoc(parse(D.poles[0].code)).h2===3,'hỏng nhiều hơn số hòm đang ghi: tự thêm hòm H2 cho đủ (2 → 3)');
+  giu('h2');ok(homHongDoc(parse(D.poles[0].code)).h2===2&&parse(D.poles[0].code).h2===3,'giữ lâu «H2 hỏng»: bớt 1 hòm hỏng (3 → 2), số hòm giữ nguyên');
+  D.active=D.poles[0].id;$('#d1 [data-nh="hop"][data-v="h2"]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+  $('#d1 [data-nh="hop"][data-v="h2"]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+  ok(parse(D.poles[0].code).h2===1&&homHongDoc(parse(D.poles[0].code)).h2===1,'bớt hòm H2 xuống 1: số H2 hỏng tự hạ theo (không quá số hòm)');
+  ok(/class="dnh hh"/.test(svgInner(V,W,H))&&/class="dnh hh"/.test(svgInner(V,W,H,{print:true})),'bản đồ + ảnh xuất: ô vuông đỏ nét đứt quanh cột có hòm hỏng');
+  D.active=D.poles[1].id;hopSoVe();ok(['h2','h4','p3'].every(k=>!nut(k).classList.contains('on')&&!nut(k).dataset.n),'chọn cột 2 (chưa hỏng): ba nút hỏng tắt, không số');
+  nut('p3').click();ok(/;Hòm HF3 hỏng;/.test(D.poles[1].code)&&parse(D.poles[1].code).p3===1,'cột chưa có HF3 mà ấn «HF3 hỏng»: thêm hòm HF3 × 1 + ghi «Hòm HF3 hỏng»');
+  D.active=D.poles[2].id;nut('h2').click();giu('h2');ok(!homHong(parse(D.poles[2].code)),'ấn rồi giữ lâu: bỏ hẳn dấu hỏng');
+  ok(['Hòm hỏng','hộp công tơ hỏng','Hòm H2 hỏng','hòm h4 hỏng x3','Hòm HF3 hỏng'].every(t=>homHongTok(t))&&!homHongTok('Đèn hỏng')&&!homHongTok('Hòm H2')
+     &&JSON.stringify(homHongDoc(parse('9;Hòm hỏng;hòm h4 hỏng x3;')))==='{"h1":0,"h2":0,"h4":3,"p3":0,"x":1}','đọc chữ gõ tay «hòm h4 hỏng x3»; «Hòm hỏng» bản 65 = chưa rõ loại; không nhầm «Đèn hỏng»');
+  {D.poles[0].code='1;H2:2;H4:1;Hòm H2 hỏng;Hòm H4 hỏng;';D.poles[1].code='2;H2:2;Hòm H2 hỏng x2;';
+   const dxf=buildDxf(false),E=docE(dxf),L=E.filter(e=>e.ly==='KS_HOM_HONG'),bl=L.filter(e=>e.k==='INSERT'&&e.n==='KS_HOM_HONG'),at=L.filter(e=>e.k==='ATTRIB'),tx=L.filter(e=>e.k==='TEXT'),T=E.filter(e=>e.ly==='KS_HOM_HONG_THONG_KE');
+   ok(/\r\n0\r\nLAYER\r\n2\r\nKS_HOM_HONG\r\n70\r\n0\r\n62\r\n1\r\n/.test(dxf)&&/\r\n2\r\nKS_HOM_HONG\r\n70\r\n0\r\n10\r\n/.test(dxf)&&/\r\n2\r\nHOM_HONG\r\n/.test(dxf),'DXF: lớp KS_HOM_HONG (đỏ) + block KS_HOM_HONG có thuộc tính HOM_HONG');
+   ok(bl.length===2&&bl.some(b=>Math.abs(b.x)<1e-6&&Math.abs(b.y)<1e-6)&&bl.some(b=>Math.abs(b.x-30)<1e-6),`DXF: đúng 2 block KS_HOM_HONG tại tâm cột 1, 2 (${bl.length})`);
+   ok(at.some(a=>a.n==='HOM_HONG'&&a.s==='H2x1 H4x1')&&at.some(a=>a.n==='HOM_HONG'&&a.s==='H2x2')&&at.some(a=>a.n==='LOAI_HOM'&&a.s==='H2x2 H4x1')&&at.filter(a=>a.n==='TINH_TRANG'&&a.s==='HONG').length===2,
+     'DXF: thuộc tính HOM_HONG ghi đúng hòm nào hỏng («H2x1 H4x1», «H2x2»), LOAI_HOM mọi hòm trên cột, TINH_TRANG HONG');
+   ok(tx.length===2&&tx.some(t=>t.s===dxfTxt('HÒM HỎNG H2x1 H4x1'))&&tx.some(t=>t.s===dxfTxt('HÒM HỎNG H2x2')),'DXF: chữ cạnh cột «HÒM HỎNG H2x1 H4x1», «HÒM HỎNG H2x2»');
+   ok(T.some(e=>e.s===dxfTxt('THỐNG KÊ HÒM CÔNG TƠ HỎNG'))&&T.some(e=>e.s===dxfTxt('Hòm hỏng'))&&T.some(e=>e.s===dxfTxt('H2x3 · H4x1'))&&T.some(e=>e.s===dxfTxt('2 vị trí')),'DXF: bảng thống kê có cột «Hòm hỏng», dòng Cộng «H2x3 · H4x1» / «2 vị trí»');
+   ok(E.some(e=>e.k==='TEXT'&&e.ly==='KS_CHU'&&e.s===dxfTxt('Hòm H2 hỏng; Hòm H4 hỏng'))&&dxf.includes(dxfTxt('Hòm H2 hỏng x2')+';'),'DXF: chữ hỏng còn trong nhãn KS_CHU và XDATA ZP_KS_MA của block cột (LispcadZP đọc được)');
+   D.poles[0].code='1;H2:1;';D.poles[1].code='2;';ok(!/KS_HOM_HONG/.test(buildDxf(false)),'không cột nào hỏng: DXF không thêm lớp / block hòm hỏng')}
+  {DB.btToi={d1:{ha:['hop-h2','hop-h4','hop-p3','hop-hong','xa']}};delete DB.btHH66;const r=btToi(),l1=r.d1.ha.join(' ');r.d1.ha=r.d1.ha.filter(k=>k!=='hh-h4');DB.btToi=r;const l2=btToi().d1.ha.join(' ');
+   ok(l1==='hop-h2 hh-h2 hop-h4 hh-h4 hop-p3 hh-p3 xa'&&l2==='hop-h2 hh-h2 hop-h4 hop-p3 hh-p3 xa'&&DB.btHH66===1,'mẫu «Của tôi» bản 65: bỏ nút Hỏng chung, thêm MỘT lần ba nút hỏng sau hòm cùng loại; anh cất đi thì không tự thêm lại')}
+  boTriDat('cu',true);datChe('ha',true);veNhanh();
+  ok([...$('#nhanh').querySelectorAll('[data-nh="hop"],[data-nh="hophong"]')].map(b=>b.dataset.nh+':'+b.dataset.v).join(' ')==='hop:h2 hophong:h2 hop:h4 hophong:h4 hop:p3 hophong:p3','mẫu «Kiểu cũ»: ba nút hỏng ở cột trái, mỗi nút sau hòm cùng loại');
+  ok(/Hòm hỏng \$\{n\} vị trí: \$\{homHongText\(t,' · '\)\}/.test(html)&&!GC_NH.ht.includes('Hòm hỏng'),'Excel: dòng Cộng «Hòm hỏng n vị trí: H2x.. · H4x..»; Ghi chú nhanh bỏ «Hòm hỏng» chung');
  }finally{$('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu65;D=D0;V=V0;tool=tool0;DB.cur=D0.id;denId=den0;
-  const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('btToi',toi0);tra('btHH65',hh0);
+  const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('btToi',toi0);tra('btHH66',hh0);
   boTriDat('cu',true);if(bt0c===undefined)delete DB.boTri;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
 }
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
