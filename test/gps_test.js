@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const a=html.indexOf('const VN=(()=>{'),b=html.indexOf('/* === HẾT HÀM THUẦN === */');
 if(a<0||b<0)throw new Error('Không thấy đoạn hàm thuần');
-const T=new Function(html.slice(a,b)+';return {VN,haversine,gpsLoc,gpsXongSom,gpsMau,hcTinh,docSo,mocNhap,nanTuyen,GPS_CHE_DO,NEN,chuSo,giongMa,giongDay,giongKhoa,giongGop,giongLenh,giongChuan,giongCho,GIONG_CHO,giongSua,GIONG_SAI,giongLaTu,giongSuaCu,giongLaLenh,vnVe84,dxfDoc,cadKieu,cadDonVi,aciRgb,cadChu,tcvn3,fontTC,denDoc,denDat,denDem,denLoai,xaGiai,xaTim,KHO_ACC0,KHO_TT,khoTinh,khoGop,khoBoVung,khoKcDuong,khoHanhLang,khoLocXa,khoLuoi,khoTrongKhung,khoCum,khoGoi,khoDocGoi,buildDxfTu,khoMaCot,khoVeTam,anhNeoKho,anhKhoa,goiThemAnh,goiDocAnh};')();
+const T=new Function(html.slice(a,b)+';return {VN,haversine,gpsLoc,gpsXongSom,gpsMau,hcTinh,docSo,mocNhap,nanTuyen,GPS_CHE_DO,NEN,chuSo,giongMa,giongDay,giongKhoa,giongGop,giongLenh,giongChuan,giongCho,GIONG_CHO,giongSua,GIONG_SAI,giongLaTu,giongSuaCu,giongLaLenh,vnVe84,dxfDoc,cadKieu,cadDonVi,aciRgb,cadChu,tcvn3,fontTC,denDoc,denDat,denDem,denLoai,xaGiai,xaTim,KHO_ACC0,KHO_TT,khoTinh,khoGop,khoBoVung,khoKcDuong,khoHanhLang,khoLocXa,khoLuoi,khoTrongKhung,khoCum,khoGoi,khoDocGoi,buildDxfTu,khoMaCot,khoVeTam,anhNeoKho,anhKhoa,goiThemAnh,goiDocAnh,khoCotHT,khoVeKS,khoTuKhoCu};')();
 let nOk=0,nSai=0;
 const ok=(c,m)=>{if(c){nOk++;console.log('  ✓ '+m)}else{nSai++;console.log('  ✗ '+m)}};
 /* bản 61: mục 1–29 thử mẫu bố trí «Kiểu cũ» (bảng cột tự mở, hàng công cụ dưới đáy); mẫu «Ba cạnh» thử ở mục 30; cuối file trả lại mẫu đang dùng */
@@ -1562,6 +1562,11 @@ let CHO40=null;
  const j='data:image/jpeg;base64,/9j/AA==',g=T.goiThemAnh({x:1},[]);
  ok(!('anh' in g)&&T.goiThemAnh({x:1},[{id:1,cot:'a',jpg:j}]).anh.length===1&&T.goiDocAnh({anh:[{id:1,cot:'a',jpg:j},{id:2,jpg:j},{id:3,cot:'b',jpg:'abc'},null,{id:4,cot:'c',jpg:j.replace('jpeg','png')}]}).map(a=>a.id).join()==='1,4'&&!T.goiDocAnh({}).length,
    'goiThemAnh: không ảnh thì không thêm trường (file giống từng byte); goiDocAnh: chỉ nhận ảnh đủ id / cot / data:image');}
+{const a=T.khoCotHT({id:'k1',so:'5',loai:'LT8,5 → Nhổ bỏ',day:'ABC4x95 → Thu hồi',tt:'th',den:'LED 100W'}),b=T.khoCotHT({id:'k2',loai:'— → LT10',day:'— → ABC4x70',tt:'moi'}),x=T.khoCotHT({id:'k3',tt:'tba',loai:''});
+ ok(a.loai==='LT8,5'&&a.day==='ABC4x95'&&a.tt==='ht'&&a.den==='LED 100W'&&a.so==='5'&&b.loai==='LT10'&&b.day==='ABC4x70'&&b.tt==='ht'&&x.tt==='tba',
+   'khoCotHT (➜ Đưa sang khảo sát): cột kho → cột HIỆN TRẠNG — thu hồi lấy phần hiện trạng, cột chỉ có phần mới («— → LT10») lấy phần mới, TBA giữ TBA');
+ const p={lat:19.8,lon:105.7,tuKho:{id:'k1',lat:19.8,lon:105.7}};
+ ok(T.khoTuKhoCu(p)&&!T.khoTuKhoCu({...p,lat:19.80002})&&!T.khoTuKhoCu({lat:19.8,lon:105.7}),'khoTuKhoCu: cột «từ Maps tổng» GPS còn y nguyên lúc đưa = chưa chấm lại; chấm lại (GPS khác) thì không còn');}
 if(typeof khoVeTam==='function'&&typeof dxfPhu==='function'&&typeof document!=='undefined'&&typeof tongDxf==='function'){
  const h=dxfPhu(),LA=19.807,LO=105.776,T0=1765300000000,demIns=s=>(s.match(/\r\n0\r\nINSERT\r\n8\r\n[^\r]+\r\n2\r\n(ZP_COT_[A-Z_]+|ZP_TBA_HT)\r\n/g)||[]).length,
    demLy=(s,k,ly)=>(s.match(new RegExp('\\r\\n0\\r\\n'+k+'\\r\\n8\\r\\n'+ly+'\\r\\n','g'))||[]).length,f3=v=>(+v).toFixed(3);
@@ -1692,6 +1697,38 @@ if(typeof khoVeTam==='function'&&typeof dxfPhu==='function'&&typeof document!=='
    const r2=await tongNap(gA,'goi40.json'),ac2=await anhCuaKho(KHO.ds[0]);
    ok(r2&&r2.moi===0&&KHO.ds.length===1&&ac2.length===2&&!/ảnh cột/.test(panel.textContent),'nạp gói lần hai: không thêm cột, không nhân đôi ảnh');
    closePanel();
+   /* 7. ➜ Đưa sang khảo sát (Truong 10/12: điện thoại Maps tổng CHỈ XEM, nút duy nhất là đưa cột sang khảo sát) → bản vẽ khảo sát mới; quét kho lại không tăng lần đo */
+   {const Kd=K.map(c=>({...c,ds:c.ds.map(l=>({...l}))})),q={},n0=Kd.reduce((s,c)=>s+c.ds.length,0),ts0=DB.tongSua,dd0=diaDiemBu,mm=window.matchMedia;let nG=0;
+    for(const d of Object.values(DB.ds))q[d.id]=d.capNhat||0;
+    KHO.ds=Kd;KHO.meta={quet:q,vung:[]};KHO.ghi=async()=>{nG++};diaDiemBu=()=>{};
+    try{const st=k=>getComputedStyle($('#tong-duoi [data-tg="'+k+'"]')).display,man=tongMayTinh();
+     DB.tongSua=false;tongMenu();const mn=panel.innerHTML,pd=panel.querySelector('[data-a="tg-dxdua"]');tongDuoi();
+     ok(!tongMayTinh()&&!/data-a="tg-dx"/.test(mn)&&!/data-a="tg-xuat"/.test(mn)&&pd&&pd.classList.contains('pri')&&document.body.classList.contains('tong-xem')&&st('xuat')==='none'&&st('nap')==='none'&&st('vung')==='none'&&st('dua')!=='none',
+       'điện thoại (chế độ xem): ☰ Maps tổng KHÔNG có Xuất DXF / Xuất vùng, có «➜ Đưa sang khảo sát»; thanh dưới chỉ còn nút Đưa sang khảo sát');
+     DB.tongSua=true;tongMenu();const mp=panel.innerHTML;tongDuoi();
+     ok(tongMayTinh()&&/data-a="tg-dx"/.test(mp)&&/data-a="tg-xuat"/.test(mp)&&/data-a="tg-dxdua"/.test(mp)&&!document.body.classList.contains('tong-xem')&&st('xuat')!=='none'&&st('dua')!=='none','máy tính: đủ Xuất DXF / Xuất vùng / Đưa sang khảo sát');
+     delete DB.tongSua;window.matchMedia=s=>({matches:false});const a1=tongMayTinh();window.matchMedia=s=>({matches:s==='(pointer:fine)'});const a2=tongMayTinh();window.matchMedia=mm;
+     ok(!a1&&a2,`tongMayTinh: chưa chọn ở ☰ (DB.tongSua) thì theo máy — màn ≥ 900 px hoặc có chuột = máy tính (trang thử ${innerWidth}×${innerHeight}: ${man?'máy tính':'điện thoại'})`);
+     DB.tongSua=false;closePanel();TG.pk=new Set(['c0','c3','c6']);TG.pkOn=false;tongDxfAct('tg-dxdua',{dataset:{}});
+     const seg=[...panel.querySelectorAll('[data-a="tg-dxk"]')].map(b=>b.textContent),inp=panel.querySelector('#tg-dsten'),ng=today().split('-').reverse().join('-');
+     ok(DX.dua&&DX.kieu==='chon'&&/➜ Đưa cột sang khảo sát/.test(panel.textContent)&&seg.join('|')==='Khung đang xem|Theo xã|Vùng khoanh|Chạm từng cột'&&inp&&inp.value==='Hạc Thành + 1 xã '+ng&&/→ 3 cột · 1 cột theo chỗ dời tay/.test(panel.textContent)&&!panel.querySelector('input[data-m="gps"]'),
+       'hộp «Đưa sang khảo sát»: 4 cách chọn, đang có cột chọn thì mở sẵn «Chạm từng cột», tên gợi ý theo xã + ngày (sửa được), không có tuỳ chọn GPS');
+     inp.value='KS thử 40';inp.dispatchEvent(new Event('input',{bubbles:true}));const ten0=new Set(Object.keys(DB.ds));
+     panel.querySelector('[data-a="tg-dxdg"]').click();clearTimeout(khoT);
+     const nv=Object.keys(DB.ds).filter(k=>!ten0.has(k));nv.forEach(k=>dsMoi.add(k));
+     const d=DB.ds[nv[0]],p0=d&&d.poles.find(p=>p.tuKho&&p.tuKho.id==='c0'),gx=p0&&xyToGeo(p0.x,p0.y,d),p6=d&&d.poles.find(p=>p.tuKho&&p.tuKho.id==='c6');
+     ok(nv.length===1&&D===d&&DB.cur===d.id&&d.ten==='KS thử 40'&&d.poles.length===3&&!d.edges.length&&panel.hidden&&!TG.pk&&
+       p0&&Math.abs(gx.lat-K[0].tay.lat)<1e-7&&Math.abs(gx.lon-K[0].tay.lon)<1e-7&&p0.lat===K[0].lat&&p0.tay&&p0.tuKho.lat===K[0].lat&&!d.poles.some(p=>p.dau),
+       'đưa 3 cột: bản vẽ khảo sát mới «KS thử 40» đúng 3 cột, mở luôn; cột dời tay đặt ở chỗ dời tay (GPS kho giữ ở lat / lon), đánh dấu tuKho');
+     const r6=p6&&parse(p6.code),r0=p0&&parse(p0.code);
+     ok(r6&&r6.cotTT[0]!=='Nhổ bỏ'&&r6.cotHT[0]==='LT8,5'&&!p6.moi&&r0.so==='1'&&/LED 100W/.test(p0.code)&&/trước nhà ông Bình/.test(p0.code),'cột thu hồi trong kho → cột hiện trạng LT8,5 (không Nhổ bỏ); số / đèn / ghi chú lấy từ kho');
+     ok(nG===0&&KHO.ds===Kd&&Kd.reduce((s,c)=>s+c.ds.length,0)===n0,'đưa sang khảo sát KHÔNG ghi gì vào kho');
+     ok(!khoTuVe(d).length&&khoLanTuCot(p0,d.id,d.ten)===null,'cột «từ Maps tổng» chưa chấm lại GPS: quét bản vẽ / nạp file không ra lần đo');
+     const r=await khoQuet(false),n1=KHO.ds.reduce((s,c)=>s+c.ds.length,0);
+     ok(r&&!r.moi&&n1===n0&&!KHO.ds.some(c=>c.ds.some(l=>l.ve===d.id)),`quét kho lại sau khi đưa: số lần đo không tăng (${n0} → ${n1})`);
+     p6.lat+=2e-5;p6.gt=Date.now();d.capNhat=Date.now();const r2=await khoQuet(false);clearTimeout(khoT);
+     ok(r2&&KHO.ds.some(c=>c.ds.some(l=>l.ve===d.id&&l.k===p6.id)),'chấm lại GPS cột đó: lần quét sau thành lần đo mới');
+    }finally{if(ts0===undefined)delete DB.tongSua;else DB.tongSua=ts0;window.matchMedia=mm;diaDiemBu=dd0;DX.dua=false;DX.ten=null;TG.pk=null;TG.pkOn=false;document.body.classList.remove('tong-xem');closePanel()}}
   }finally{giao=g0;KHO.ds=K0;KHO.meta=M0;KHO.ghi=G0;TG.xAnh=undefined;await xoaAnh(ID40);for(const k of dsMoi)delete DB.ds[k];delete DB.ds.thu40;D=D0;V=V0;DB.cur=D0.id;closePanel();$('#toast').hidden=true;title();saveNow();draw()}
  });
 }else console.log('   bỏ qua phần trang — chạy test/chay_trinh_duyet.js');
