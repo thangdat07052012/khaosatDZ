@@ -660,9 +660,9 @@ function roadMid(r){let best=0,bi=0;for(let i=0;i<r.pts.length-1;i++){const L=Ma
   return [(r.pts[bi][0]+r.pts[bi+1][0])/2,(r.pts[bi][1]+r.pts[bi+1][1])/2]}
 function offsetPts(pts,o){return pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
   let ux=b[0]-a[0],uy=b[1]-a[1];const L=Math.hypot(ux,uy)||1;ux/=L;uy/=L;return [p[0]-uy*o,p[1]+ux*o]})}
-function junctions(){
+function junctions(d=D){
   const out=[],add=(x,y,n)=>{const e=out.find(j=>Math.hypot(j.x-x,j.y-y)<4);if(e)e.n=Math.max(e.n,n);else out.push({x,y,n})};
-  const R=D.roads;
+  const R=d.roads;
   for(let i=0;i<R.length;i++)for(let j=0;j<R.length;j++){if(i===j)continue;
     for(const e of [R[i].pts[0],R[i].pts[R[i].pts.length-1]]){const n=nearestOn(R[j].pts,e[0],e[1]);
       if(n&&n.d<0.8){const L=R[j].pts.length,end=Math.hypot(n.px-R[j].pts[0][0],n.py-R[j].pts[0][1])<0.8||Math.hypot(n.px-R[j].pts[L-1][0],n.py-R[j].pts[L-1][1])<0.8;
@@ -3631,6 +3631,158 @@ function soDauMoi(ds,gan){if(soMau(SO_TU,ds,gan))return soTuMoi(ds,gan);
   const q=g.match(/^(.*?)(\d+)$/);return q?q[1]+'1'.padStart(w(q[2]),'0'):'1'}
 /* giữ bản quyền: '' = dùng được; 'lui' = đồng hồ máy lùi > 1 ngày so với lần thấy cuối; 'han' = quá han ngày chưa kiểm được máy chủ */
 function khoaVi(nay,ok,thay,han){if(thay&&nay<thay-864e5)return 'lui';if(ok&&nay-ok>han*864e5)return 'han';return ''}
+/* bản 69 (A3 việc 1): bộ ghi DXF THUẦN — thân buildDxf cũ chép nguyên. D = bản vẽ TRUYỀN VÀO (tham số, che biến chung D); that = toạ độ thật VN-2000;
+   h = hàm ở ngoài khối (dxfPhu()): hàm nào đọc bản vẽ thì gọi kèm D → Maps tổng truyền bản vẽ ghép riêng vẫn đúng. Tự nó không đọc DOM / DB / ngày giờ */
+function buildDxfTu(D,that,h){
+  const {parse,isDoi,tuCS,labelLines,offsetPts,roadMid,homHong,homHongDoc,homHongText,homHongNgan,homText,ksDoan,dxfTxt,ktt}=h,byId=id=>D.poles.find(p=>p.id===id),
+    sorted=()=>h.sorted(D),zpCot=()=>h.zpCot(D),zpDay=()=>h.zpDay(D),cotNgoaiCap=()=>h.cotNgoaiCap(D),junctions=()=>h.junctions(D),hcTB=()=>h.hcTB(D),
+    vnPhac=(x,y,tb)=>h.vnPhac(x,y,tb,D),vnCot=(p,tb)=>h.vnCot(p,tb,D);
+  const L=[],a=(...x)=>{for(let i=0;i<x.length;i+=2)L.push(String(x[i]),String(x[i+1]))};
+  const tb=that?hcTB():null;   /* điểm vẽ tay (đường, mốc phác, cột không GPS) đi cùng hiệu chỉnh trung bình của cột GPS */
+  const P=that?(x,y)=>{const v=vnPhac(x,y,tb);return [v.y,v.x]}:(x,y)=>[x,-y];
+  const PP=p=>{if(that){const v=vnCot(p,tb);if(v)return [v.y,v.x]}return P(p.x,p.y)};
+  const f=v=>(+v).toFixed(3),R=0.8;
+  a(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',0,'ENDSEC');
+  a(0,'SECTION',2,'TABLES');
+  a(0,'TABLE',2,'LTYPE',70,2,0,'LTYPE',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,'0.0',
+    0,'LTYPE',2,'DASHED',70,0,3,'__ __ __',72,65,73,2,40,'1.2',49,'0.8',49,'-0.4',0,'ENDTAB');
+  /* đèn chiếu sáng (21/11 Truong «xuất ra AutoCAD dễ dùng trên máy tính»): mỗi loại một lớp + block thẻ có thuộc tính SO_COT / LOAI_DEN / TINH_TRANG
+     → QSELECT / LAYISO theo lớp, BCOUNT đếm, DATAEXTRACTION / ATTOUT ra bảng; hỏng thêm vòng nét đứt lớp KS_DEN_HONG; bảng thống kê đèn cạnh bản vẽ */
+  const DL={L60:['KS_DEN_LED60',6],L100:['KS_DEN_LED100',3],L150:['KS_DEN_LED150',5],L200:['KS_DEN_LED200',34],SD:['KS_DEN_SOIDOT',30],x:['KS_DEN_CHUA_RO',8]};
+  const dsDen=sorted().map(p=>({p,d:denDoc(p.code)})).filter(o=>o.d.loai||o.d.hong);
+  /* bản 65: hòm công tơ hỏng — lớp KS_HOM_HONG (đỏ): block ô vuông nét đứt có thuộc tính SO_COT / LOAI_HOM / TINH_TRANG + chữ «HÒM HỎNG …»;
+     bảng KS_HOM_HONG_THONG_KE cạnh bản vẽ. Chữ «Hòm hỏng» vẫn có trong nhãn KS_CHU và XDATA ZP_KS_MA của block cột */
+  const dsHH=sorted().filter(p=>p.shape!=='tba'&&homHong(parse(p.code)));
+  /* 22/11 đồng bộ LispcadZP: layer / block theo thư viện ZP (ChuanBanVe\ThuVien_Layer_KyHieu.dwg) → mở DXF là KEDUONGDAY / XUATDUONGDAY /
+     DOITRANGTHAI chạy được; bản vẽ đã có block thư viện cùng tên thì AutoCAD dùng ký hiệu thư viện. Vẫn giữ POINT KS_DIEM + chữ số cột KS_CHU (VVETUYENTUCOT) */
+  /* bản 52: màu layer lấy đúng bảng layer thư viện (ThuVien_Layer_KyHieu.dwg 24/11) */
+  const MAU_TV={'0_ZP_0-COT_Moi':42,'0_ZP_0-COT_Hien_trang':8,'0_ZP_0-COT_CS_Moi':100,'0_ZP_0-COT_Thu_hoi':30,'0_ZP_0-TBA_Moi':42,'0_ZP_0-TBA_Hien_trang':1,'0_ZP_0-TBA_Thu_hoi':30,
+    '0_ZP_0-DZ_CS_Hien_trang':140,'0_ZP_0-DZ_04_Hien_trang':140,'0_ZP_0-DZ_22_Hien_trang':140,'0_ZP_0-DZ_CS_Thu_hoi':30,'0_ZP_0-DZ_04_Thu_hoi':30,'0_ZP_0-DZ_22_Thu_hoi':30,'0_ZP_TEN_COT':202,'0_ZP_0-TU_CS':42,'0_ZP_0-TU_CS_Hien_trang':8};
+  const zc=zpCot(),zd=zpDay(),LZ=[...new Set([...D.poles.map(p=>zc[p.id].ly),...zd.map(d=>d.ly)])].map(n=>[n,MAU_TV[n]||(/Thu_hoi/.test(n)?30:/_22_/.test(n)?1:/_CS_/.test(n)?3:/DZ/.test(n)?5:7)]);
+  const TU=D.poles.filter(p=>p.shape!=='tba').map(p=>[p,tuCS(parse(p.code))]).filter(x=>x[1]);   /* bản 55: tủ ĐKCS trên cột */
+  const LTU=[...new Set(TU.map(x=>x[1]==='moi'?'0_ZP_0-TU_CS':'0_ZP_0-TU_CS_Hien_trang'))].map(n=>[n,MAU_TV[n]]);
+  const NGC=new Set(cotNgoaiCap().ngoai);   /* cột ngoài đoạn cáp → thêm POINT + chữ layer KS_NGOAI_CAP (xem capNgoai) */
+  const LY=[['KS_DIEM',7],...LZ,['0_ZP_TEN_COT',202],['KS_CHU',7],['KS_KHOANG',3],['KS_DUONG',8],['KS_MOC',6],...LTU].concat(that?[['KS_COT_KHONG_GPS',30],['KS_MOC_HIEU_CHINH',6]]:[])
+    .concat(NGC.size?[['KS_NGOAI_CAP',1]]:[])
+    .concat(dsDen.length?[...Object.values(DL),['KS_DEN_HONG',1],['KS_DEN_THONG_KE',7]]:[])
+    .concat(dsHH.length?[['KS_HOM_HONG',1],['KS_HOM_HONG_THONG_KE',7]]:[]);
+  a(0,'TABLE',2,'LAYER',70,LY.length);for(const [n,c] of LY)a(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS');a(0,'ENDTAB');
+  a(0,'TABLE',2,'STYLE',70,1,0,'STYLE',2,'KS',70,0,40,'0.0',41,'1.0',50,'0.0',71,0,42,'1.0',3,'arial.ttf',4,'',0,'ENDTAB');
+  /* bản 59 (Truong 30/11 «khảo sát đã tích vật tư vị trí đó → vào CAD có luôn dữ liệu xuất bảng kê»): mã khảo sát nguyên văn của từng cột đi kèm block cột
+     bằng XDATA ZP_KS_MA (1000 cắt đoạn ≤ 250 ký tự đã mã hoá, không cắt giữa \U+XXXX) → LispcadZP / bảng kê đọc, không đổi giao diện */
+  a(0,'TABLE',2,'APPID',70,1,0,'APPID',2,'ZP_KS_MA',70,0,0,'ENDTAB');
+  const line=(x1,y1,x2,y2,ly)=>a(0,'LINE',8,ly,10,f(x1),20,f(y1),30,'0.0',11,f(x2),21,f(y2),31,'0.0');
+  const txt=(x,y,h,s,ly)=>a(0,'TEXT',8,ly,10,f(x),20,f(y),30,'0.0',40,h,1,dxfTxt(s),7,'KS');
+  const circ=(x,y,r,ly)=>a(0,'CIRCLE',8,ly,10,f(x),20,f(y),30,'0.0',40,r);
+  const sq=(x,y,r,ly)=>{const c=[[x-r,y-r],[x+r,y-r],[x+r,y+r],[x-r,y+r]];for(let k=0;k<4;k++)line(c[k][0],c[k][1],c[(k+1)%4][0],c[(k+1)%4][1],ly)};
+  /* Ký hiệu cột = BLOCK (INSERT, gốc tại tâm cột) để LISP CAD nhận được (Truong 01/11: ô vuông nét rời không phải block / point) */
+  const KH=(cx,ly)=>({vuong:()=>sq(cx,0,R,ly),tron:()=>circ(cx,0,R,ly),cs:()=>{circ(cx,0,R,ly);const d=R*0.7;line(cx-d,-d,cx+d,d,ly);line(cx-d,d,cx+d,-d,ly)}});
+  /* bản 51 — theo ChuanBanVe\ThuVien_Layer_KyHieu.dwg (24/11): cột HIỆN TRẠNG = viền + gạch chéo 45° (6 nét tròn / 8 nét vuông, màu 150,
+     cách nhau R/3); cột LÀM MỚI = chỉ viền, tròn là đa giác 10 cạnh (BTLT_MOI, bán kính 1,12 R), màu 1. Thư viện chưa có block vuông mới đơn
+     → app tự định nghĩa ZP_COT_VUONG_MOI (⚑ thêm vào thư viện khi đồng bộ) */
+  const lc=(x1,y1,x2,y2,c)=>a(0,'LINE',8,'0',62,c,10,f(x1),20,f(y1),30,'0.0',11,f(x2),21,f(y2),31,'0.0');
+  const gach=(cx,vu)=>{const d=R*Math.SQRT2/3;for(let i=-4;i<4;i++){const c=(i+0.5)*d;
+      if(vu){const x1=Math.max(-R,-R-c),x2=Math.min(R,R-c);if(x2-x1>1e-6)lc(cx+x1,x1+c,cx+x2,x2+c,150)}
+      else{const q=2*R*R-c*c;if(q>1e-6){const x1=(-c-Math.sqrt(q))/2,x2=(-c+Math.sqrt(q))/2;lc(cx+x1,x1+c,cx+x2,x2+c,150)}}}};
+  const ht=(cx,vu)=>{if(vu){const c=[[-R,-R],[R,-R],[R,R],[-R,R]];for(let i=0;i<4;i++)lc(cx+c[i][0],c[i][1],cx+c[(i+1)%4][0],c[(i+1)%4][1],150)}
+      else a(0,'CIRCLE',8,'0',62,150,10,f(cx),20,'0.0',30,'0.0',40,f(R));gach(cx,vu)};
+  const moi=(cx,vu,r)=>{const n=vu?4:10,q=[];for(let i=0;i<n;i++){const t=vu?Math.PI/4+i*Math.PI/2:i*Math.PI/5,k=vu?Math.SQRT2:1;q.push([cx+r*k*Math.cos(t),r*k*Math.sin(t)])}
+      for(let i=0;i<n;i++)lc(q[i][0],q[i][1],q[(i+1)%n][0],q[(i+1)%n][1],1)};
+  const BL={ZP_COT_VUONG_HT:()=>ht(0,true),ZP_COT_TRON_HT:()=>ht(0,false),ZP_COT_BT_HT_DEN_MOI:()=>ht(0,false),
+    ZP_COT_VUONG_DOI_HT:()=>{ht(-R*0.95,true);ht(R*0.95,true)},ZP_COT_TRON_DOI_HT:()=>{ht(-R*0.95,false);ht(R*0.95,false)},
+    ZP_COT_BTLT_MOI:()=>moi(0,false,R*1.12),ZP_COT_VUONG_MOI:()=>moi(0,true,R*1.07),ZP_COT_DOI:()=>{moi(-R*1.07,false,R*1.07);moi(R*1.07,false,R*1.07)},
+    ZP_COT_VUONG_DOI_MOI:()=>{moi(-R*1.07,true,R*1.07);moi(R*1.07,true,R*1.07)},
+    ZP_COT_BT_CS_MOI:()=>{moi(0,false,R*1.12);const d=R*0.7;lc(-d,-d,d,d,1);lc(-d,d,d,-d,1)},
+    ZP_COT_THEP_HT:()=>{ht(0,false);const d=R*0.71;lc(-d,-d,d,d,150);lc(-d,d,d,-d,150)},   /* bản 55: cột thép HT = vòng HT + chữ X (⚑ gần đúng; bản vẽ có block thư viện cùng tên thì dùng hình thư viện) */
+    ZP_TU_CS:()=>{const w=R*0.9,h=R*0.6;lc(-w,-h,w,-h,1);lc(w,-h,w,h,1);lc(w,h,-w,h,1);lc(-w,h,-w,-h,1)},
+    ZP_TU_CS_HT:()=>{const w=R*0.9,h=R*0.6;lc(-w,-h,w,-h,150);lc(w,-h,w,h,150);lc(w,h,-w,h,150);lc(-w,h,-w,-h,150);lc(-w,-h,w,h,150);lc(-w,h,w,-h,150)},
+    ZP_COT_THU_HOI:()=>{KH(0,'0').tron();const d=R*1.25;line(-d,-d,d,d,'0');line(-d,d,d,-d,'0')},
+    ZP_TBA_HT:()=>{const s=R*1.5;sq(0,0,s,'0');a(0,'SOLID',8,'0',10,f(-s),20,f(-s),30,'0.0',11,f(s),21,f(-s),31,'0.0',12,f(s),22,f(s),32,'0.0',13,f(s),23,f(s),33,'0.0')}};
+  /* block đèn: gốc = tâm cột; thẻ ở trên-trái cột (bên phải là số cột); 3 thuộc tính ẩn */
+  const TH=(t)=>{const w=t.length*0.75+0.7,x0=-0.45-w,y0=0.9;sq2(x0,y0,x0+w,y0+1.4);
+    a(0,'TEXT',8,'0',10,f(x0+w/2),20,f(y0+0.7),30,'0.0',40,'0.9',1,dxfTxt(t),7,'KS',72,1,73,2,11,f(x0+w/2),21,f(y0+0.7),31,'0.0');
+    for(const [i,tag,ten] of [[0,'SO_COT','Số cột'],[1,'LOAI_DEN','Loại đèn'],[2,'TINH_TRANG','Tình trạng'],[3,'SO_BONG','Số bóng']])
+      a(0,'ATTDEF',8,'0',10,f(x0),20,f(y0-0.6-i*0.7),30,'0.0',40,'0.5',1,'',3,dxfTxt(ten),2,tag,70,1,7,'KS')};
+  const sq2=(x0,y0,x1,y1)=>{line(x0,y0,x1,y0,'0');line(x1,y0,x1,y1,'0');line(x1,y1,x0,y1,'0');line(x0,y1,x0,y0,'0')};
+  if(dsDen.length){for(const [k,[n]] of Object.entries(DL))BL[n]=()=>TH(DEN_SO[k]||'?');
+    BL.KS_DEN_HONG=()=>a(0,'CIRCLE',8,'0',6,'DASHED',10,'0.0',20,'0.0',30,'0.0',40,f(R*1.75))}
+  if(dsHH.length)BL.KS_HOM_HONG=()=>{const m=R*1.5,   /* bản 67: sát cột (bản 65: R*2,1) */c=[[-m,-m],[m,-m],[m,m],[-m,m]];   /* bản 66: thêm thuộc tính HOM_HONG */   /* ô vuông nét đứt (đèn hỏng là vòng tròn) — lớp 0, màu theo lớp KS_HOM_HONG */
+    for(let k=0;k<4;k++)a(0,'LINE',8,'0',6,'DASHED',10,f(c[k][0]),20,f(c[k][1]),30,'0.0',11,f(c[(k+1)%4][0]),21,f(c[(k+1)%4][1]),31,'0.0');
+    for(const [i,tag,ten] of [[0,'SO_COT','Số cột'],[1,'HOM_HONG','Hòm hỏng'],[2,'LOAI_HOM','Hòm trên cột'],[3,'TINH_TRANG','Tình trạng']])
+      a(0,'ATTDEF',8,'0',10,f(-m),20,f(-m-0.9-i*0.7),30,'0.0',40,'0.5',1,'',3,dxfTxt(ten),2,tag,70,1,7,'KS')};
+  a(0,'ENDSEC',0,'SECTION',2,'BLOCKS');
+  for(const [n,fn] of Object.entries(BL)){a(0,'BLOCK',8,'0',2,n,70,0,10,'0.0',20,'0.0',30,'0.0',3,n);fn();a(0,'ENDBLK',8,'0')}
+  a(0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+  const ins=(n,x,y,ly)=>a(0,'INSERT',8,ly,2,n,10,f(x),20,f(y),30,'0.0',41,'1.0',42,'1.0',50,'0.0');
+  const ksXd=s=>{const d=ksDoan(s);if(!d.length)return;a(1001,'ZP_KS_MA');for(const x of d)a(1000,x)};   /* bản 59: ngay sau INSERT cột */
+  for(const r of D.roads){
+    for(const o of [r.w/2,-r.w/2]){const e=offsetPts(r.pts,o).map(q=>P(q[0],q[1]));for(let i=0;i<e.length-1;i++)line(e[i][0],e[i][1],e[i+1][0],e[i+1][1],'KS_DUONG')}}
+  for(const r of D.roads)if(r.ten){const m=roadMid(r),q=P(m[0],m[1]);txt(q[0],q[1]-0.6,'1.5',r.ten,'KS_DUONG')}
+  for(const j of junctions()){const q=P(j.x,j.y);txt(q[0]+1,q[1]-2,'1.2','Ngã '+(j.n===4?'tư':'ba'),'KS_MOC')}
+  for(const m of D.mocs){const q=P(m.x,m.y);circ(q[0],q[1],0.5,'KS_MOC');txt(q[0]+1,q[1]+1,'1.5',m.ten,'KS_MOC')}
+  if(that)for(const m of D.mocDo||[]){const r=VN.tu84(m.lat,m.lon,ktt()),x=r[1]+m.dY,y=r[0]+m.dX,s=1.2;   /* = toạ độ thật đã nhập */
+    line(x,y+s,x+s*.87,y-s/2,'KS_MOC_HIEU_CHINH');line(x+s*.87,y-s/2,x-s*.87,y-s/2,'KS_MOC_HIEU_CHINH');line(x-s*.87,y-s/2,x,y+s,'KS_MOC_HIEU_CHINH');
+    txt(x+1.6,y-0.5,'1.5',m.ten,'KS_MOC_HIEU_CHINH')}
+  const XY={};for(const p of D.poles)XY[p.id]=PP(p);
+  /* bản 55: tủ ĐKCS đặt lệch 2 m khỏi tâm cột, vuông góc hướng tuyến, về phía XA đường (đường vẽ tay); không có đường thì bên trái hướng tuyến */
+  const dSeg=(x,y,p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l2=dx*dx+dy*dy;let t=l2?((x-p[0])*dx+(y-p[1])*dy)/l2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]+t*dx-x,p[1]+t*dy-y)};
+  const RS=D.roads.map(r=>r.pts.map(q=>P(q[0],q[1]))),dR=(x,y)=>{let m=1/0;for(const s of RS)for(let i=0;i<s.length-1;i++)m=Math.min(m,dSeg(x,y,s[i],s[i+1]));return m};
+  const tuXY=(p,x,y)=>{let tx=1,ty=0;const e=D.edges.find(e=>e[0]===p.id||e[1]===p.id),nb=p.from&&XY[p.from]?p.from:e?(e[0]===p.id?e[1]:e[0]):null;
+    if(nb&&XY[nb]){const [fx,fy]=XY[nb],l=Math.hypot(x-fx,y-fy);if(l>1e-6){tx=(x-fx)/l;ty=(y-fy)/l}}
+    const k=2,a1=[x-ty*k,y+tx*k],a2=[x+ty*k,y-tx*k];return RS.length&&dR(a2[0],a2[1])>dR(a1[0],a1[1])?a2:a1};
+  /* dây: mỗi chuỗi cột liền nhau cùng loại / trạng thái = MỘT polyline qua tâm cột (XUATDUONGDAY: một polyline = một tuyến, cột cách dây ≤ 1,5 m) */
+  for(const d of zd){a(0,'POLYLINE',8,d.ly,66,1,10,'0.0',20,'0.0',30,'0.0',70,0);for(const id of d.ids){const [x,y]=XY[id];a(0,'VERTEX',8,d.ly,10,f(x),20,f(y),30,'0.0')}a(0,'SEQEND',8,d.ly)}
+  for(const [i,j] of D.edges){const A=byId(i),B=byId(j);if(!A||!B)continue;
+    const [ax,ay]=XY[A.id],[bx,by]=XY[B.id];
+    const kc=parse(B.from===A.id?B.code:A.from===B.id?A.code:'').kc;
+    if(kc)txt((ax+bx)/2,(ay+by)/2+0.4,'1.0',String(kc).replace('.',','),'KS_KHOANG');}
+  for(const p of D.poles){const [x,y]=XY[p.id],r=parse(p.code),doi=isDoi(p,r)&&p.shape!=='tba';
+    const LC=that&&p.lat==null&&!p.nan?'KS_COT_KHONG_GPS':'';   /* cột vẽ tay không GPS: vòng + ghi chú layer riêng màu cam để kiểm lại */
+    const z=zc[p.id];let w=p.shape==='tba'?R*1.5:doi?R*2:R;ins(z.bl,x,y,z.ly);ksXd(p.code);if(LC)circ(x,y,w+0.8,LC);
+    const tk=p.shape!=='tba'&&tuCS(r);if(tk){const q=tuXY(p,x,y);ins(tk==='moi'?'ZP_TU_CS':'ZP_TU_CS_HT',q[0],q[1],tk==='moi'?'0_ZP_0-TU_CS':'0_ZP_0-TU_CS_Hien_trang')}
+    if(p.shape!=='tba'&&!p.le)a(0,'POINT',8,'KS_DIEM',10,f(x),20,f(y),30,'0.0');   /* POINT tâm cột: VVETUYENTUCOT chỉ lấy POINT (không nhầm mốc / TBA làm cột), tên = số cột gần nhất */
+    if(NGC.has(p.id))a(0,'POINT',8,'KS_NGOAI_CAP',10,f(x),20,f(y),30,'0.0'),txt(x+w+0.4,y+(LC?4.2:2.6),'1.2','NGOAI_CAP '+(r.so||'?'),'KS_NGOAI_CAP');
+    /* ^ cột ngoài đoạn cáp: POINT KS_NGOAI_CAP cùng toạ độ POINT KS_DIEM (lệch 0) + chữ «NGOAI_CAP <số cột>»; bên đọc DXF bỏ cột có POINT này trong ~0,05 m khỏi tuyến cáp. Block ZP + KS_DIEM giữ nguyên */
+    txt(x+w+0.4,y+0.9,'1.5',r.so||(p.shape==='tba'?'TBA':'?'),'KS_CHU');
+    if(r.so&&p.shape!=='tba'&&!p.le)txt(x+w+0.4,y+0.9,'1.5',r.so,'0_ZP_TEN_COT');   /* trùng chỗ chữ KS_CHU: XUATDUONGDAY lấy tên cột trên TEN_COT (VVETUYENTUCOT bỏ layer này nên vẫn đọc chữ KS_CHU) */
+    if(LC)txt(x+w+0.4,y+2.6,'1.0','(cột không có GPS - vị trí phác)',LC);
+    let yy=y-1.1;for(const l of labelLines(p,r)){txt(x+w+0.4,yy,'1.0',l,'KS_CHU');yy-=1.4}}
+  let yHH=null,mxA=-1/0;for(const p of D.poles){const [x]=XY[p.id];if(x>mxA)mxA=x}   /* bảng hòm hỏng: dưới bảng đèn nếu có */
+  if(dsDen.length){const c={},ds=Object.keys(DL);for(const k of ds)c[k]={n:0,h:0};
+    for(const {p,d} of dsDen){const k=d.loai||'x',[ly]=DL[k],[x,y]=XY[p.id];c[k].n+=d.n;if(d.hong)c[k].h+=d.n;
+      a(0,'INSERT',8,ly,66,1,2,ly,10,f(x),20,f(y),30,'0.0',41,'1.0',42,'1.0',50,'0.0');
+      /* thuộc tính để trích bảng (ATTOUT / DATAEXTRACTION): chữ KHÔNG DẤU — DXF R12 giữ chữ có dấu dạng mã \U+…, xuất bảng ra mã khó đọc */
+      [parse(p.code).so||'',{L60:'LED 60W',L100:'LED 100W',L150:'LED 150W',L200:'LED 200W',SD:'SOI DOT'}[d.loai]||'CHUA RO',d.hong?'HONG':'TOT',String(d.n)].forEach((v,i)=>
+        a(0,'ATTRIB',8,ly,10,f(x-3),20,f(y+0.3-i*0.7),30,'0.0',40,'0.5',1,dxfTxt(v),2,['SO_COT','LOAI_DEN','TINH_TRANG','SO_BONG'][i],70,1,7,'KS'));
+      a(0,'SEQEND',8,ly);
+      if(d.hong)ins('KS_DEN_HONG',x,y,'KS_DEN_HONG')}
+    /* bảng thống kê: bên phải bản vẽ, mép trên ngang cột cao nhất */
+    let mx=-1/0,my=-1/0;for(const p of D.poles){const [x,y]=XY[p.id];if(x>mx)mx=x;if(y>my)my=y}
+    const T='KS_DEN_THONG_KE',x0=mx+15,cw=[22,10,8],rh=3,dong=ds.filter(k=>c[k].n).map(k=>[k==='x'?'Chưa rõ loại':DEN_NGAN[k],c[k].n,c[k].h]);
+    const tong=dong.reduce((s,d)=>[s[0],s[1]+d[1],s[2]+d[2]],['Cộng',0,0]),rows=[['Loại đèn','Số lượng','Hỏng'],...dong,tong],W2=cw[0]+cw[1]+cw[2];
+    txt(x0,my+1.2,'2.0','THỐNG KÊ ĐÈN CHIẾU SÁNG',T);
+    rows.forEach((r,i)=>{let xx=x0;const yt=my-i*rh;r.forEach((v,j)=>{a(0,'TEXT',8,T,10,f(xx+cw[j]/2),20,f(yt-rh/2),30,'0.0',40,'1.2',1,dxfTxt(String(v)),7,'KS',72,1,73,2,11,f(xx+cw[j]/2),21,f(yt-rh/2),31,'0.0');xx+=cw[j]})});
+    for(let i=0;i<=rows.length;i++)line(x0,my-i*rh,x0+W2,my-i*rh,T);
+    for(const xx of [0,cw[0],cw[0]+cw[1],W2])line(x0+xx,my,x0+xx,my-rows.length*rh,T);yHH=my-rows.length*rh-8}
+  if(dsHH.length){const LH='KS_HOM_HONG',T='KS_HOM_HONG_THONG_KE',ds=[];
+    const TT={h1:0,h2:0,h4:0,p3:0,x:0};
+    for(const p of dsHH){const r=parse(p.code),[x,y]=XY[p.id],doi=isDoi(p,r),w=doi?R*2:R,hm=homText(r),o=homHongDoc(r),hh=homHongText(o);for(const k in TT)TT[k]+=o[k];
+      ds.push([r.so||'?',hh,hm||'(chưa ghi hòm)']);
+      a(0,'INSERT',8,LH,66,1,2,LH,10,f(x),20,f(y),30,'0.0',41,doi?f((R*2+0.4)/(R*1.5)):'1.0',42,'1.0',50,'0.0');   /* bản 67: cột đôi giãn ngang ôm đủ hai cột */
+      /* bản 66: HOM_HONG = hòm nào hỏng («H2x1»), LOAI_HOM = mọi hòm trên cột; chữ KHÔNG DẤU để ATTOUT đọc được */
+      [r.so||'',homHongText(o).replace('chưa rõ loại ','CHUA RO '),hm||'CHUA GHI','HONG'].forEach((v,i)=>a(0,'ATTRIB',8,LH,10,f(x-R*1.5),20,f(y-R*1.5-0.9-i*0.7),30,'0.0',40,'0.5',1,dxfTxt(v),2,['SO_COT','HOM_HONG','LOAI_HOM','TINH_TRANG'][i],70,1,7,'KS'));
+      a(0,'SEQEND',8,LH);
+      const t=homHongNgan(o),tx=x-w-0.6,ty=y-2.6;   /* bản 67: «H2 hỏng; H4 hỏng x2» */   /* chữ thấy được, bên TRÁI dưới cột (nhãn cột ở bên phải) */
+      a(0,'TEXT',8,LH,10,f(tx),20,f(ty),30,'0.0',40,'1.0',1,dxfTxt(t),7,'KS',72,2,11,f(tx),21,f(ty),31,'0.0')}
+    if(yHH==null){yHH=-1/0;for(const p of D.poles){const [,y]=XY[p.id];if(y>yHH)yHH=y}}
+    const x0=mxA+15,cw=[8,10,24,22],rh=3,W2=cw[0]+cw[1]+cw[2]+cw[3],rows=[['STT','Số cột','Hòm hỏng','Hòm trên cột'],...ds.map((d,i)=>[i+1,...d]),['','Cộng',homHongText(TT,' · '),`${ds.length} vị trí`]];
+    txt(x0,yHH+1.2,'2.0','THỐNG KÊ HÒM CÔNG TƠ HỎNG',T);
+    rows.forEach((r,i)=>{let xx=x0;const yt=yHH-i*rh;r.forEach((v,j)=>{a(0,'TEXT',8,T,10,f(xx+cw[j]/2),20,f(yt-rh/2),30,'0.0',40,'1.2',1,dxfTxt(String(v)),7,'KS',72,1,73,2,11,f(xx+cw[j]/2),21,f(yt-rh/2),31,'0.0');xx+=cw[j]})});
+    for(let i=0;i<=rows.length;i++)line(x0,yHH-i*rh,x0+W2,yHH-i*rh,T);
+    for(const xx of [0,cw[0],cw[0]+cw[1],cw[0]+cw[1]+cw[2],W2])line(x0+xx,yHH,x0+xx,yHH-rows.length*rh,T)}
+  a(0,'ENDSEC',0,'EOF');
+  return L.join('\r\n')+'\r\n';
+}
 /* cột NGOÀI ĐOẠN CÁP (23/11 Đông Quang T1: cột 1 không nằm trên cáp mà DXF không cho biết → AI vẽ nối nhầm cột 1 vào tuyến).
    Nhận từ ghi chú cột (bỏ dấu, chữ thường, xét từng mục cách nhau «;»):
    • «ngoài cáp» · «ngoài đoạn / tuyến / phạm vi cáp» · «không có / đi / kéo / dùng cáp» → CHÍNH cột đó nằm ngoài cáp;
@@ -3668,16 +3820,16 @@ const vn3=v=>(+v).toLocaleString('vi-VN',{minimumFractionDigits:3,maximumFractio
 const gioPhut=t=>{const d=new Date(t);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const qdot=acc=>`<span class="qdot q-${gpsMau(acc)}"></span>`;
 /* ---- toạ độ VN-2000 của cột: GPS gốc → + hiệu chỉnh mốc → + nắn theo khoảng đo ---- */
-function hcCot(p){if(D.hcTat||p.lat==null||p.lon==null||!(D.mocDo||[]).length)return null;return hcTinh(D.mocDo,+p.lat,+p.lon,p.gt||p.t)}
+function hcCot(p,d=D){if(d.hcTat||p.lat==null||p.lon==null||!(d.mocDo||[]).length)return null;return hcTinh(d.mocDo,+p.lat,+p.lon,p.gt||p.t)}
 function vnGoc(p){if(p.lat==null||p.lon==null)return null;const r=VN.tu84(+p.lat,+p.lon,ktt());return {x:r[0],y:r[1]}}
 /* hiệu chỉnh trung bình của các cột GPS đã hiệu chỉnh — dùng cho điểm vẽ tay (cột không GPS, đường, mốc phác) để đi cùng cột GPS */
-function hcTB(){let n=0,x=0,y=0;for(const p of D.poles){const h=hcCot(p);if(h){n++;x+=h.dX;y+=h.dY}}return n?{dX:x/n,dY:y/n}:null}
-function vnPhac(x,y,tb){const g=xyToGeo(x,y),r=VN.tu84(g.lat,g.lon,ktt());return {x:r[0]+(tb?tb.dX:0),y:r[1]+(tb?tb.dY:0)}}
+function hcTB(d=D){let n=0,x=0,y=0;for(const p of d.poles){const h=hcCot(p,d);if(h){n++;x+=h.dX;y+=h.dY}}return n?{dX:x/n,dY:y/n}:null}
+function vnPhac(x,y,tb,d=D){const g=xyToGeo(x,y,d),r=VN.tu84(g.lat,g.lon,ktt());return {x:r[0]+(tb?tb.dX:0),y:r[1]+(tb?tb.dY:0)}}
 /* toạ độ dùng khi xuất. Cột GPS: gốc + hiệu chỉnh + nắn. Cột vẽ tay đã nắn: vị trí phác (đã dời khi nắn) quy về VN-2000. */
-function vnCot(p,tb){
+function vnCot(p,tb,d=D){
   const g=vnGoc(p);
-  if(g){const h=hcCot(p);let x=g.x+(h?h.dX:0),y=g.y+(h?h.dY:0);if(p.nan){x+=p.nan.dX;y+=p.nan.dY}return {x,y,h,goc:g}}
-  if(p.nan&&D.geo){const v=vnPhac(p.x,p.y,tb===undefined?hcTB():tb);return {x:v.x,y:v.y,h:null,goc:null,phac:true}}
+  if(g){const h=hcCot(p,d);let x=g.x+(h?h.dX:0),y=g.y+(h?h.dY:0);if(p.nan){x+=p.nan.dX;y+=p.nan.dY}return {x,y,h,goc:g}}
+  if(p.nan&&d.geo){const v=vnPhac(p.x,p.y,tb===undefined?hcTB(d):tb,d);return {x:v.x,y:v.y,h:null,goc:null,phac:true}}
   return null;
 }
 function vnOf(p,tb){const v=vnCot(p,tb);return v&&{x:+v.x.toFixed(3),y:+v.y.toFixed(3),h:v.h,goc:v.goc,phac:v.phac}}
@@ -3875,13 +4027,13 @@ function nhapKcThat(id){
 
 /* ================= xuất file ================= */
 /* thứ tự đi tuyến: đầu mỗi đoạn theo thời gian, rồi lần lượt cột nối tiếp (cả đoạn gộp từ máy khác) */
-function sorted(){
-  const ids=new Set(D.poles.map(p=>p.id)),kids={},out=[],seen=new Set();
-  for(const p of D.poles){const f=p.from&&ids.has(p.from)?p.from:'';(kids[f]=kids[f]||[]).push(p)}
+function sorted(d=D){
+  const ids=new Set(d.poles.map(p=>p.id)),kids={},out=[],seen=new Set();
+  for(const p of d.poles){const f=p.from&&ids.has(p.from)?p.from:'';(kids[f]=kids[f]||[]).push(p)}
   for(const k in kids)kids[k].sort((a,b)=>a.t-b.t);
   const st=(kids['']||[]).slice().reverse();
   while(st.length){const p=st.pop();if(seen.has(p.id))continue;seen.add(p.id);out.push(p);st.push(...(kids[p.id]||[]).slice().reverse())}
-  for(const p of D.poles)if(!seen.has(p.id))out.push(p);
+  for(const p of d.poles)if(!seen.has(p.id))out.push(p);
   return out;
 }
 function fname(ext){return `${D.ten.replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,80)||'tuyen'}${ext}`}
@@ -3948,158 +4100,15 @@ async function xuatXlsx(){
 function ksDoan(s,max=250){const o=[];let c='';for(const ch of String(s||'').trim()){const t=dxfTxt(ch);if(c.length+t.length>max){o.push(c);c=''}c+=t}if(c)o.push(c);return o}
 function dxfTxt(s){return String(s).replace(/[^\x20-\x7e]/g,c=>'\\U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'))}
 /* sơ đồ phác → lat/lon gần đúng (ngược geoToXY): dùng cho cột vẽ tay, đường, mốc khi xuất DXF toạ độ thật */
-function xyToGeo(x,y){const g=D.geo,kx=111320*Math.cos(g.lat0*Math.PI/180);return {lat:g.lat0-(y-g.y0)/110574,lon:g.lon0+(x-g.x0)/kx}}
+function xyToGeo(x,y,d=D){const g=d.geo,kx=111320*Math.cos(g.lat0*Math.PI/180);return {lat:g.lat0-(y-g.y0)/110574,lon:g.lon0+(x-g.x0)/kx}}
 /* that = true: toạ độ thật VN-2000 (X DXF = Đông, Y DXF = Bắc); cột không GPS giữ vị trí phác (quy về VN-2000 qua mốc GPS của bản vẽ) */
-function buildDxf(that){
-  const L=[],a=(...x)=>{for(let i=0;i<x.length;i+=2)L.push(String(x[i]),String(x[i+1]))};
-  const tb=that?hcTB():null;   /* điểm vẽ tay (đường, mốc phác, cột không GPS) đi cùng hiệu chỉnh trung bình của cột GPS */
-  const P=that?(x,y)=>{const v=vnPhac(x,y,tb);return [v.y,v.x]}:(x,y)=>[x,-y];
-  const PP=p=>{if(that){const v=vnCot(p,tb);if(v)return [v.y,v.x]}return P(p.x,p.y)};
-  const f=v=>(+v).toFixed(3),R=0.8;
-  a(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',0,'ENDSEC');
-  a(0,'SECTION',2,'TABLES');
-  a(0,'TABLE',2,'LTYPE',70,2,0,'LTYPE',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,'0.0',
-    0,'LTYPE',2,'DASHED',70,0,3,'__ __ __',72,65,73,2,40,'1.2',49,'0.8',49,'-0.4',0,'ENDTAB');
-  /* đèn chiếu sáng (21/11 Truong «xuất ra AutoCAD dễ dùng trên máy tính»): mỗi loại một lớp + block thẻ có thuộc tính SO_COT / LOAI_DEN / TINH_TRANG
-     → QSELECT / LAYISO theo lớp, BCOUNT đếm, DATAEXTRACTION / ATTOUT ra bảng; hỏng thêm vòng nét đứt lớp KS_DEN_HONG; bảng thống kê đèn cạnh bản vẽ */
-  const DL={L60:['KS_DEN_LED60',6],L100:['KS_DEN_LED100',3],L150:['KS_DEN_LED150',5],L200:['KS_DEN_LED200',34],SD:['KS_DEN_SOIDOT',30],x:['KS_DEN_CHUA_RO',8]};
-  const dsDen=sorted().map(p=>({p,d:denDoc(p.code)})).filter(o=>o.d.loai||o.d.hong);
-  /* bản 65: hòm công tơ hỏng — lớp KS_HOM_HONG (đỏ): block ô vuông nét đứt có thuộc tính SO_COT / LOAI_HOM / TINH_TRANG + chữ «HÒM HỎNG …»;
-     bảng KS_HOM_HONG_THONG_KE cạnh bản vẽ. Chữ «Hòm hỏng» vẫn có trong nhãn KS_CHU và XDATA ZP_KS_MA của block cột */
-  const dsHH=sorted().filter(p=>p.shape!=='tba'&&homHong(parse(p.code)));
-  /* 22/11 đồng bộ LispcadZP: layer / block theo thư viện ZP (ChuanBanVe\ThuVien_Layer_KyHieu.dwg) → mở DXF là KEDUONGDAY / XUATDUONGDAY /
-     DOITRANGTHAI chạy được; bản vẽ đã có block thư viện cùng tên thì AutoCAD dùng ký hiệu thư viện. Vẫn giữ POINT KS_DIEM + chữ số cột KS_CHU (VVETUYENTUCOT) */
-  /* bản 52: màu layer lấy đúng bảng layer thư viện (ThuVien_Layer_KyHieu.dwg 24/11) */
-  const MAU_TV={'0_ZP_0-COT_Moi':42,'0_ZP_0-COT_Hien_trang':8,'0_ZP_0-COT_CS_Moi':100,'0_ZP_0-COT_Thu_hoi':30,'0_ZP_0-TBA_Moi':42,'0_ZP_0-TBA_Hien_trang':1,'0_ZP_0-TBA_Thu_hoi':30,
-    '0_ZP_0-DZ_CS_Hien_trang':140,'0_ZP_0-DZ_04_Hien_trang':140,'0_ZP_0-DZ_22_Hien_trang':140,'0_ZP_0-DZ_CS_Thu_hoi':30,'0_ZP_0-DZ_04_Thu_hoi':30,'0_ZP_0-DZ_22_Thu_hoi':30,'0_ZP_TEN_COT':202,'0_ZP_0-TU_CS':42,'0_ZP_0-TU_CS_Hien_trang':8};
-  const zc=zpCot(),zd=zpDay(),LZ=[...new Set([...D.poles.map(p=>zc[p.id].ly),...zd.map(d=>d.ly)])].map(n=>[n,MAU_TV[n]||(/Thu_hoi/.test(n)?30:/_22_/.test(n)?1:/_CS_/.test(n)?3:/DZ/.test(n)?5:7)]);
-  const TU=D.poles.filter(p=>p.shape!=='tba').map(p=>[p,tuCS(parse(p.code))]).filter(x=>x[1]);   /* bản 55: tủ ĐKCS trên cột */
-  const LTU=[...new Set(TU.map(x=>x[1]==='moi'?'0_ZP_0-TU_CS':'0_ZP_0-TU_CS_Hien_trang'))].map(n=>[n,MAU_TV[n]]);
-  const NGC=new Set(cotNgoaiCap().ngoai);   /* cột ngoài đoạn cáp → thêm POINT + chữ layer KS_NGOAI_CAP (xem capNgoai) */
-  const LY=[['KS_DIEM',7],...LZ,['0_ZP_TEN_COT',202],['KS_CHU',7],['KS_KHOANG',3],['KS_DUONG',8],['KS_MOC',6],...LTU].concat(that?[['KS_COT_KHONG_GPS',30],['KS_MOC_HIEU_CHINH',6]]:[])
-    .concat(NGC.size?[['KS_NGOAI_CAP',1]]:[])
-    .concat(dsDen.length?[...Object.values(DL),['KS_DEN_HONG',1],['KS_DEN_THONG_KE',7]]:[])
-    .concat(dsHH.length?[['KS_HOM_HONG',1],['KS_HOM_HONG_THONG_KE',7]]:[]);
-  a(0,'TABLE',2,'LAYER',70,LY.length);for(const [n,c] of LY)a(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS');a(0,'ENDTAB');
-  a(0,'TABLE',2,'STYLE',70,1,0,'STYLE',2,'KS',70,0,40,'0.0',41,'1.0',50,'0.0',71,0,42,'1.0',3,'arial.ttf',4,'',0,'ENDTAB');
-  /* bản 59 (Truong 30/11 «khảo sát đã tích vật tư vị trí đó → vào CAD có luôn dữ liệu xuất bảng kê»): mã khảo sát nguyên văn của từng cột đi kèm block cột
-     bằng XDATA ZP_KS_MA (1000 cắt đoạn ≤ 250 ký tự đã mã hoá, không cắt giữa \U+XXXX) → LispcadZP / bảng kê đọc, không đổi giao diện */
-  a(0,'TABLE',2,'APPID',70,1,0,'APPID',2,'ZP_KS_MA',70,0,0,'ENDTAB');
-  const line=(x1,y1,x2,y2,ly)=>a(0,'LINE',8,ly,10,f(x1),20,f(y1),30,'0.0',11,f(x2),21,f(y2),31,'0.0');
-  const txt=(x,y,h,s,ly)=>a(0,'TEXT',8,ly,10,f(x),20,f(y),30,'0.0',40,h,1,dxfTxt(s),7,'KS');
-  const circ=(x,y,r,ly)=>a(0,'CIRCLE',8,ly,10,f(x),20,f(y),30,'0.0',40,r);
-  const sq=(x,y,r,ly)=>{const c=[[x-r,y-r],[x+r,y-r],[x+r,y+r],[x-r,y+r]];for(let k=0;k<4;k++)line(c[k][0],c[k][1],c[(k+1)%4][0],c[(k+1)%4][1],ly)};
-  /* Ký hiệu cột = BLOCK (INSERT, gốc tại tâm cột) để LISP CAD nhận được (Truong 01/11: ô vuông nét rời không phải block / point) */
-  const KH=(cx,ly)=>({vuong:()=>sq(cx,0,R,ly),tron:()=>circ(cx,0,R,ly),cs:()=>{circ(cx,0,R,ly);const d=R*0.7;line(cx-d,-d,cx+d,d,ly);line(cx-d,d,cx+d,-d,ly)}});
-  /* bản 51 — theo ChuanBanVe\ThuVien_Layer_KyHieu.dwg (24/11): cột HIỆN TRẠNG = viền + gạch chéo 45° (6 nét tròn / 8 nét vuông, màu 150,
-     cách nhau R/3); cột LÀM MỚI = chỉ viền, tròn là đa giác 10 cạnh (BTLT_MOI, bán kính 1,12 R), màu 1. Thư viện chưa có block vuông mới đơn
-     → app tự định nghĩa ZP_COT_VUONG_MOI (⚑ thêm vào thư viện khi đồng bộ) */
-  const lc=(x1,y1,x2,y2,c)=>a(0,'LINE',8,'0',62,c,10,f(x1),20,f(y1),30,'0.0',11,f(x2),21,f(y2),31,'0.0');
-  const gach=(cx,vu)=>{const d=R*Math.SQRT2/3;for(let i=-4;i<4;i++){const c=(i+0.5)*d;
-      if(vu){const x1=Math.max(-R,-R-c),x2=Math.min(R,R-c);if(x2-x1>1e-6)lc(cx+x1,x1+c,cx+x2,x2+c,150)}
-      else{const q=2*R*R-c*c;if(q>1e-6){const x1=(-c-Math.sqrt(q))/2,x2=(-c+Math.sqrt(q))/2;lc(cx+x1,x1+c,cx+x2,x2+c,150)}}}};
-  const ht=(cx,vu)=>{if(vu){const c=[[-R,-R],[R,-R],[R,R],[-R,R]];for(let i=0;i<4;i++)lc(cx+c[i][0],c[i][1],cx+c[(i+1)%4][0],c[(i+1)%4][1],150)}
-      else a(0,'CIRCLE',8,'0',62,150,10,f(cx),20,'0.0',30,'0.0',40,f(R));gach(cx,vu)};
-  const moi=(cx,vu,r)=>{const n=vu?4:10,q=[];for(let i=0;i<n;i++){const t=vu?Math.PI/4+i*Math.PI/2:i*Math.PI/5,k=vu?Math.SQRT2:1;q.push([cx+r*k*Math.cos(t),r*k*Math.sin(t)])}
-      for(let i=0;i<n;i++)lc(q[i][0],q[i][1],q[(i+1)%n][0],q[(i+1)%n][1],1)};
-  const BL={ZP_COT_VUONG_HT:()=>ht(0,true),ZP_COT_TRON_HT:()=>ht(0,false),ZP_COT_BT_HT_DEN_MOI:()=>ht(0,false),
-    ZP_COT_VUONG_DOI_HT:()=>{ht(-R*0.95,true);ht(R*0.95,true)},ZP_COT_TRON_DOI_HT:()=>{ht(-R*0.95,false);ht(R*0.95,false)},
-    ZP_COT_BTLT_MOI:()=>moi(0,false,R*1.12),ZP_COT_VUONG_MOI:()=>moi(0,true,R*1.07),ZP_COT_DOI:()=>{moi(-R*1.07,false,R*1.07);moi(R*1.07,false,R*1.07)},
-    ZP_COT_VUONG_DOI_MOI:()=>{moi(-R*1.07,true,R*1.07);moi(R*1.07,true,R*1.07)},
-    ZP_COT_BT_CS_MOI:()=>{moi(0,false,R*1.12);const d=R*0.7;lc(-d,-d,d,d,1);lc(-d,d,d,-d,1)},
-    ZP_COT_THEP_HT:()=>{ht(0,false);const d=R*0.71;lc(-d,-d,d,d,150);lc(-d,d,d,-d,150)},   /* bản 55: cột thép HT = vòng HT + chữ X (⚑ gần đúng; bản vẽ có block thư viện cùng tên thì dùng hình thư viện) */
-    ZP_TU_CS:()=>{const w=R*0.9,h=R*0.6;lc(-w,-h,w,-h,1);lc(w,-h,w,h,1);lc(w,h,-w,h,1);lc(-w,h,-w,-h,1)},
-    ZP_TU_CS_HT:()=>{const w=R*0.9,h=R*0.6;lc(-w,-h,w,-h,150);lc(w,-h,w,h,150);lc(w,h,-w,h,150);lc(-w,h,-w,-h,150);lc(-w,-h,w,h,150);lc(-w,h,w,-h,150)},
-    ZP_COT_THU_HOI:()=>{KH(0,'0').tron();const d=R*1.25;line(-d,-d,d,d,'0');line(-d,d,d,-d,'0')},
-    ZP_TBA_HT:()=>{const s=R*1.5;sq(0,0,s,'0');a(0,'SOLID',8,'0',10,f(-s),20,f(-s),30,'0.0',11,f(s),21,f(-s),31,'0.0',12,f(s),22,f(s),32,'0.0',13,f(s),23,f(s),33,'0.0')}};
-  /* block đèn: gốc = tâm cột; thẻ ở trên-trái cột (bên phải là số cột); 3 thuộc tính ẩn */
-  const TH=(t)=>{const w=t.length*0.75+0.7,x0=-0.45-w,y0=0.9;sq2(x0,y0,x0+w,y0+1.4);
-    a(0,'TEXT',8,'0',10,f(x0+w/2),20,f(y0+0.7),30,'0.0',40,'0.9',1,dxfTxt(t),7,'KS',72,1,73,2,11,f(x0+w/2),21,f(y0+0.7),31,'0.0');
-    for(const [i,tag,ten] of [[0,'SO_COT','Số cột'],[1,'LOAI_DEN','Loại đèn'],[2,'TINH_TRANG','Tình trạng'],[3,'SO_BONG','Số bóng']])
-      a(0,'ATTDEF',8,'0',10,f(x0),20,f(y0-0.6-i*0.7),30,'0.0',40,'0.5',1,'',3,dxfTxt(ten),2,tag,70,1,7,'KS')};
-  const sq2=(x0,y0,x1,y1)=>{line(x0,y0,x1,y0,'0');line(x1,y0,x1,y1,'0');line(x1,y1,x0,y1,'0');line(x0,y1,x0,y0,'0')};
-  if(dsDen.length){for(const [k,[n]] of Object.entries(DL))BL[n]=()=>TH(DEN_SO[k]||'?');
-    BL.KS_DEN_HONG=()=>a(0,'CIRCLE',8,'0',6,'DASHED',10,'0.0',20,'0.0',30,'0.0',40,f(R*1.75))}
-  if(dsHH.length)BL.KS_HOM_HONG=()=>{const m=R*1.5,   /* bản 67: sát cột (bản 65: R*2,1) */c=[[-m,-m],[m,-m],[m,m],[-m,m]];   /* bản 66: thêm thuộc tính HOM_HONG */   /* ô vuông nét đứt (đèn hỏng là vòng tròn) — lớp 0, màu theo lớp KS_HOM_HONG */
-    for(let k=0;k<4;k++)a(0,'LINE',8,'0',6,'DASHED',10,f(c[k][0]),20,f(c[k][1]),30,'0.0',11,f(c[(k+1)%4][0]),21,f(c[(k+1)%4][1]),31,'0.0');
-    for(const [i,tag,ten] of [[0,'SO_COT','Số cột'],[1,'HOM_HONG','Hòm hỏng'],[2,'LOAI_HOM','Hòm trên cột'],[3,'TINH_TRANG','Tình trạng']])
-      a(0,'ATTDEF',8,'0',10,f(-m),20,f(-m-0.9-i*0.7),30,'0.0',40,'0.5',1,'',3,dxfTxt(ten),2,tag,70,1,7,'KS')};
-  a(0,'ENDSEC',0,'SECTION',2,'BLOCKS');
-  for(const [n,fn] of Object.entries(BL)){a(0,'BLOCK',8,'0',2,n,70,0,10,'0.0',20,'0.0',30,'0.0',3,n);fn();a(0,'ENDBLK',8,'0')}
-  a(0,'ENDSEC',0,'SECTION',2,'ENTITIES');
-  const ins=(n,x,y,ly)=>a(0,'INSERT',8,ly,2,n,10,f(x),20,f(y),30,'0.0',41,'1.0',42,'1.0',50,'0.0');
-  const ksXd=s=>{const d=ksDoan(s);if(!d.length)return;a(1001,'ZP_KS_MA');for(const x of d)a(1000,x)};   /* bản 59: ngay sau INSERT cột */
-  for(const r of D.roads){
-    for(const o of [r.w/2,-r.w/2]){const e=offsetPts(r.pts,o).map(q=>P(q[0],q[1]));for(let i=0;i<e.length-1;i++)line(e[i][0],e[i][1],e[i+1][0],e[i+1][1],'KS_DUONG')}}
-  for(const r of D.roads)if(r.ten){const m=roadMid(r),q=P(m[0],m[1]);txt(q[0],q[1]-0.6,'1.5',r.ten,'KS_DUONG')}
-  for(const j of junctions()){const q=P(j.x,j.y);txt(q[0]+1,q[1]-2,'1.2','Ngã '+(j.n===4?'tư':'ba'),'KS_MOC')}
-  for(const m of D.mocs){const q=P(m.x,m.y);circ(q[0],q[1],0.5,'KS_MOC');txt(q[0]+1,q[1]+1,'1.5',m.ten,'KS_MOC')}
-  if(that)for(const m of D.mocDo||[]){const r=VN.tu84(m.lat,m.lon,ktt()),x=r[1]+m.dY,y=r[0]+m.dX,s=1.2;   /* = toạ độ thật đã nhập */
-    line(x,y+s,x+s*.87,y-s/2,'KS_MOC_HIEU_CHINH');line(x+s*.87,y-s/2,x-s*.87,y-s/2,'KS_MOC_HIEU_CHINH');line(x-s*.87,y-s/2,x,y+s,'KS_MOC_HIEU_CHINH');
-    txt(x+1.6,y-0.5,'1.5',m.ten,'KS_MOC_HIEU_CHINH')}
-  const XY={};for(const p of D.poles)XY[p.id]=PP(p);
-  /* bản 55: tủ ĐKCS đặt lệch 2 m khỏi tâm cột, vuông góc hướng tuyến, về phía XA đường (đường vẽ tay); không có đường thì bên trái hướng tuyến */
-  const dSeg=(x,y,p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l2=dx*dx+dy*dy;let t=l2?((x-p[0])*dx+(y-p[1])*dy)/l2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]+t*dx-x,p[1]+t*dy-y)};
-  const RS=D.roads.map(r=>r.pts.map(q=>P(q[0],q[1]))),dR=(x,y)=>{let m=1/0;for(const s of RS)for(let i=0;i<s.length-1;i++)m=Math.min(m,dSeg(x,y,s[i],s[i+1]));return m};
-  const tuXY=(p,x,y)=>{let tx=1,ty=0;const e=D.edges.find(e=>e[0]===p.id||e[1]===p.id),nb=p.from&&XY[p.from]?p.from:e?(e[0]===p.id?e[1]:e[0]):null;
-    if(nb&&XY[nb]){const [fx,fy]=XY[nb],l=Math.hypot(x-fx,y-fy);if(l>1e-6){tx=(x-fx)/l;ty=(y-fy)/l}}
-    const k=2,a1=[x-ty*k,y+tx*k],a2=[x+ty*k,y-tx*k];return RS.length&&dR(a2[0],a2[1])>dR(a1[0],a1[1])?a2:a1};
-  /* dây: mỗi chuỗi cột liền nhau cùng loại / trạng thái = MỘT polyline qua tâm cột (XUATDUONGDAY: một polyline = một tuyến, cột cách dây ≤ 1,5 m) */
-  for(const d of zd){a(0,'POLYLINE',8,d.ly,66,1,10,'0.0',20,'0.0',30,'0.0',70,0);for(const id of d.ids){const [x,y]=XY[id];a(0,'VERTEX',8,d.ly,10,f(x),20,f(y),30,'0.0')}a(0,'SEQEND',8,d.ly)}
-  for(const [i,j] of D.edges){const A=byId(i),B=byId(j);if(!A||!B)continue;
-    const [ax,ay]=XY[A.id],[bx,by]=XY[B.id];
-    const kc=parse(B.from===A.id?B.code:A.from===B.id?A.code:'').kc;
-    if(kc)txt((ax+bx)/2,(ay+by)/2+0.4,'1.0',String(kc).replace('.',','),'KS_KHOANG');}
-  for(const p of D.poles){const [x,y]=XY[p.id],r=parse(p.code),doi=isDoi(p,r)&&p.shape!=='tba';
-    const LC=that&&p.lat==null&&!p.nan?'KS_COT_KHONG_GPS':'';   /* cột vẽ tay không GPS: vòng + ghi chú layer riêng màu cam để kiểm lại */
-    const z=zc[p.id];let w=p.shape==='tba'?R*1.5:doi?R*2:R;ins(z.bl,x,y,z.ly);ksXd(p.code);if(LC)circ(x,y,w+0.8,LC);
-    const tk=p.shape!=='tba'&&tuCS(r);if(tk){const q=tuXY(p,x,y);ins(tk==='moi'?'ZP_TU_CS':'ZP_TU_CS_HT',q[0],q[1],tk==='moi'?'0_ZP_0-TU_CS':'0_ZP_0-TU_CS_Hien_trang')}
-    if(p.shape!=='tba'&&!p.le)a(0,'POINT',8,'KS_DIEM',10,f(x),20,f(y),30,'0.0');   /* POINT tâm cột: VVETUYENTUCOT chỉ lấy POINT (không nhầm mốc / TBA làm cột), tên = số cột gần nhất */
-    if(NGC.has(p.id))a(0,'POINT',8,'KS_NGOAI_CAP',10,f(x),20,f(y),30,'0.0'),txt(x+w+0.4,y+(LC?4.2:2.6),'1.2','NGOAI_CAP '+(r.so||'?'),'KS_NGOAI_CAP');
-    /* ^ cột ngoài đoạn cáp: POINT KS_NGOAI_CAP cùng toạ độ POINT KS_DIEM (lệch 0) + chữ «NGOAI_CAP <số cột>»; bên đọc DXF bỏ cột có POINT này trong ~0,05 m khỏi tuyến cáp. Block ZP + KS_DIEM giữ nguyên */
-    txt(x+w+0.4,y+0.9,'1.5',r.so||(p.shape==='tba'?'TBA':'?'),'KS_CHU');
-    if(r.so&&p.shape!=='tba'&&!p.le)txt(x+w+0.4,y+0.9,'1.5',r.so,'0_ZP_TEN_COT');   /* trùng chỗ chữ KS_CHU: XUATDUONGDAY lấy tên cột trên TEN_COT (VVETUYENTUCOT bỏ layer này nên vẫn đọc chữ KS_CHU) */
-    if(LC)txt(x+w+0.4,y+2.6,'1.0','(cột không có GPS - vị trí phác)',LC);
-    let yy=y-1.1;for(const l of labelLines(p,r)){txt(x+w+0.4,yy,'1.0',l,'KS_CHU');yy-=1.4}}
-  let yHH=null,mxA=-1/0;for(const p of D.poles){const [x]=XY[p.id];if(x>mxA)mxA=x}   /* bảng hòm hỏng: dưới bảng đèn nếu có */
-  if(dsDen.length){const c={},ds=Object.keys(DL);for(const k of ds)c[k]={n:0,h:0};
-    for(const {p,d} of dsDen){const k=d.loai||'x',[ly]=DL[k],[x,y]=XY[p.id];c[k].n+=d.n;if(d.hong)c[k].h+=d.n;
-      a(0,'INSERT',8,ly,66,1,2,ly,10,f(x),20,f(y),30,'0.0',41,'1.0',42,'1.0',50,'0.0');
-      /* thuộc tính để trích bảng (ATTOUT / DATAEXTRACTION): chữ KHÔNG DẤU — DXF R12 giữ chữ có dấu dạng mã \U+…, xuất bảng ra mã khó đọc */
-      [parse(p.code).so||'',{L60:'LED 60W',L100:'LED 100W',L150:'LED 150W',L200:'LED 200W',SD:'SOI DOT'}[d.loai]||'CHUA RO',d.hong?'HONG':'TOT',String(d.n)].forEach((v,i)=>
-        a(0,'ATTRIB',8,ly,10,f(x-3),20,f(y+0.3-i*0.7),30,'0.0',40,'0.5',1,dxfTxt(v),2,['SO_COT','LOAI_DEN','TINH_TRANG','SO_BONG'][i],70,1,7,'KS'));
-      a(0,'SEQEND',8,ly);
-      if(d.hong)ins('KS_DEN_HONG',x,y,'KS_DEN_HONG')}
-    /* bảng thống kê: bên phải bản vẽ, mép trên ngang cột cao nhất */
-    let mx=-1/0,my=-1/0;for(const p of D.poles){const [x,y]=XY[p.id];if(x>mx)mx=x;if(y>my)my=y}
-    const T='KS_DEN_THONG_KE',x0=mx+15,cw=[22,10,8],rh=3,dong=ds.filter(k=>c[k].n).map(k=>[k==='x'?'Chưa rõ loại':DEN_NGAN[k],c[k].n,c[k].h]);
-    const tong=dong.reduce((s,d)=>[s[0],s[1]+d[1],s[2]+d[2]],['Cộng',0,0]),rows=[['Loại đèn','Số lượng','Hỏng'],...dong,tong],W2=cw[0]+cw[1]+cw[2];
-    txt(x0,my+1.2,'2.0','THỐNG KÊ ĐÈN CHIẾU SÁNG',T);
-    rows.forEach((r,i)=>{let xx=x0;const yt=my-i*rh;r.forEach((v,j)=>{a(0,'TEXT',8,T,10,f(xx+cw[j]/2),20,f(yt-rh/2),30,'0.0',40,'1.2',1,dxfTxt(String(v)),7,'KS',72,1,73,2,11,f(xx+cw[j]/2),21,f(yt-rh/2),31,'0.0');xx+=cw[j]})});
-    for(let i=0;i<=rows.length;i++)line(x0,my-i*rh,x0+W2,my-i*rh,T);
-    for(const xx of [0,cw[0],cw[0]+cw[1],W2])line(x0+xx,my,x0+xx,my-rows.length*rh,T);yHH=my-rows.length*rh-8}
-  if(dsHH.length){const LH='KS_HOM_HONG',T='KS_HOM_HONG_THONG_KE',ds=[];
-    const TT={h1:0,h2:0,h4:0,p3:0,x:0};
-    for(const p of dsHH){const r=parse(p.code),[x,y]=XY[p.id],doi=isDoi(p,r),w=doi?R*2:R,hm=homText(r),o=homHongDoc(r),hh=homHongText(o);for(const k in TT)TT[k]+=o[k];
-      ds.push([r.so||'?',hh,hm||'(chưa ghi hòm)']);
-      a(0,'INSERT',8,LH,66,1,2,LH,10,f(x),20,f(y),30,'0.0',41,doi?f((R*2+0.4)/(R*1.5)):'1.0',42,'1.0',50,'0.0');   /* bản 67: cột đôi giãn ngang ôm đủ hai cột */
-      /* bản 66: HOM_HONG = hòm nào hỏng («H2x1»), LOAI_HOM = mọi hòm trên cột; chữ KHÔNG DẤU để ATTOUT đọc được */
-      [r.so||'',homHongText(o).replace('chưa rõ loại ','CHUA RO '),hm||'CHUA GHI','HONG'].forEach((v,i)=>a(0,'ATTRIB',8,LH,10,f(x-R*1.5),20,f(y-R*1.5-0.9-i*0.7),30,'0.0',40,'0.5',1,dxfTxt(v),2,['SO_COT','HOM_HONG','LOAI_HOM','TINH_TRANG'][i],70,1,7,'KS'));
-      a(0,'SEQEND',8,LH);
-      const t=homHongNgan(o),tx=x-w-0.6,ty=y-2.6;   /* bản 67: «H2 hỏng; H4 hỏng x2» */   /* chữ thấy được, bên TRÁI dưới cột (nhãn cột ở bên phải) */
-      a(0,'TEXT',8,LH,10,f(tx),20,f(ty),30,'0.0',40,'1.0',1,dxfTxt(t),7,'KS',72,2,11,f(tx),21,f(ty),31,'0.0')}
-    if(yHH==null){yHH=-1/0;for(const p of D.poles){const [,y]=XY[p.id];if(y>yHH)yHH=y}}
-    const x0=mxA+15,cw=[8,10,24,22],rh=3,W2=cw[0]+cw[1]+cw[2]+cw[3],rows=[['STT','Số cột','Hòm hỏng','Hòm trên cột'],...ds.map((d,i)=>[i+1,...d]),['','Cộng',homHongText(TT,' · '),`${ds.length} vị trí`]];
-    txt(x0,yHH+1.2,'2.0','THỐNG KÊ HÒM CÔNG TƠ HỎNG',T);
-    rows.forEach((r,i)=>{let xx=x0;const yt=yHH-i*rh;r.forEach((v,j)=>{a(0,'TEXT',8,T,10,f(xx+cw[j]/2),20,f(yt-rh/2),30,'0.0',40,'1.2',1,dxfTxt(String(v)),7,'KS',72,1,73,2,11,f(xx+cw[j]/2),21,f(yt-rh/2),31,'0.0');xx+=cw[j]})});
-    for(let i=0;i<=rows.length;i++)line(x0,yHH-i*rh,x0+W2,yHH-i*rh,T);
-    for(const xx of [0,cw[0],cw[0]+cw[1],cw[0]+cw[1]+cw[2],W2])line(x0+xx,yHH,x0+xx,yHH-rows.length*rh,T)}
-  a(0,'ENDSEC',0,'EOF');
-  return L.join('\r\n')+'\r\n';
-}
+function buildDxf(that){return buildDxfTu(D,that,dxfPhu())}
+/* bản 69: hàm ngoài khối thuần mà buildDxfTu cần (hàm đọc bản vẽ nhận bản vẽ ở tham số cuối, mặc định D) — Maps tổng: buildDxfTu(bản vẽ ghép, that, dxfPhu()) */
+function dxfPhu(){return {parse,isDoi,tuCS,labelLines,offsetPts,roadMid,homHong,homHongDoc,homHongText,homHongNgan,homText,ksDoan,dxfTxt,ktt,
+  sorted,zpCot,zpDay,cotNgoaiCap,junctions,hcTB,vnPhac,vnCot}}
 /* cột → block + layer ZP: nhổ bỏ = ZP_COT_THU_HOI (0-COT_Thu_hoi); còn lại theo hình (tròn / vuông / CS, đôi) × làm mới (p.moi) / hiện trạng.
    Bản 51: mới → ZP_COT_BTLT_MOI / ZP_COT_DOI (tròn đôi) / ZP_COT_VUONG_MOI / ZP_COT_VUONG_DOI_MOI / ZP_COT_BT_CS_MOI, layer 0-COT_Moi (CS: 0-COT_CS_Moi) */
-function zpCot(){const o={};for(const p of D.poles){const r=parse(p.code),doi=isDoi(p,r);
+function zpCot(d=D){const o={};for(const p of d.poles){const r=parse(p.code),doi=isDoi(p,r);
   if(p.shape==='tba'){o[p.id]={bl:'ZP_TBA_HT',ly:'0_ZP_0-TBA_Hien_trang'};continue}
   if(r.cotTT[0]==='Nhổ bỏ'){o[p.id]={bl:'ZP_COT_THU_HOI',ly:'0_ZP_0-COT_Thu_hoi'};continue}
   const m=!!p.moi,cs=p.shape==='cs'&&!doi;
@@ -4109,10 +4118,10 @@ function zpCot(){const o={};for(const p of D.poles){const r=parse(p.code),doi=is
   o[p.id]={bl,ly:m?(cs?'0_ZP_0-COT_CS_Moi':'0_ZP_0-COT_Moi'):'0_ZP_0-COT_Hien_trang'}}return o}
 /* khoảng dây (cạnh) → cấp + trạng thái theo cột phía sau (cột có «from» là cột kia): ⚑ dây AC… = 22 kV; cột có đèn / cột CS mà dây không phải ABC = chiếu sáng;
    còn lại 0,4 kV. Dây «Thu hồi» ở cột sau = _Thu_hoi. Gom các cạnh liền nhau cùng layer thành chuỗi (mỗi chuỗi một polyline) */
-function zpDay(){const lop=e=>{const A=byId(e[0]),B=byId(e[1]);if(!A||!B)return '';const c=B.from===A.id?B:A.from===B.id?A:B,k=c===B?A:B,
+function zpDay(d=D){const byId=id=>d.poles.find(p=>p.id===id),lop=e=>{const A=byId(e[0]),B=byId(e[1]);if(!A||!B)return '';const c=B.from===A.id?B:A.from===B.id?A:B,k=c===B?A:B,
     rc=parse(c.code),rk=parse(k.code),den=x=>{const d=denDoc(x.code);return d.loai||d.hong||x.shape==='cs'},ca=(dy,x)=>/^AC/i.test(dy)?'22':!/^ABC/i.test(dy)&&den(x)?'CS':'04';
     const cap=rc.dayHT[0]?ca(rc.dayHT[0],c):den(c)?'CS':ca(rk.dayHT[0]||'',k);   /* cột sau không ghi dây: cột đèn = CS, không thì theo dây cột trước */return `0_ZP_0-DZ_${cap}_${rc.dayTT[0]==='Thu hồi'?'Thu_hoi':'Hien_trang'}`};
-  const E=D.edges.map(e=>({e,ly:lop(e),xong:false})).filter(x=>x.ly),ke={};
+  const E=d.edges.map(e=>({e,ly:lop(e),xong:false})).filter(x=>x.ly),ke={};
   for(const x of E)for(const id of x.e)(ke[id]=ke[id]||[]).push(x);
   const bac=(id,ly)=>(ke[id]||[]).filter(x=>x.ly===ly).length,out=[];
   const di=(x,tu)=>{const ids=[tu];let cur=x,dau=tu;while(cur){cur.xong=true;const toi=cur.e[0]===dau?cur.e[1]:cur.e[0];ids.push(toi);dau=toi;
@@ -4121,7 +4130,7 @@ function zpDay(){const lop=e=>{const A=byId(e[0]),B=byId(e[1]);if(!A||!B)return 
   for(const x of E)if(!x.xong)out.push(di(x,x.e[0]));   /* vòng kín còn lại */
   return out}
 /* cột ngoài đoạn cáp (bỏ TBA: không có POINT KS_DIEM) — xem capNgoai */
-function cotNgoaiCap(){const r=capNgoai(D.poles.map(p=>({id:p.id,code:p.code})),D.edges),tba=new Set(D.poles.filter(p=>p.shape==='tba').map(p=>p.id));
+function cotNgoaiCap(d=D){const r=capNgoai(d.poles.map(p=>({id:p.id,code:p.code})),d.edges),tba=new Set(d.poles.filter(p=>p.shape==='tba').map(p=>p.id));
   return {ngoai:r.ngoai.filter(id=>!tba.has(id)),mo:r.mo.filter(id=>!tba.has(id))}}
 function xuatDxf(that){
   const tin=[],nc=cotNgoaiCap(),so=id=>parse(byId(id).code).so||'?';   /* tin báo lần lượt sau khi xuất */

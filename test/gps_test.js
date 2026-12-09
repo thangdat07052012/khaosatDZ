@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const a=html.indexOf('const VN=(()=>{'),b=html.indexOf('/* === HẾT HÀM THUẦN === */');
 if(a<0||b<0)throw new Error('Không thấy đoạn hàm thuần');
-const T=new Function(html.slice(a,b)+';return {VN,haversine,gpsLoc,gpsXongSom,gpsMau,hcTinh,docSo,mocNhap,nanTuyen,GPS_CHE_DO,NEN,chuSo,giongMa,giongDay,giongKhoa,giongGop,giongLenh,giongChuan,giongCho,GIONG_CHO,giongSua,GIONG_SAI,giongLaTu,giongSuaCu,giongLaLenh,vnVe84,dxfDoc,cadKieu,cadDonVi,aciRgb,cadChu,tcvn3,fontTC,denDoc,denDat,denDem,denLoai};')();
+const T=new Function(html.slice(a,b)+';return {VN,haversine,gpsLoc,gpsXongSom,gpsMau,hcTinh,docSo,mocNhap,nanTuyen,GPS_CHE_DO,NEN,chuSo,giongMa,giongDay,giongKhoa,giongGop,giongLenh,giongChuan,giongCho,GIONG_CHO,giongSua,GIONG_SAI,giongLaTu,giongSuaCu,giongLaLenh,vnVe84,dxfDoc,cadKieu,cadDonVi,aciRgb,cadChu,tcvn3,fontTC,denDoc,denDat,denDem,denLoai,buildDxfTu};')();
 let nOk=0,nSai=0;
 const ok=(c,m)=>{if(c){nOk++;console.log('  ✓ '+m)}else{nSai++;console.log('  ✗ '+m)}};
 /* bản 61: mục 1–29 thử mẫu bố trí «Kiểu cũ» (bảng cột tự mở, hàng công cụ dưới đáy); mẫu «Ba cạnh» thử ở mục 30; cuối file trả lại mẫu đang dùng */
@@ -402,7 +402,7 @@ console.log('17. Bản vẽ CAD phủ lên: VN-2000 → WGS-84, đọc DXF');
       'giongDen: đổi phần đầu câu / sau «sang», LED 60–200 W, số bóng, sợi đốt, hỏng / hết hỏng, bỏ đèn; «cột 12», «tủ điều khiển chiếu sáng» không đụng; chờ tự điền ~3 s')}
   ok(/giongCho\(k,!!t\.trim\(\)\)\);giongTuHen\(\)\};/.test(html)&&/function giongTuDien\(\)/.test(html)&&/if\(giongLam\(v\)\)return;giongXoa\(\);apGiong\(v\);giongMoi\(\)/.test(html)&&/const dn=giongDen\(text,DB\.che\)/.test(html)&&/clearTimeout\(giongTuH\);giongTuH=null\}/.test(html),
      '🎤 im 3 giây là tự điền (đếm lại mỗi lần câu đổi, huỷ khi xoá / tắt), apGiong đọc đổi phần + đèn trước');
-  ok(/function zpCot\(\)/.test(html)&&/function zpDay\(\)/.test(html)&&/'0_ZP_0-COT_Hien_trang'/.test(html)&&/'0_ZP_0-COT_Thu_hoi'/.test(html)&&/0_ZP_0-DZ_\$\{cap\}_/.test(html)&&
+  ok(/function zpCot\(d=D\)/.test(html)&&/function zpDay\(d=D\)/.test(html)&&/'0_ZP_0-COT_Hien_trang'/.test(html)&&/'0_ZP_0-COT_Thu_hoi'/.test(html)&&/0_ZP_0-DZ_\$\{cap\}_/.test(html)&&
      /a\(0,'POLYLINE',8,d\.ly/.test(html)&&/a\(0,'POINT',8,'KS_DIEM'/.test(html)&&/,'0_ZP_TEN_COT'\);/.test(html)&&!/'KS_DAY'/.test(html)&&/book_append_sheet\(wb,wsK,'Khoi luong'\)/.test(html),
      'DXF chuẩn LispcadZP: block ZP_COT_*, layer 0_ZP_0-COT_ / 0_ZP_0-DZ_ (polyline theo tuyến), tên cột 0_ZP_TEN_COT, vẫn giữ POINT KS_DIEM; Excel thêm sheet Khoi luong');
   /* 22/11 tự ghi xã mới theo GPS */
@@ -486,7 +486,7 @@ console.log('17. Bản vẽ CAD phủ lên: VN-2000 → WGS-84, đọc DXF');
 console.log('18. (23/11) Cột ngoài đoạn cáp (capNgoai) + DXF: block ZP trùng POINT KS_DIEM, layer KS_NGOAI_CAP (khảo sát Đông Quang T1, lỗi #8)');
 {let C=null;try{C=new Function(html.slice(a,b)+';return {capNgoai}')().capNgoai}catch(e){}
  ok(typeof C==='function','capNgoai có trong khối hàm thuần (test chạy được không cần trang)');
- ok(/function cotNgoaiCap\(\)/.test(html)&&/a\(0,'POINT',8,'KS_NGOAI_CAP',10,f\(x\),20,f\(y\)/.test(html)&&/\['KS_NGOAI_CAP',1\]/.test(html)&&/if\(p\.shape!=='tba'&&!p\.le\)a\(0,'POINT',8,'KS_DIEM'/.test(html),
+ ok(/function cotNgoaiCap\(d=D\)/.test(html)&&/a\(0,'POINT',8,'KS_NGOAI_CAP',10,f\(x\),20,f\(y\)/.test(html)&&/\['KS_NGOAI_CAP',1\]/.test(html)&&/if\(p\.shape!=='tba'&&!p\.le\)a\(0,'POINT',8,'KS_DIEM'/.test(html),
     'buildDxf: layer KS_NGOAI_CAP khai báo khi có cột ngoài cáp, POINT cùng toạ độ KS_DIEM, vẫn giữ POINT KS_DIEM (L-CAD-023)');
  if(C){
   const day=(n,ghi)=>{const P=[],E=[];for(let i=1;i<=n;i++){P.push({id:String(i),code:i+';'+((ghi||{})[i]||'')});if(i>1)E.push([String(i-1),String(i)])}return {P,E}};
@@ -1310,6 +1310,61 @@ if(coBT&&typeof homHongNhanh==='function'){
  }finally{$('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu65;D=D0;V=V0;tool=tool0;DB.cur=D0.id;denId=den0;
   const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('btToi',toi0);tra('btHH66',hh0);
   boTriDat('cu',true);if(bt0c===undefined)delete DB.boTri;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
+}
+console.log('37. Bản 69 — buildDxf vào khối hàm thuần: buildDxfTu(bản vẽ, that, dxfPhu()) ra GIỐNG TỪNG BYTE buildDxf, không đọc biến chung D (A3 việc 1)');
+{const ma=String(T.buildDxfTu).replace(/\/\*[\s\S]*?\*\//g,'');
+ ok(typeof T.buildDxfTu==='function'&&/^function buildDxfTu\(D,that,h\)\{/.test(ma)&&!/\b(DB|document|window|localStorage|toast|Date)\b/.test(ma),
+   'buildDxfTu nằm trong khối hàm thuần, nhận bản vẽ ở tham số; tự nó không đọc DB / DOM / ngày giờ');
+ if(typeof buildDxf==='function'&&typeof dxfPhu==='function'&&typeof D!=='undefined'){
+  /* 5 bản vẽ mẫu (cùng bộ đã so byte với mã cũ kstuyen-67 lúc chuyển): cột có / không GPS, nắn, mốc phác, mốc hiệu chỉnh (bật / tắt), đường + ngã ba / tư,
+     dây HT / thu hồi / 22 kV / chiếu sáng, vòng kín, hòm + hòm hỏng, đèn đủ loại + hỏng + số bóng, tủ ĐKCS, TBA, cột thu hồi / đôi / vuông / thép / làm mới,
+     cột HT ngoài tuyến, ngoài cáp, mã dài cắt XDATA, mã rỗng */
+  const mauDxf=()=>{const lat1=19.8,lon1=105.7,t0=1.8e12,kx=111320*Math.cos(lat1*Math.PI/180),geo={lat0:lat1,lon0:lon1,x0:0,y0:0};let n=0;
+   const c=(id,x,y,code,from,o)=>Object.assign({id,x,y,shape:'tron',doi:false,code,from:from||null,t:t0+(n++)*6e4},o||{});   /* cột vẽ tay, không GPS */
+   const g=(id,x,y,code,from,o)=>{const p=c(id,x,y,code,from,o);p.lat=lat1-(y+0.3)/110574;p.lon=lon1+(x-0.2)/kx;p.acc=2.5;p.gt=p.t;return p};   /* cột có GPS (lệch phác vài dm) */
+   const moc={id:'m1',ten:'KS4II-17',t:t0+12e4,lat:19.7998,lon:105.70015,acc:2,n:10,dX:2.4,dY:-1.6,kt:105},moc2={id:'m2',ten:'GPS-02',t:t0+9e5,lat:19.79985,lon:105.7027,acc:1.5,n:12,dX:-1.1,dY:0.9,kt:105};
+   const ve=(id,ten,o)=>Object.assign({id,ten,ngay:'2026-12-09',roads:[],mocs:[],mocDo:[],geo,active:null,view:null,capNhat:0,poles:[],edges:[]},o);
+   const d1=ve('m69a','Thử 69 — chiếu sáng',{roads:[{pts:[[-15,8],[90,8],[200,20]],w:7,ten:'Đường Lê Lợi'}],mocs:[{id:'k1',x:40,y:16,ten:'Trường học'}],mocDo:[moc],
+     poles:[g('1',0,0,'1;Đèn LED 60W;',null,{shape:'cs'}),c('2',30,1,'2;Đèn sợi đốt;cáp đến đây là dừng;','1',{shape:'cs'}),g('3',60,0,'3;Đèn LED 100W;Đèn hỏng;30m;','2',{shape:'cs'}),
+       c('4',90,2,'4;Đèn LED 150W;2 bóng;','3',{shape:'cs',nan:{dX:1.5,dY:-0.8}}),g('5',120,5,'5;Đèn LED 200W;Tủ ĐKCS mới;31,5m;','4',{shape:'cs',nan:{dX:-0.6,dY:0.4}}),
+       g('6',150,9,'6;Đèn hỏng;','5',{shape:'cs'}),c('7',180,14,'7;2LT8,5;Đèn LED 100W;3 bóng;','6',{shape:'cs'})],
+     edges:[['1','2'],['2','3'],['3','4'],['4','5'],['5','6'],['6','7']]});
+   const d2=ve('m69b','Thử 69 — hạ áp, hòm hỏng',{roads:[{pts:[[-20,0],[220,0]],w:6,ten:'QL1A'},{pts:[[100,-80],[100,80]],w:5,ten:'Ngõ 5'},{pts:[[50,0],[50,-60]],w:4,ten:''}],
+     mocs:[{id:'k2',x:104,y:-6,ten:'Chợ Đông'},{id:'k3',x:-10,y:10,ten:'Đình làng'}],
+     poles:[g('t',0,-10,';',null,{shape:'tba'}),g('1',10,-10,'1;LT8,5;ABC4x95;H2:2;H4:1;H2 hỏng;Néo;','t'),c('2',40,-10,'2;H7,5;ABC4x95>Thu hồi;32,5m;H2:1;TỦ:1;Hòm H4 hỏng x2;','1',{shape:'vuong'}),
+       g('3',70,-10,'3;2LT10;ABC4x120;35m;3P:1;Góc;S:CXV 4x25;cột nghiêng nhẹ;','2'),c('4',100,-12,'4;LT8,5>Nhổ bỏ;ABC4x95>Thu hồi;','3'),
+       g('5',130,-10,'5;H8,5;ABC4x95;30m;','4',{shape:'vuong',moi:true}),c('6',160,-10,'6;H8,5;','5',{shape:'vuong',doi:true,moi:true}),c('7',20,20,'7;LT8,5;',null,{le:true}),
+       c('8',190,-10,'8;','6',{doi:true,moi:true}),c('3a',70,-40,'3a;LT8,5;ABC4x50;28m;H1:1;gc:đất ruộng;','3'),c('9',220,-10,'9;LT8,5;VX2x16;','8')],
+     edges:[['t','1'],['1','2'],['2','3'],['3','4'],['4','5'],['5','6'],['6','8'],['3','3a'],['8','9']]});
+   const d3=ve('m69c','Thử 69 — trung thế, tủ CS, vòng kín',{roads:[{pts:[[0,30],[60,32],[120,28],[200,40]],w:8,ten:'Tỉnh lộ 506'}],mocDo:[moc],hcTat:true,
+     poles:[g('a',0,0,'TBA Đông Sơn;',null,{shape:'tba'}),g('b',35,0,'1;LT12;AC70;Néo;','a',{cap:'tt'}),g('c',75,2,'2;2LT14;AC95;40m;','b',{cap:'tt'}),
+       c('d',115,4,'3;LT12>Nhổ bỏ;AC70>Thu hồi;','c',{cap:'tt'}),g('e',75,40,'4;Cột thép 8m;Tủ ĐKCS HT;Đèn LED 100W;','c'),
+       c('f',105,42,'5;Tủ ĐKCS mới;Đèn LED 150W;','e',{shape:'cs',moi:true}),g('g',135,44,'6;Cột sắt;Đèn sợi đốt;Đèn hỏng;','f',{shape:'cs'}),c('h',120,70,'7;','g',{shape:'cs'})],
+     edges:[['a','b'],['b','c'],['c','d'],['c','e'],['e','f'],['f','g'],['g','h'],['h','e']]});
+   const d4=ve('m69d','Thử 69: tối giản / ký tự "lạ" <>',{ngay:'',mocs:[{id:'k4',x:5,y:5,ten:'Mốc phác'}],poles:[g('1',0,0,'',null,{shape:'cs'}),c('2',25,0,'2;',null)]});
+   let s=69;const r=()=>(s=(s*1103515245+12345)%2147483648)/2147483648,ch=a=>a[Math.floor(r()*a.length)];
+   const COT=['LT8,5','LT10','H7,5','H8,5','2LT8,5','Cột thép 8m','LT8,5>Nhổ bỏ',''],DAY=['ABC4x95','ABC4x120','ABC4x95>Thu hồi','AC70','A50',''],
+     GC=['Đèn LED 60W','Đèn LED 100W;Đèn hỏng','Đèn sợi đốt;2 bóng','H2:2;H2 hỏng','H4:1','TỦ:2','Tủ ĐKCS HT','ngoài cáp','Néo','Đỡ','gc:trước nhà ông Bình','S:CXV 4x16',''],SH=['tron','tron','tron','vuong','cs'];
+   const ps=[],es=[];
+   for(let i=0;i<30;i++){const id='p'+i,from=i?(i%9===0?'p'+(i-5):'p'+(i-1)):null,x=i*28+(r()-0.5)*6,y=(i%9>4?20:0)+(r()-0.5)*6;
+     const code=[String(i+1),ch(COT),ch(DAY),(20+Math.round(r()*200)/10+'m').replace('.',','),ch(GC),ch(GC)].filter(Boolean).join(';')+';';
+     const o={shape:ch(SH)};if(r()<0.2)o.moi=true;if(r()<0.1)o.doi=true;
+     const p=(r()<0.6?g:c)(id,x,y,code,from,o);ps.push(p);if(from)es.push([from,id])}
+   ps[7].code='8;'+'Xà néo đơn X1-N, sứ đứng, cáp vặn xoắn ABC 4x95, ống nhựa xoắn;'.repeat(9);ps[12].shape='tba';ps[12].code='TBA Hải Tiến 2;';
+   const d5=ve('m69e','Thử 69 — tuyến dài sinh mã',{roads:[{pts:[[-10,10],[400,10],[850,25]],w:9,ten:'Đường ven biển'},{pts:[[300,-50],[300,60]],w:5,ten:'Ngõ 12'}],
+     mocs:[{id:'k5',x:310,y:-20,ten:'UBND xã'}],mocDo:[moc,moc2],poles:ps,edges:es});
+   return [d1,d2,d3,d4,d5]};
+  const D0=D,M=mauDxf(),M2=mauDxf(),ra=[];   /* M2: bản sao riêng đưa vào hàm thuần */
+  try{
+   M.forEach((m,i)=>{for(const that of [false,true]){D=m;const a=buildDxf(that);D=M[(i+1)%M.length];const b=T.buildDxfTu(M2[i],that,dxfPhu());ra.push(a);
+     ok(a===b&&a.length>15000,`${m.ten} (${that?'VN-2000':'sơ đồ phác'}): buildDxfTu = buildDxf từng byte (${a.length} B) dù biến chung D đang là bản vẽ khác`)}});
+   const all=ra.join('\n'),k=['KS_COT_KHONG_GPS','KS_MOC_HIEU_CHINH','KS_NGOAI_CAP','KS_DEN_THONG_KE','KS_HOM_HONG_THONG_KE','ZP_COT_THU_HOI','ZP_TBA_HT','0_ZP_0-DZ_22_Thu_hoi',
+     '0_ZP_0-DZ_CS_Hien_trang','ZP_TU_CS_HT','ZP_COT_THEP_HT','ZP_COT_VUONG_DOI_MOI','ZP_COT_BT_CS_MOI',dxfTxt('Ngã tư'),dxfTxt('Ngã ba'),'ZP_KS_MA'].filter(s=>!all.includes(s));
+   ok(!k.length&&(ra[8].match(/\r\n1000\r\n/g)||[]).length>20,'5 bản vẽ mẫu phủ đủ nhánh của bộ ghi DXF'+(k.length?' — thiếu: '+k.join(', '):''));
+   D=M[1];ok(sorted(M[0]).map(p=>p.id).join()===M[0].poles.map(p=>p.id).join()&&zpDay(M[2]).length>0&&!zpDay(M[3]).length&&hcTB(M[2])===null&&!!hcTB(M[0])&&junctions(M[1]).length===2&&!junctions(M[0]).length,
+     'hàm phụ đọc bản vẽ ở tham số cuối (sorted, zpDay, hcTB, junctions…), không lấy biến chung D');
+  }finally{D=D0}
+ }else console.log('   bỏ qua: phần DXF thật cần chạy trong trang (buildDxf, dxfPhu, D) — chạy bằng test/chay_trinh_duyet.js')
 }
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
