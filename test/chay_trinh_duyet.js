@@ -11,6 +11,7 @@
   const require=m=>m==='fs'?{readFileSync:p=>{const t=tep[String(p).split('/').pop()];if(t==null)throw new Error('thiếu '+p);return t}}:{join:(...a)=>a.join('/')};
   const process={hrtime:{bigint:()=>BigInt(Math.round(performance.now()*1e6))},exit:c=>{thoat=c}};
   const console_={log:(...a)=>dong.push(a.join(' '))};
-  new Function('require','process','console','__dirname',ma)(require,process,console_,'/test');
+  const cho=new Function('require','process','console','__dirname',ma)(require,process,console_,'/test');
+  if(cho&&typeof cho.then==='function')await cho;   /* bản 69: phần test bất đồng bộ (IndexedDB ảnh) — test trả Promise thì chờ xong mới tổng */
   return {thoat,tom:dong[dong.length-1],sai:dong.filter(l=>/^\s*✗/.test(l)),dong};
 })()
