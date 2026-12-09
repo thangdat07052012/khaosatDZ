@@ -20,6 +20,8 @@ self.addEventListener('fetch', e => {
   if (new URL(e.request.url).origin !== location.origin) return;
   // Kiểm bản quyền (sw.js?kq=…): luôn hỏi thẳng máy chủ, không trả bản đã lưu.
   if (new URL(e.request.url).searchParams.has('kq')) return;
+  // Kho chung Maps tổng (/api/kho/…, bản 70): luôn hỏi thẳng máy chủ, không bao giờ trả bản đã lưu.
+  if (new URL(e.request.url).pathname.includes('/api/')) return;
   // Trang chính: có mạng thì lấy bản mới, mất mạng thì dùng bản đã lưu.
   // cache:'no-cache' = hỏi lại máy chủ mỗi lần mở, không dùng bản HTTP cache 10 phút của GitHub Pages.
   if (e.request.mode === 'navigate') {
