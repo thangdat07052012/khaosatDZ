@@ -59,6 +59,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #status .pill{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;background:var(--fg);color:var(--paper);
   border-radius:999px;padding:5px 5px 5px 12px;font-size:13.5px;font-weight:600;min-height:34px}
 #status .pill.solo{padding-right:12px}
+#status .pill.tay{border-radius:16px;max-width:100%;font-size:12.5px;line-height:1.25}#status .pill.tay button{flex:0 0 auto;white-space:nowrap}   /* bản 69: dòng «Đã dời tay» ngay sau thẻ cột */
 #xoay-pill{flex-wrap:wrap;border-radius:16px;padding:6px 8px 6px 12px;max-width:100%}body:not(.bt3) #xoay-pill{max-width:calc(100% - 92px)}#xoay-pill b{font-weight:800;margin-right:2px}#xoay-pill button{height:30px;min-width:34px}#xoay-pill button[aria-pressed="true"]{background:var(--hi);color:#1E2522}
 #b-xoay svg{display:block;margin:0 auto;transition:transform .15s}
 #status .pill button{border:0;background:rgba(255,255,255,.2);border-radius:999px;height:26px;min-width:30px;padding:0 10px;font-size:12.5px;font-weight:700;color:inherit}
@@ -1045,6 +1046,7 @@ function status(){
     if(g.m==='do')h+=`<span class="pill solo nhac">${GPS_NHAC}</span>`}
   if(xoayMo){const d=xoayDo(),kh=xoayKhoa();
     h+=`<span class="pill" id="xoay-pill"><b>${d?'Xoay '+d+'°':'Bắc lên trên'}</b><button data-st="xq-" aria-label="Xoay trái 15 độ">⟲</button><button data-st="xq+" aria-label="Xoay phải 15 độ">⟳</button><button data-st="xq0" aria-label="Về hướng Bắc lên trên">Bắc</button><button data-st="xqn" aria-label="Xoay cho tuyến nằm ngang màn hình và xem hết tuyến">Ngang</button><button data-st="xqk" aria-pressed="${kh}" aria-label="${kh?'Đang KHOÁ xoay hai ngón — chạm để mở':'Đang MỞ xoay hai ngón — chạm để khoá'}">${kh?'🔒 Đang khoá':'🔓 Đang mở'}</button><button data-st="xqx">Xong</button></span>`}
+  {const t=!TONG&&byId(denId||editId);if(t&&t.tay&&t.lat!=null)h=`<span class="pill tay"><span>Đã dời tay ${vn1(t.tay.m)} m so với GPS</span><button data-st="tay0">↶ Về vị trí GPS</button></span>`+h}   /* bản 69 */
   if(pc){const f=parse(pc.code);
     h=`<span class="pill the" data-st="ct"><b>${esc([f.so||'Cột chưa số',f.cotHT[0],f.dayHT[0]].filter(Boolean).join(' · '))}</b><button data-st="ct" aria-expanded="${!qsheet.hidden}" aria-label="Chi tiết cột đang chọn">${qsheet.hidden?'Chi tiết ▾':'Đóng ▴'}</button></span>`+h}
   $('#status').innerHTML=h;
@@ -1389,13 +1391,13 @@ stage.addEventListener('pointermove',e=>{
       if(cadDoi&&cadMuc(cadDoi)){const m=cadMuc(cadDoi);m.lech=m.lech||[0,0];G.type='cadlech';G.l0=m.lech.slice()}
       else if(nenDoi){G.type='lech';G.l0=nenLech().slice()}
       else if(G.hh){snap();G.type='rdrag';G.vi=G.hh.kind==='m'?(G.hh.r.pts.splice(G.hh.i+1,0,toW(pt)),G.hh.i+1):G.hh.i}
-      else if(G.hit&&(tool==='chon'||G.hit.id===editId||(denId&&G.hit.id===denId))){snap();G.type='drag'}   /* bản 60: cột đang chọn (vòng vàng) kéo dời được luôn */
+      else if(G.hit&&(tool==='chon'||G.hit.id===editId||(denId&&G.hit.id===denId))){snap();G.type='drag';G.x0=G.hit.x;G.y0=G.hit.y;G.b=G.hit.tay}   /* bản 60: cột đang chọn (vòng vàng) kéo dời được luôn */
       else if(tool==='duong'){G.type='road';roadStart=null;tmpRoad=[toW(G.p0),toW(pt)]}
       else G.type='pan'}else return}
   if(G.type==='pan'){V.tx=G.v0.tx+pt.x-G.p0.x;V.ty=G.v0.ty+pt.y-G.p0.y;nhanh()}
   else if(G.type==='cadlech'){const m=cadMuc(cadDoi);if(m){const dd=dW(pt.x-G.p0.x,pt.y-G.p0.y);m.lech=[G.l0[0]+dd[0],G.l0[1]+dd[1]];nenHen();status()}}
   else if(G.type==='lech'){const l=nenLech(),dd=dW(pt.x-G.p0.x,pt.y-G.p0.y);l[0]=G.l0[0]+dd[0];l[1]=G.l0[1]+dd[1];nenHen();status()}
-  else if(G.type==='drag'){const [x,y]=toW(pt);G.hit.x=x;G.hit.y=y;if(G.hit.auto)G.hit.auto=false;draw()}
+  else if(G.type==='drag'){const [x,y]=toW(pt);G.hit.x=x;G.hit.y=y;if(G.hit.auto)G.hit.auto=false;tayDat(G.hit,G);draw()}
   else if(G.type==='road'){tmpRoad[1]=toW(pt);draw()}
   else if(G.type==='rdrag'){G.hh.r.pts[G.vi]=toW(pt);draw()}
   else if(G.type==='pinch'&&ptrs.size===2){const [a,b]=[...ptrs.values()];pinchDat(a,b)}
@@ -2763,6 +2765,7 @@ $('#status').addEventListener('click',e=>{
   else if(s==='cdx'){cadDoi=null;save();status();toast('Đã lưu chỗ đặt bản vẽ CAD')}
   else if(s==='cd0'){const c=cadMuc(cadDoi);if(c)c.lech=[0,0];cadDoi=null;save();nenVe();status();toast('Bản vẽ CAD về chỗ cũ')}
   else if(s==='cq-'||s==='cq+'){const c=cadMuc(cadDoi);if(c&&c.goc){c.goc.q=(c.goc.q||0)+(s==='cq+'?1:-1)*Math.PI/180;save();nenVe()}}
+  else if(s==='tay0')tayBo(byId(denId||editId));
   else if(s==='nd0'){const l=nenLech();l[0]=0;l[1]=0;nenDoi=false;save();nenVe();status();toast('Ảnh nền về chỗ cũ')}
   else if(s==='xq-'||s==='xq+')xoayDat(Math.round((vq()+(s==='xq+'?1:-1)*XOAY_BUOC)/XOAY_BUOC)*XOAY_BUOC);   /* về bội 15° gần nhất theo chiều bấm */
   else if(s==='xq0')xoayDat(0);
@@ -3985,10 +3988,19 @@ function vnPhac(x,y,tb,d=D){const g=xyToGeo(x,y,d),r=VN.tu84(g.lat,g.lon,ktt());
 /* toạ độ dùng khi xuất. Cột GPS: gốc + hiệu chỉnh + nắn. Cột vẽ tay đã nắn: vị trí phác (đã dời khi nắn) quy về VN-2000. */
 function vnCot(p,tb,d=D){
   const g=vnGoc(p);
-  if(g){const h=hcCot(p,d);let x=g.x+(h?h.dX:0),y=g.y+(h?h.dY:0);if(p.nan){x+=p.nan.dX;y+=p.nan.dY}return {x,y,h,goc:g}}
+  if(g){const h=hcCot(p,d),t=p.tay&&vnGoc(p.tay)||g;let x=t.x+(h?h.dX:0),y=t.y+(h?h.dY:0);if(p.nan){x+=p.nan.dX;y+=p.nan.dY}return {x,y,h,goc:g}}
   if(p.nan&&d.geo){const v=vnPhac(p.x,p.y,tb===undefined?hcTB(d):tb,d);return {x:v.x,y:v.y,h:null,goc:null,phac:true}}
   return null;
 }
+/* bản 69: kéo dời cột CÓ GPS trên sơ đồ → p.tay = {lat, lon: chỗ kéo cùng hệ GPS thô, m: mét lệch so với GPS, t: giờ}; lat / lon / acc / gt GIỮ = GPS gốc
+   (kho Maps tổng đọc làm lần đo thật). Xuất VN-2000 (DXF, Excel, .json) theo p.tay (+ hiệu chỉnh mốc, nắn như cũ). Tính theo ĐỘ DỜI sơ đồ từ lúc bắt đầu kéo
+   (o = {x0, y0, b: p.tay lúc đó}) nên đúng cả cột đã nắn; kéo lại cộng tiếp. App cũ không biết p.tay thì xuất theo GPS. */
+function tayDat(p,o){if(!p||p.lat==null||p.lon==null||!D.geo)return;const b=o.b||p,kx=111320*Math.cos(D.geo.lat0*Math.PI/180),
+    lat=+(b.lat-(p.y-o.y0)/110574).toFixed(8),lon=+(b.lon+(p.x-o.x0)/kx).toFixed(8),m=haversine(p,{lat,lon});
+  if(m<0.05)delete p.tay;else p.tay={lat,lon,m:+m.toFixed(2),t:Date.now()}}
+/* «↶ Về vị trí GPS»: đưa cột về chỗ GPS trên sơ đồ (trừ đúng độ dời tay, giữ phần nắn) + bỏ p.tay */
+function tayBo(p){if(!p||!p.tay||p.lat==null)return;snap();const a=geoToXY(p.tay.lat,p.tay.lon,false),b=geoToXY(p.lat,p.lon,false);
+  p.x+=b.x-a.x;p.y+=b.y-a.y;delete p.tay;save();draw();toast(`${parse(p.code).so||'Cột'}: về vị trí GPS`)}
 function vnOf(p,tb){const v=vnCot(p,tb);return v&&{x:+v.x.toFixed(3),y:+v.y.toFixed(3),h:v.h,goc:v.goc,phac:v.phac}}
 function gpsLab(){$('#gps-lab').textContent=fix?`±${vn1(fix.acc)} m`:'GPS'}
 function placeGps(){dropAuto();closeSheet();const xy=geoToXY(fix.lat,fix.lon),kb=cotBut();if(kb){cotNhanh(xy.x,xy.y,fix,kb);return}if(DB.che!=='cs')dongDen();
@@ -4221,7 +4233,7 @@ async function xuatXlsx(){
   const ws2=XLSX.utils.aoa_to_sheet([['STT','Số cột','Mã nhập','Ký hiệu','X (m)','Y (m)','Vĩ độ','Kinh độ','Sai số GPS (m)','Chất lượng GPS',
       'X_VN2000 (Bắc)','Y_VN2000 (Đông)','Hiệu chỉnh theo mốc','Nắn theo khoảng đo','X_VN2000 gốc GPS','Y_VN2000 gốc GPS','Khoảng đo thật (m)','Xã / phường (mới)','Đường (© OpenStreetMap)','Khu vực cũ (OSM)'],
     ...sorted().map((p,i)=>{const v=vnOf(p,tb),r=parse(p.code);return [i+1,r.so,p.code,SHAPE_NAME[p.shape||'tron']+(isDoi(p)&&p.shape!=='tba'?' đôi':'')+(p.shape==='tba'?'':p.moi?' · mới':' · HT')+(p.le?' · ngoài tuyến':''),+p.x.toFixed(2),+(-p.y).toFixed(2),
-      p.lat??'',p.lon??'',p.acc??'',p.lat!=null?MT[gpsMau(p.acc)]||'':'',v?v.x:'',v?v.y:'',p.lat!=null?(v&&v.h?v.h.ten:'không'):'',
+      p.lat??'',p.lon??'',p.acc??'',p.lat!=null?MT[gpsMau(p.acc)]||'':'',v?v.x:'',v?v.y:'',p.lat!=null?(v&&v.h?v.h.ten:'không')+(p.tay?` · dời tay ${vn1(p.tay.m)} m`:''):'',
       p.nan?(p.lat!=null?'có':'có (cột vẽ tay)'):'',v&&v.goc?+v.goc.x.toFixed(3):'',v&&v.goc?+v.goc.y.toFixed(3):'',p.kcThat&&r.kc!==''?r.kc:'',p.xa||'',p.duong||'',p.kv||'']}),
     ...D.mocs.map(m=>['','Mốc',m.ten,'Mốc',+m.x.toFixed(2),+(-m.y).toFixed(2),'','','','','','','','','','','']),
     [],['','Ghi chú',`X, Y (m): sơ đồ phác. X_VN2000 = Bắc, Y_VN2000 = Đông: VN-2000 múi 3°, kinh tuyến trục ${kttTen(ktt())}, k0 0,9999, 7 tham số QĐ 05/2007 — đã cộng hiệu chỉnh theo mốc${D.hcTat?' (đang TẮT)':''} và nắn theo khoảng đo (nếu có); cột "gốc GPS" là toạ độ chưa sửa. Cột vẽ tay chỉ có toạ độ khi đã nắn.`]]);
