@@ -359,7 +359,7 @@ console.log('17. Bản vẽ CAD phủ lên: VN-2000 → WGS-84, đọc DXF');
      /Math\.max\(12,Math\.min\(26,10\*V\.s\)\)/.test(html)&&/const lk=denLoai\(v\);if\(lk&&lk!=='hong'\)/.test(html),
      'chiếu sáng (soát 21/11): đèn sau cột hạ áp không chép dây / số hạ áp (Đ1…), Hỏng chỗ trống không nối dây, GPS theo phần CS cả khi chọn Dời, chạm thu nhỏ không đổi nhầm đèn, chip ô nhập một loại đèn');
   ok(/<div id="mapctl"><button id="b-nen" class="mb"/.test(html)&&/<button id="b-cad" class="mb"/.test(html)&&/<button id="b-fit" class="mb"/.test(html)&&!/<header class="top">[\s\S]{0,600}id="b-nen"[\s\S]{0,200}<\/header>/.test(html),'nút 🛰 / 📐 CAD / ⤢ nổi trên bản đồ, không còn trong đầu trang');
-  ok(/closest\('#status,#mapctl,#nhanh(,#sap)?'\)/.test(html),'chạm nút nổi (thanh trạng thái, cụm Ảnh / CAD, thanh nút phải) không đặt cột');
+  ok(/closest\('#status,#mapctl,#nhanh(,#sap)?(,#tn)?'\)/.test(html),'chạm nút nổi (thanh trạng thái, cụm Ảnh / CAD, thanh nút phải) không đặt cột');
   ok(/\$\('#b-cad'\)\.addEventListener\('click',\(\)=>showNen\('cad'\)\)/.test(html)&&/if\(nenChe==='cad'\)\{showCad\(\);return\}/.test(html)&&/function showCad\(\)\{[\s\S]{0,700}\$\{cadPhan\(\)\}/.test(html),'nút 📐 mở thẳng bảng CAD (nạp .dxf)');
   ok(/accept="\.json,\.dxf,application\/json"/.test(html)&&/if\(e\.target\.id==='imp'\)\{\s*if\(\/\\\.\(dxf\|dwg\)\$\/i\.test\(fl\[0\]\.name\)\)\{closePanel\(\);await cadNap\(fl\[0\]\);return\}/.test(html),'☰ Mở file nhận .dxf → nạp CAD');
   ok(/function khungVe\(v,w,h\)/.test(html)&&/const CL=o\.print\?null:khungVe\(v,w,h\)/.test(html)&&/sorted\(\)\.filter\(p=>inW\(p\.x,p\.y\)\)/.test(html)&&/const pre=s\+'#'\+k\+'#'\+kk\+/.test(html),'tốc độ: chỉ dựng phần trong khung nhìn, khoá nhãn theo ô khung');
@@ -390,8 +390,8 @@ console.log('17. Bản vẽ CAD phủ lên: VN-2000 → WGS-84, đọc DXF');
   ok(/<section id="dsheet"/.test(html)&&/if\(denCo\(q\)&&k!=='hong'\)moDen\(q\)/.test(html)&&/\$\('#ds-xoa'\)/.test(html)&&/if\(ke\.length===2&&!hasEdge\(ke\[0\],ke\[1\]\)\)D\.edges\.push/.test(html)&&
      /\(p\.id===editId\|\|p\.id===denId\)&&!o\.print/.test(html)&&/l\.id!==editId&&l\.id!==denId/.test(html),'chạm đèn mở bảng chi tiết (đổi loại / số bóng / hỏng / bỏ đèn / xoá cột nối lại dây), vòng chọn + khoá vẽ theo denId');
   ok(/'SO_BONG'\]\[i\]/.test(html)&&/c\[k\]\.n\+=d\.n/.test(html)&&/'Số bóng','Tình trạng'/.test(html)&&/\(d\.n>1\?'×'\+d\.n:''\)/.test(html)&&/!denLoai\(t\)&&!denSlTok\(t\)/.test(html),'số bóng: thẻ ×n, Excel cột Số bóng, DXF thuộc tính SO_BONG + bảng đếm theo bóng, nhãn màn hình không lặp');
-  ok(/<section id="qsheet"/.test(html)&&/<div id="nhanh"/.test(html)&&/if\(q&&\(DB\.che!=='cs'\|\|q\.le\)\)\{if\(boTri\(\)==='ba'&&denId===q\.id&&qsheet\.hidden\)chiTietMo\(\);else moCot\(q\);return\}/.test(html)&&/const kb=cotBut\(\);if\(kb\)\{cotNhanh\(q\.x,q\.y,null,kb\);return\}/.test(html)&&
-     /kb=cotBut\(\);if\(kb\)\{cotNhanh\(xy\.x,xy\.y,fix,kb\);return\}/.test(html)&&/function xoaCotNoi\(p\)/.test(html)&&(html.match(/xoaCotNoi\(p\)\}\);/g)||[]).length===2,
+  ok(/<section id="qsheet"/.test(html)&&/<div id="nhanh"/.test(html)&&/if\(q&&\(DB\.che!=='cs'\|\|q\.le\)\)\{if\(tnId&&tenNhanh\(\)\|\|boTri\(\)==='ba'&&denId===q\.id&&qsheet\.hidden\)chiTietMo\(q\);else moCot\(q\);return\}/.test(html)&&/const kb=cotBut\(\);if\(kb\)\{cotNhanh\(q\.x,q\.y,null,kb\);return\}/.test(html)&&
+     /kb=cotBut\(\);if\(kb\)\{cotNhanh\(xy\.x,xy\.y,fix,kb\);return\}/.test(html)&&/function xoaCotNoi\(p\)/.test(html)&&(html.match(/xoaCotNoi\(p\)\}\);/g)||[]).length===3,   /* bản 69: + nút Xoá trong dòng tên */
      'Hạ / Trung: chạm cột mở bảng gọn (loại cột, dây, đặc điểm, nhổ bỏ, thu hồi, xoá cột nối dây), chọn sẵn loại cột ở phím phải → chạm trống / GPS thêm cột loại đó');
   ok(/function veNhanh\((nhe)?\)/.test(html)&&/veNhanh\(\);if\(dau\)return/.test(html)&&/data-nh="mic"/.test(html)&&/data-nh="doan"/.test(html)&&/\$\('#nhanh \.mic'\)\?\.classList\.add\('on'\)/.test(html),'phím nhanh bên phải: 🎤 + loại cột + đoạn mới, vẽ lại khi đổi phần, 🎤 sáng cùng ô nhập');
   {const G=new Function(html.slice(html.indexOf('const VN=(()=>{'),html.indexOf('/* === HẾT HÀM THUẦN === */'))+';return {giongDen,GIONG_CHO,xaGiai,xaTim}')();const d=G.giongDen;
@@ -460,7 +460,7 @@ console.log('17. Bản vẽ CAD phủ lên: VN-2000 → WGS-84, đọc DXF');
   ok(/code:dm\?'1;':nextCode\(prev,kc\)/.test(html),'Hạ / Trung: cột đầu đoạn mới số 1');
   ok(/data-nh="dayma"/.test(html)&&/const db=dayBut\(\);if\(db\)\{const f=parse\(p\.code\);f\.dayHT\[0\]=db/.test(html)&&/function dayBut\(\)/.test(html),'Hạ / Trung: 4 phím mã dây chọn sẵn, cột chấm sau mang dây');
   /* 22/11 bấm nút thanh phải không thêm cột; giữ bản quyền */
-  ok(/closest\('#status,#mapctl,#nhanh(,#sap)?'\)/.test(html),'bấm ✂ / L+1 / loại cột ở thanh phải: chạm không lọt xuống bản vẽ thành cột mới');
+  ok(/closest\('#status,#mapctl,#nhanh(,#sap)?(,#tn)?'\)/.test(html),'bấm ✂ / L+1 / loại cột ở thanh phải: chạm không lọt xuống bản vẽ thành cột mới');
   {const K=new Function(html.slice(html.indexOf('const VN=(()=>{'),html.indexOf('/* === HẾT HÀM THUẦN === */'))+';return {khoaVi}')().khoaVi,N=Date.UTC(2026,10,22),d=864e5;
     ok(K(N,N-13*d,N,14)===''&&K(N,N-15*d,N,14)==='han'&&K(N-2*d,N-3*d,N,14)==='lui'&&K(N,0,0,14)==='','khoaVi: 13 ngày dùng được, 15 ngày khoá, đồng hồ lùi 2 ngày khoá, lần đầu không khoá')}
   ok(/HAN_NGAY=14,NHA_MOI='https:\/\/khaosatdz\.pages\.dev\/'/.test(html)&&/fetch\('sw\.js\?kq='/.test(html)&&/redirect:'manual'/.test(html),'kiểm bản quyền: hỏi sw.js?kq= (không qua cache), Access chuyển hướng → báo đăng nhập lại');
@@ -971,13 +971,13 @@ console.log('\n30. Bản 61 — bố trí nút ba cạnh: sổ nút + bảng b�
  ok(/function boTri\(\)\{return DB\.boTri==='cu'\?'cu':'ba'\}/.test(html),'chưa chọn thì dùng mẫu «Ba cạnh»; «Kiểu cũ» khi DB.boTri = cu');
  ok(/for\(const s of \['#nhanh','#canh-tren','#canh-duoi'\]\)\$\(s\)\.addEventListener\('click',nhBam\)/.test(html),'một hàm bấm nhBam cho nút ở cả ba cạnh — nút đặt cạnh nào cũng chạy như nhau');
  if(coBT){
-  const D0=D,V0=V,che0=DB.che,tool0=tool,u0=undoSt.length,cb0=DB.cotBut,db0=DB.dayBut,nm0=DB.nutMa,
+  const D0=D,V0=V,che0=DB.che,tool0=tool,u0=undoSt.length,cb0=DB.cotBut,db0=DB.dayBut,nm0=DB.nutMa,cc0=DB.ctCu,
    ten=e=>e.id||e.dataset.den||e.dataset.tool||(e.dataset.nh?e.dataset.nh+(e.dataset.v?':'+e.dataset.v:''):e.className),
    ds=s=>[...$(s).children].map(ten).join(' '),hien=e=>!!e&&e.getClientRects().length>0,c=i=>parse(D.poles[i].code),
    tn=a=>document.querySelector('#toast [data-tn="'+a+'"]'),the=()=>document.querySelector('#status .pill.the'),
    CU_TOOLS='che L60 L100 L150 L200 SD hong cot duong moc chon noi b-gps',CU_TIEU='b-list b-title b-tong b-undo b-gpsp b-table b-export';
   try{
-   D={id:'thu61',ten:'Thử bản 61',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:0,poles:[],edges:[]};DB.ds.thu61=D;delete DB.nutMa;DB.cotBut={};DB.dayBut={};
+   D={id:'thu61',ten:'Thử bản 61',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:0,poles:[],edges:[]};DB.ds.thu61=D;delete DB.nutMa;delete DB.ctCu;DB.cotBut={};DB.dayBut={};
    datChe('ha');V={s:3,tx:60,ty:300};tool='cot';
    /* B1 mẫu «Kiểu cũ»: đúng vị trí nút như bản 60 */
    ok(boTri()==='cu'&&!document.body.classList.contains('bt3')&&ds('header.top')===CU_TIEU&&ds('#mapctl')==='b-nen b-cad b-fit b-xoay'&&ds('nav.tools')===CU_TOOLS,
@@ -1008,16 +1008,24 @@ console.log('\n30. Bản 61 — bố trí nút ba cạnh: sổ nút + bảng b�
     else console.log('  · bỏ qua đo cỡ nút (khung xem quá nhỏ)')}
    /* B3 không còn bảng cột tự mở */
    onTap({x:60,y:300},null);render();
-   ok(D.poles.length===1&&denId===D.poles[0].id&&qsheet.hidden&&!!the()&&/^1Chi tiết/.test(the().textContent)&&/Chi tiết/.test(the().textContent),`chấm cột: KHÔNG mở bảng cột, cột đang chọn hiện ở thẻ góc trên trái (${the()&&the().textContent})`);
-   onTap({x:150,y:300},null);render();ok(D.poles.length===2&&denId===D.poles[1].id&&qsheet.hidden&&/^2Chi tiết/.test(the().textContent),'chạm chỗ trống là chấm cột tiếp luôn — không cần bấm Xong');
+   ok(D.poles.length===1&&denId===D.poles[0].id&&qsheet.hidden&&$('#tn').hidden&&!!the()&&/^1✎ Tên$/.test(the().textContent),`chấm cột: KHÔNG mở bảng cột / dòng tên (không bật bàn phím), cột đang chọn hiện ở thẻ góc trên trái kèm «✎ Tên» (${the()&&the().textContent})`);
+   onTap({x:150,y:300},null);render();ok(D.poles.length===2&&denId===D.poles[1].id&&qsheet.hidden&&/^2✎ Tên$/.test(the().textContent),'chạm chỗ trống là chấm cột tiếp luôn — không cần bấm Xong');
    ok($('#b-undo').closest('#d2')&&getComputedStyle($('#b-undo'),'::after').content.includes('Hoàn tác'),'Hoàn tác nằm ở cạnh dưới, có chữ');
-   /* B4 bảng Chi tiết */
+   /* B4 (bản 69, Truong 10/12 «bỏ phần chi tiết đi … thay vào là nhập tên cột nhanh»): thẻ / chạm lại cột mở DÒNG TÊN, không mở bảng Chi tiết */
+   the().querySelector('button').click();render();
+   ok(!$('#tn').hidden&&qsheet.hidden&&tnId===D.poles[1].id&&document.activeElement===$('#tn-ten')&&$('#tn-ten').value==='2'&&/Đang là 2/.test($('#tn-cu').textContent),
+     `chạm «✎ Tên»: mở dòng tên ở đầu bản đồ, con trỏ trong ô, điền sẵn tên gợi ý (${$('#tn-ten').value}), không mở bảng Chi tiết`);
+   onTap({x:300,y:200},null);render();ok(D.poles.length===2&&$('#tn').hidden&&denId===D.poles[1].id&&c(1).so==='2','đang mở dòng tên (chưa gõ) mà chạm chỗ trống: chỉ đóng dòng, không đổi tên, không thêm cột, cột vẫn đang chọn');
+   onTap({x:150,y:300},D.poles[1]);ok(!$('#tn').hidden&&qsheet.hidden,'chạm lại cột đang chọn: mở dòng tên (không mở Chi tiết)');
+   $('#tn-x').click();ok($('#tn').hidden&&denId===D.poles[1].id&&c(1).so==='2','nút ✕: đóng dòng, không đổi tên, giữ cột đang chọn');
+   /* bảng Chi tiết kiểu cũ vẫn đủ khi bật lại ở ☰ — các mục dưới thử trong bảng đó */
+   DB.ctCu=true;render();ok(/^2Chi tiết/.test(the().textContent),'☰ «Hiện bảng Chi tiết cột (kiểu cũ)» bật: thẻ về «Chi tiết ▾» như bản 68');
    the().querySelector('button').click();render();
    {const q=parseFloat(getComputedStyle(qsheet).bottom),d=$('#canh-duoi').offsetHeight;
     ok(!qsheet.hidden&&!$('#qs-chitiet').hidden&&d>90&&q>=d-1&&hien($('#qs-61'))&&!hien($('#qs-giongct'))&&!hien($('#qs-xoa'))&&!hien($('#qs-ct'))&&/Đóng/.test($('#qs-ok').textContent)&&/Đóng/.test(the().textContent),
       `chạm thẻ: bảng Chi tiết mở PHÍA TRÊN cạnh dưới (đáy bảng cách đáy màn hình ${Math.round(q)} px ≥ cạnh dưới cao ${d} px), không còn Giống / Xoá / Xong trong bảng`)}
    onTap({x:300,y:200},null);render();ok(D.poles.length===2&&qsheet.hidden&&denId===D.poles[1].id,'đang mở Chi tiết mà chạm chỗ trống: chỉ đóng bảng, cột vẫn đang chọn, không thêm cột');
-   onTap({x:150,y:300},D.poles[1]);ok(!qsheet.hidden,'chạm lại cột đang chọn: mở Chi tiết');
+   onTap({x:150,y:300},D.poles[1]);ok(!qsheet.hidden,'(kiểu cũ) chạm lại cột đang chọn: mở Chi tiết');
    $('#qs-ok').click();ok(qsheet.hidden&&denId===D.poles[1].id,'nút «Đóng ▾» trong bảng: đóng bảng, giữ cột đang chọn');
    D.poles[1].code='2;LT8,5;ABC4x50;30m;';chiTietMo();
    {const bam=(q,d)=>$(`#qs-61 [data-q="${q}"][data-d="${d}"]`).click(),k0=+c(1).kc||0;
@@ -1035,7 +1043,7 @@ console.log('\n30. Bản 61 — bố trí nút ba cạnh: sổ nút + bảng b�
     ok(!!t&&/Sát nhà ông Ba/.test(t.textContent)&&!!$('#qs-gc .gcm'),'ghi chú hiện thành thẻ có ✕ + nút «+ Ghi chú»');
     t.querySelector('button').click();ok(!c(1).gc.includes('Sát nhà ông Ba')&&!document.querySelector('#qs-gc .gct')&&!!tn('lui'),'✕ trên thẻ: xoá ghi chú, dòng báo có ↶');$('#toast').hidden=true}
    {const tt=D.poles[1];tt.cap='tt';veCot();ok(!hien($('#qs-sau'))&&!hien($('#qs-h1')),'cột trung thế: ẩn Sau công tơ, Hòm H1, Tủ công tơ');tt.cap='ha';veCot();ok(hien($('#qs-sau')),'cột hạ thế: hiện lại')}
-   chiTietDong();
+   chiTietDong();delete DB.ctCu;
    /* nút cạnh dưới gắn cho cột đang chọn */
    $('#d1 [data-nh="hop"][data-v="h2"]').click();render();ok(c(1).h2===1&&$('#d1 [data-nh="hop"][data-v="h2"]').dataset.n==='1'&&qsheet.hidden,'H2 ở cạnh dưới: cột đang chọn + 1 hòm, số hiện ở góc nút, không mở bảng');
    {const p=D.poles[1],f=c(1);f.cotHT[0]='H7,5';f.dayHT[0]='ABC4x95';p.code=chuanHoa(codeOf(f));p.shape='vuong';onTap({x:240,y:300},null);render();
@@ -1055,7 +1063,7 @@ console.log('\n30. Bản 61 — bố trí nút ba cạnh: sổ nút + bảng b�
      'bấm «Kiểu cũ»: mọi nút về đúng chỗ, đúng thứ tự như bản 60');
    closePanel();onTap({x:330,y:300},null);ok(!qsheet.hidden&&/Xong/.test($('#qs-ok').textContent),'mẫu «Kiểu cũ»: chấm cột vẫn mở bảng cột như bản 60');dongDen();
   }finally{closePanel();dongDen();$('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu61;D=D0;V=V0;tool=tool0;
-   const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('nutMa',nm0);tra('cotBut',cb0);tra('dayBut',db0);
+   const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('nutMa',nm0);tra('cotBut',cb0);tra('dayBut',db0);tra('ctCu',cc0);
    boTriDat('cu',true);DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
  }
 }
@@ -1064,7 +1072,7 @@ console.log('\n31. Bản 62 — Sắp nút (kéo thả ba cạnh + Kho), ba mẫ
  ok(/function btMau\(\)\{return DB\.boTri==='cu'\?'cu':DB\.boTri==='toi'\?'toi':'ba'\}/.test(html)&&/function oNhapBo\(\)\{return boTri\(\)==='ba'&&!DB\.oNhapCu\}/.test(html),'ba mẫu Ba cạnh / Kiểu cũ / Của tôi; ô nhập kiểu cũ tắt mặc định ở mẫu ba cạnh');
  ok(/function sapDat\(ma,den,truoc\)/.test(html)&&/data-a="sap"/.test(html)&&/data-a="onhap"/.test(html)&&/const ngoaiBan=e=>sapBat&&boTri\(\)==='ba'\|\|/.test(html),'☰ có Sắp nút + Ô nhập kiểu cũ; đang sắp thì bản đồ không nhận chạm');
  if(coBT){
-  const D0=D,V0=V,che0=DB.che,tool0=tool,u0=undoSt.length,cb0=DB.cotBut,db0=DB.dayBut,nm0=DB.nutMa,bt0b=DB.btToi,bam0=DB.bam,on0=DB.oNhapCu,
+  const D0=D,V0=V,che0=DB.che,tool0=tool,u0=undoSt.length,cb0=DB.cotBut,db0=DB.dayBut,nm0=DB.nutMa,bt0b=DB.btToi,bam0=DB.bam,on0=DB.oNhapCu,cc1=DB.ctCu,
    ten=e=>e.id||e.dataset.den||e.dataset.tool||(e.dataset.nh?e.dataset.nh+(e.dataset.v?':'+e.dataset.v:''):e.className),
    ds=s=>[...$(s).children].map(ten).join(' '),hien=e=>!!e&&e.getClientRects().length>0,c=i=>parse(D.poles[i].code),
    CU_TOOLS='che L60 L100 L150 L200 SD hong cot duong moc chon noi b-gps',
@@ -1076,7 +1084,7 @@ console.log('\n31. Bản 62 — Sắp nút (kéo thả ba cạnh + Kho), ba mẫ
    kho=k=>document.querySelector(`#sap-kho [data-ma="${k}"]`);
   try{
    D={id:'thu62',ten:'Thử bản 62',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:0,poles:[],edges:[]};DB.ds.thu62=D;
-   delete DB.nutMa;delete DB.btToi;delete DB.bam;delete DB.oNhapCu;DB.cotBut={};DB.dayBut={};
+   delete DB.nutMa;delete DB.btToi;delete DB.bam;delete DB.oNhapCu;delete DB.ctCu;DB.cotBut={};DB.dayBut={};
    datChe('ha');V={s:3,tx:60,ty:300};tool='cot';boTriDat('ba',true);
    showList();ok(!!panel.querySelector('[data-a="bt"][data-m="ba"].pri')&&!!panel.querySelector('[data-a="bt"][data-m="toi"]')&&/Sắp nút/.test(panel.querySelector('[data-a="sap"]').textContent)&&/Đang tắt/.test(panel.querySelector('[data-a="onhap"]').textContent),
      '☰: Ba cạnh (đang chọn) / Kiểu cũ / Của tôi + nút Sắp nút + Ô nhập kiểu cũ (đang tắt)');
@@ -1128,14 +1136,15 @@ console.log('\n31. Bản 62 — Sắp nút (kéo thả ba cạnh + Kho), ba mẫ
     DB.bam.doan['2020-01-01']=50;bamDem('doan');ok(!DB.bam.doan['2020-01-01']&&bam7('doan')>=3,'lượt bấm quá 7 ngày tự bỏ');
     sapMo(true);ok(+document.querySelector('[data-nh="doan"] .bam').textContent===bam7('doan'),'đang sắp: nút hiện số lượt bấm (số đỏ góc nút)');sapMo(false)}
    /* C4 bỏ ô nhập khỏi luồng chính */
-   chiTietMo();ok(document.body.classList.contains('onhap0')&&!hien($('#qs-cot'))&&sheet.hidden,'ô nhập kiểu cũ tắt: bảng Chi tiết không còn nút «Ô nhập»');chiTietDong();
+   DB.ctCu=true;chiTietMo(D.poles[D.poles.length-1]);ok(document.body.classList.contains('onhap0')&&!qsheet.hidden&&!hien($('#qs-cot'))&&sheet.hidden,'ô nhập kiểu cũ tắt: bảng Chi tiết (kiểu cũ, ☰) không còn nút «Ô nhập»');chiTietDong();delete DB.ctCu;
    datChe('cs');tool='chon';addPole(400,300);
-   {const p=D.poles[D.poles.length-1];ok(sheet.hidden&&!dsheet.hidden&&denId===p.id,'Chiếu sáng: chấm cột mở bảng đèn, không mở ô nhập lớn');dongDen();
-    onTap({x:p.x*V.s+V.tx,y:p.y*V.s+V.ty},p);ok(sheet.hidden&&!dsheet.hidden,'Chiếu sáng: chạm cột mở bảng đèn, không mở ô nhập lớn');dongDen();
+   {const p=D.poles[D.poles.length-1];ok(sheet.hidden&&dsheet.hidden&&$('#tn').hidden,'Chiếu sáng (bản 69): chấm cột không mở bảng đèn / dòng tên (không bật bàn phím), không mở ô nhập lớn');dongDen();
+    onTap({x:p.x*V.s+V.tx,y:p.y*V.s+V.ty},p);ok(sheet.hidden&&dsheet.hidden&&!$('#tn').hidden&&tnId===p.id,'Chiếu sáng (bản 69): chạm cột mở dòng tên (thay bảng đèn), không mở ô nhập lớn');dongDen();
+    DB.ctCu=true;onTap({x:p.x*V.s+V.tx,y:p.y*V.s+V.ty},p);ok(sheet.hidden&&!dsheet.hidden&&$('#tn').hidden,'Chiếu sáng, ☰ bảng kiểu cũ bật: chạm cột mở bảng đèn như bản 68');dongDen();delete DB.ctCu;
     DB.oNhapCu=true;veNhanh();onTap({x:p.x*V.s+V.tx,y:p.y*V.s+V.ty},p);ok(!sheet.hidden&&editId===p.id&&!document.body.classList.contains('onhap0'),'bật «Ô nhập kiểu cũ»: chạm cột mở ô nhập lớn như trước');finishSheet();delete DB.oNhapCu}
    datChe('ha');tool='cot';boTriDat('cu',true);ok(!document.body.classList.contains('onhap0'),'mẫu «Kiểu cũ»: giữ nút Ô nhập trong bảng cột');
   }finally{if(sapBat)sapMo(false);closePanel();dongDen();finishSheet();$('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu62;D=D0;V=V0;tool=tool0;
-   const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('nutMa',nm0);tra('cotBut',cb0);tra('dayBut',db0);tra('btToi',bt0b);tra('bam',bam0);tra('oNhapCu',on0);
+   const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('nutMa',nm0);tra('cotBut',cb0);tra('dayBut',db0);tra('btToi',bt0b);tra('bam',bam0);tra('oNhapCu',on0);tra('ctCu',cc1);
    boTriDat('cu',true);DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
  }
 }
@@ -1554,6 +1563,95 @@ if(coBT&&typeof addPole==='function'&&typeof stage!=='undefined'&&typeof tayDat=
  }finally{if(spc)Object.defineProperty(stage,'setPointerCapture',spc);else delete stage.setPointerCapture;window.Blob=B0;
   $('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu69d;D=D0;V=V0;tool=tool0;DB.cur=D0.id;denId=den0;editId=ed0;qsheet.hidden=true;
   boTriDat('cu',true);if(bt0c===undefined)delete DB.boTri;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
+}
+console.log('41. Bản 69 sửa — nhập tên cột nhanh thay «Chi tiết» (CS / Trung / Hạ), giảm giật (làm nét ô ảnh ở luồng phụ, thả tay sau kéo không dựng lại), nút 📍 Maps tổng');
+{
+ ok(/function tenGoiY\(p\)/.test(html)&&/<div id="tn" hidden/.test(html)&&/data-a="ctcu"/.test(html)&&/function tenNhanh\(\)\{return boTri\(\)==='ba'&&!DB\.ctCu\}/.test(html),'có dòng tên #tn, gợi ý tên kế tiếp, tuỳ chọn ☰ bảng Chi tiết kiểu cũ (mặc định TẮT ở mẫu ba cạnh)');
+ ok(/new Worker\(URL\.createObjectURL/.test(html)&&/OffscreenCanvas/.test(html)&&/function roLoc\(a,w,h,A,K\)/.test(html)&&/function lamRoMot\(im\)/.test(html),'làm nét ô ảnh vệ tinh ở luồng phụ (Worker + OffscreenCanvas), máy không có thì từng ô lúc không chạm');
+ ok(/if\(G\.type==='pinch'\|\|G\.type==='pan'&&!chiDich\(\)\)draw\(\);/.test(html)&&/function chiDich\(\)\{return !TONG&&!!Vb&&V\.s===Vb\.s&&vq\(\)===Vb\.q&&khungVe\(V,W,H\)\.key===khungVe\(Vb,W,H\)\.key\}/.test(html),'thả tay sau khi chỉ kéo (cùng mức phóng, góc, khung cắt) không dựng lại sơ đồ');
+ ok(/const lam=\(\)=>\{if\(ptrs\.size\)\{khoHen\(1500\);return\}/.test(html),'quét kho Maps tổng hoãn khi đang chạm bản đồ');
+ ok(/<button id="b-toi" class="mb"/.test(html)&&/if\(!TONG\)\{if\(b\.parentNode\)b\.remove\(\);return\}/.test(html)&&/body:not\(\.tong\) #b-toi\{display:none!important\}/.test(html)&&/:not\(#b-xoay\):not\(#b-toi\)\{display:none!important\}/.test(html),'nút 📍 Vị trí chỉ hiện ở Maps tổng, cạnh nút Bắc');
+ if(coBT&&typeof moTen==='function'&&typeof tongMo==='function'){
+  const D0=D,V0=V,che0=DB.che,tool0=tool,u0=undoSt.length,bt0d=DB.boTri,cc2=DB.ctCu,ed0=editId,den0=denId,dn0=DB.denBut,
+   c=i=>parse(D.poles[i].code),the=()=>document.querySelector('#status .pill.the'),go=(v,k)=>{$('#tn-ten').value=v;$('#tn-ten').dispatchEvent(new KeyboardEvent('keydown',{key:k||'Enter',bubbles:true}))};
+  try{
+   D={id:'thu69s',ten:'Thử bản 69 sửa',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:1,poles:[],edges:[]};DB.ds.thu69s=D;
+   delete DB.ctCu;boTriDat('ba',true);datChe('ha');tool='cot';V={s:3,tx:60,ty:300};render();
+   /* 1. Hạ áp: chấm 4 cột, đặt tên cột 1 = C12 → cột sau gợi ý C13, C14… (theo cột trước); Enter ghi + đóng */
+   for(let i=0;i<4;i++)onTap({x:60+i*60,y:300},null);
+   ok(D.poles.length===4&&$('#tn').hidden&&document.activeElement!==$('#tn-ten'),'Hạ áp: chấm 4 cột liên tiếp, không bật bàn phím');
+   moTen(D.poles[0]);ok(!$('#tn').hidden&&tnId===D.poles[0].id&&document.activeElement===$('#tn-ten'),'mở dòng tên cột 1: con trỏ ở ô Tên');
+   go('C12');ok(c(0).so==='C12'&&$('#tn').hidden&&!tnId,'gõ C12 + Enter: ghi tên cột 1, đóng dòng');
+   ok(tenGoiY(D.poles[1])==='C13','cột 2 gợi ý C13 (tiếp theo cột trước)');
+   moTen(D.poles[1]);ok($('#tn-ten').value==='C13'&&/gợi ý C13/.test($('#tn-cu').textContent),'mở cột 2: ô điền sẵn C13');go('C13');
+   moTen(D.poles[2]);ok($('#tn-ten').value==='C14','cột 3: gợi ý C14 (cột trước C13, trước nữa C12)');$('#tn-ok').click();ok(c(2).so==='C14','✓ ghi cả khi để nguyên gợi ý');
+   /* sửa giữa chừng: gõ rồi chạm cột khác — vẫn ghi; ✕ thì bỏ */
+   moTen(D.poles[3]);$('#tn-ten').value='C99';moTen(D.poles[0]);ok(c(3).so==='C99'&&tnId===D.poles[0].id,'đã gõ C99 rồi chạm cột khác: vẫn ghi C99, dòng chuyển sang cột kia');
+   $('#tn-ten').value='XX';$('#tn-x').click();ok(c(0).so==='C12'&&$('#tn').hidden,'✕: bỏ chữ đang gõ, không đổi tên');
+   moTen(D.poles[3]);$('#tn-lui').click();ok(c(3).so==='4'&&!$('#tn').hidden&&$('#tn-ten').value==='C15','↶ trong dòng tên: hoàn tác lần ghi C99 (về 4), dòng còn mở, gợi ý lại C15');tenDong(true);
+   /* mã cột chỉ đổi phần tên: giữ loại cột / dây / khoảng cột */
+   D.poles[1].code='C13;LT8,5;ABC4x50;30m;';moTen(D.poles[1]);go('C13A');ok(D.poles[1].code==='C13A;LT8,5;ABC4x50;30m;','đổi tên giữ nguyên phần sau (loại cột, dây, khoảng)');
+   moTen(D.poles[1]);go('C 13;B');ok(c(1).so==='C 13 B','dấu ; trong tên thành dấu cách (không vỡ mã cột)');
+   /* tên đi vào đúng trường xuất: DXF + Excel đọc parse(code).so */
+   {const dx=buildDxf(false);ok(dx.includes('C12')&&dx.includes('C14')&&dx.includes(dxfTxt?dxfTxt('C 13 B'):'C 13 B'),'DXF xuất ghi tên cột vừa đặt (C12, C14, C 13 B)')}
+   if(window.XLSX){const A=XLSX.utils.aoa_to_sheet,g=giao,ds=[];XLSX.utils.aoa_to_sheet=(a,o)=>{ds.push(a);return A(a,o)};giao=()=>{};
+    try{xuatXlsx()}finally{XLSX.utils.aoa_to_sheet=A;giao=g}
+    const r=(ds.find(a=>a[0]&&a[0][0]==='STT')||[]).map(x=>x[1]);ok(r.includes('C12')&&r.includes('C14')&&r.includes('C 13 B'),`Excel: cột «Số cột» ghi tên vừa đặt (${r.slice(1,5).join(', ')})`)}
+   else console.log('  · bỏ qua phần Excel (chưa nạp xlsx.full.min.js)');
+   /* chạm cột: lần 1 chọn, lần 2 mở dòng; Xoá bấm hai lần */
+   dongDen();{const p=D.poles[2],a=wS(p.x,p.y);onTap({x:a[0],y:a[1]},p);render();ok(denId===p.id&&$('#tn').hidden&&/^C14✎ Tên$/.test(the().textContent),'chạm cột lần 1: chọn (thẻ «C14 ✎ Tên»)');
+    onTap({x:a[0],y:a[1]},p);ok(!$('#tn').hidden&&tnId===p.id,'chạm lại cột đó: mở dòng tên')}
+   {const n=D.poles.length;$('#tn-xoa').click();ok(D.poles.length===n&&/Xoá thật/.test($('#tn-xoa').textContent),'Xoá lần 1: chưa xoá, hỏi «Xoá thật?»');$('#tn-xoa').click();ok(D.poles.length===n-1&&$('#tn').hidden,'Xoá lần 2: xoá cột, đóng dòng')}
+   /* 2. Trung thế: gợi ý theo cột trung thế trước; cột hạ áp không làm gợi ý cho trung thế */
+   datChe('tt');dongDen();D.active=null;const nt=D.poles.length;for(let i=0;i<3;i++)onTap({x:60+i*60,y:420},null);
+   const T0=D.poles[nt],T1=D.poles[nt+1];ok(T0.cap==='tt'&&T1.cap==='tt','Trung thế: chấm 3 cột');
+   moTen(T0);go('TT01');moTen(T1);ok($('#tn-ten').value==='TT02','Trung thế: cột sau gợi ý TT02');tenDong(true);
+   /* 3. Chiếu sáng: chạm đèn mở dòng ngay; gợi ý theo đèn trước (T1.L1.C01 → C02); nút loại đèn đổi đèn đang mở */
+   datChe('cs');dongDen();tool='den';D.active=null;const nd=D.poles.length;for(let i=0;i<3;i++)onTap({x:60+i*60,y:520},null);
+   const L0=D.poles[nd],L1=D.poles[nd+1];ok(D.poles.length===nd+3&&denCo(L0)&&$('#tn').hidden,'Chiếu sáng: chấm 3 đèn, không bật bàn phím');
+   ok(tenGoiY(L0)==='','đèn đầu: không gợi ý theo cột hạ / trung thế');
+   {const a=wS(L0.x,L0.y);onTap({x:a[0],y:a[1]},L0)}ok(!$('#tn').hidden&&tnId===L0.id&&dsheet.hidden,'chạm đèn: mở dòng tên ngay (không mở bảng đèn)');
+   go('T1.L1.C01');moTen(L1);ok($('#tn-ten').value==='T1.L1.C02','đèn sau gợi ý T1.L1.C02');
+   $('#tn-ten').value='T1.L1.C02A';document.querySelector('[data-den="L150"]').click();
+   ok(denDoc(L1.code).loai==='L150'&&parse(L1.code).so==='T1.L1.C02A'&&$('#tn').hidden,'nút 150W khi đang mở dòng tên: đổi luôn đèn đang mở, tên đã gõ vẫn ghi, dòng đóng');
+   ok(!denId,'Chiếu sáng: đóng dòng thì bỏ chọn đèn (chạm trống là chấm đèn tiếp như cũ)');
+   /* 4. ☰ bật lại bảng Chi tiết kiểu cũ; mẫu Kiểu cũ giữ bảng như bản 60 */
+   datChe('ha');tool='cot';showList();const nb=panel.querySelector('[data-a="ctcu"]');ok(!!nb&&/Đang tắt/.test(nb.textContent),'☰ có «Hiện bảng Chi tiết cột (kiểu cũ)», mặc định tắt');
+   nb.click();ok(DB.ctCu===true&&!tenNhanh(),'bấm: bật lại bảng Chi tiết');closePanel();
+   chiTietMo(D.poles[0]);ok(!qsheet.hidden&&$('#tn').hidden,'bật kiểu cũ: chạm thẻ mở bảng Chi tiết như bản 68');chiTietDong();
+   delete DB.ctCu;boTriDat('cu',true);moCot(D.poles[0]);ok(!qsheet.hidden&&$('#tn').hidden,'mẫu «Kiểu cũ»: chạm cột vẫn mở bảng cột như bản 60');dongDen();boTriDat('ba',true);
+   /* 5. giảm giật: kéo thuần rồi thả không dựng lại sơ đồ; phóng thì dựng lại */
+   {const spc=Object.getOwnPropertyDescriptor(stage,'setPointerCapture');stage.setPointerCapture=()=>{};let n=0;const d0=window.draw;
+    try{dongDen();render();const st=stage.getBoundingClientRect(),ev=(k,x,y)=>stage.dispatchEvent(new PointerEvent(k,{pointerId:41,bubbles:true,cancelable:true,clientX:st.left+x,clientY:st.top+y,button:0,isPrimary:true}));
+     const h0=cv.innerHTML,tx0=V.tx,n0=D.poles.length;window.draw=function(){n++;return d0.apply(this,arguments)};
+     ev('pointerdown',200,200);ev('pointermove',190,205);ev('pointermove',180,210);ev('pointerup',180,210);
+     ok(V.tx===tx0-20&&n===0&&cv.innerHTML===h0&&D.poles.length===n0,`kéo 20 px rồi thả: không xin vẽ lại sơ đồ (draw ${n} lần), lớp SVG giữ nguyên chỉ dịch`);
+     nhanh();const p0=D.poles[0],a0=wS(p0.x,p0.y);ok(hit({x:a0[0],y:a0[1]})===p0,'sau khi thả (không dựng lại): chạm cột vẫn trúng đúng cột');
+     V.s*=1.5;ok(!chiDich(),'đổi mức phóng: phải dựng lại');V.s/=1.5;V.tx+=W*3;ok(!chiDich(),'kéo ra ngoài khung đã dựng: phải dựng lại');V.tx-=W*3}
+    finally{window.draw=d0;if(spc)Object.defineProperty(stage,'setPointerCapture',spc);else delete stage.setPointerCapture;render()}}
+   {const a=new Uint8ClampedArray(4*3*3).fill(100);a[4*4]=200;a[4*4+1]=200;a[4*4+2]=200;roLoc(a,3,3,NEN_RO.A,NEN_RO.K);ok(a[16]>200&&a[0]===100&&a[19]===100,`làm nét (dùng chung luồng phụ): điểm sáng giữa sáng thêm (${a[16]}), viền + kênh trong suốt giữ nguyên`)}
+   /* 6. nút 📍 Maps tổng: về vị trí, bám theo, tắt — không tạo cột, không ghi kho (GPS giả: giữ hàm gọi lại, tự bơm vị trí) */
+   {const g=navigator.geolocation,w0=g.watchPosition,c0=g.clearWatch,tv0=DB.tongV,fix0=fix,wid0=watchId,gb0=gpsTheoBat,KH=window.KHO&&KHO.ds?KHO.ds.length:-1;let cb=null;
+    const nDs=Object.keys(DB.ds).length,nCot=Object.values(DB.ds).reduce((s,d)=>s+d.poles.length,0);
+    g.watchPosition=f=>{cb=f;return 77};g.clearWatch=()=>{};
+    try{tongMo();const b=$('#b-toi');
+     ok(!!TONG&&getComputedStyle(b).display!=='none'&&b.previousElementSibling===NUT_EL.xoay,'Maps tổng: nút 📍 Vị trí hiện ngay sau nút Bắc');
+     {const r=b.getBoundingClientRect(),ch=[...document.querySelectorAll('#canh-tren>button,#mapctl>button,#tong-tren button,header.top button')].filter(x=>x!==b&&x.getClientRects().length).some(x=>{const q=x.getBoundingClientRect();return r.left<q.right-1&&q.left<r.right-1&&r.top<q.bottom-1&&q.top<r.bottom-1});
+      ok(!ch&&r.right<=innerWidth+.5&&r.width>=38,`nút 📍 không che nút khác, không tràn màn hình (rộng ${Math.round(r.width)} px)`)}
+     watchId=null;fix=null;gpsTheoBat=false;b.click();ok(toiMuc===1&&toiCho&&typeof cb==='function'&&/Đang tìm/.test(b.textContent),'chạm 📍: bật GPS (watchPosition), chờ lần đo đầu — nút ghi «Đang tìm»');
+     const pos=(la,lo,ac)=>({coords:{latitude:la,longitude:lo,accuracy:ac,speed:0},timestamp:Date.now()});
+     cb(pos(19.7421,105.9007,8));{const m=geoToXY(fix.lat,fix.lon,false),a=wS(m.x,m.y);meVe();
+      ok(Math.abs(a[0]-W/2)<1&&Math.abs(a[1]-H/2)<1&&V.s>=0.3&&/class="meacc"/.test($('#meo').innerHTML)&&/class="me"/.test($('#meo').innerHTML),`có GPS: bản đồ về giữa chỗ đang đứng (${a.map(Math.round)}), mức xã, chấm xanh + vòng sai số`)}
+     b.click();ok(toiMuc===2&&b.classList.contains('toi-bam')&&/Bám theo/.test(b.textContent),'chạm lần 2: bám theo khi đi');
+     cb(pos(19.7461,105.9037,8));{const m=geoToXY(fix.lat,fix.lon,false),a=wS(m.x,m.y);ok(Math.hypot(a[0]-W/2,a[1]-H/2)<2,'đang bám: đi chỗ khác thì bản đồ đi theo')}
+     b.click();meVe();ok(toiMuc===0&&!fix&&!/circle/.test($('#meo').innerHTML)&&!gpsTheoBat,'chạm lần 3: tắt GPS (do 📍 bật), mất chấm');
+     ok(Object.keys(DB.ds).length===nDs&&Object.values(DB.ds).reduce((s,d)=>s+d.poles.length,0)===nCot&&D.poles.length===0&&(KH<0||KHO.ds.length===KH),'nút 📍 không tạo cột, không đổi bản vẽ nào, không ghi kho Maps tổng')}
+    finally{g.watchPosition=w0;g.clearWatch=c0;if(TONG)tongDong();toiMuc=0;toiCho=false;toiNut();fix=fix0;watchId=wid0;gpsTheoBat=gb0;if(tv0===undefined)delete DB.tongV;else DB.tongV=tv0}
+    ok(!TONG&&!document.getElementById('b-toi'),'về khảo sát: nút 📍 gỡ khỏi trang (cụm nút khảo sát như bản 68)')}
+  }finally{closePanel();tenDong(true);dongDen();$('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu69s;D=D0;V=V0;tool=tool0;editId=ed0;denId=den0;if(typeof title==='function')title();
+   if(cc2===undefined)delete DB.ctCu;else DB.ctCu=cc2;if(dn0===undefined)delete DB.denBut;else DB.denBut=dn0;
+   boTriDat('cu',true);if(bt0d===undefined)delete DB.boTri;else DB.boTri=bt0d;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
+ }else console.log('   bỏ qua: phần thử trong trang (dòng tên, Maps tổng) — chạy bằng test/chay_trinh_duyet.js')
 }
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
