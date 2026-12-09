@@ -1311,6 +1311,35 @@ if(coBT&&typeof homHongNhanh==='function'){
   const tra=(k,v)=>{if(v===undefined)delete DB[k];else DB[k]=v};tra('btToi',toi0);tra('btHH66',hh0);
   boTriDat('cu',true);if(bt0c===undefined)delete DB.boTri;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
 }
+console.log('35. Bản 69 việc 2 — kéo dời cột CÓ GPS (công cụ Chọn / cột đang chọn, cả khi bản đồ xoay): vị trí GPS gốc giữ nguyên');
+if(coBT&&typeof addPole==='function'&&typeof stage!=='undefined'){
+ const D0=D,V0=V,che0=DB.che,tool0=tool,u0=undoSt.length,bt0c=DB.boTri,ed0=editId,den0=denId,spc=Object.getOwnPropertyDescriptor(stage,'setPointerCapture'),gan=(a,b)=>Math.abs(a-b)<1e-6;
+ /* kéo thật bằng sự kiện con trỏ trên #stage (con trỏ giả không setPointerCapture được nên tạm bỏ hàm đó) */
+ const keo=(p,dx,dy)=>{const r=stage.getBoundingClientRect(),a=wS(p.x,p.y),ev=(k,x,y)=>stage.dispatchEvent(new PointerEvent(k,{pointerId:69,bubbles:true,cancelable:true,clientX:r.left+x,clientY:r.top+y,button:0,isPrimary:true}));
+   ev('pointerdown',a[0],a[1]);ev('pointermove',a[0]+dx/2,a[1]+dy/2);ev('pointermove',a[0]+dx,a[1]+dy);ev('pointerup',a[0]+dx,a[1]+dy)};
+ const gps=p=>JSON.stringify([p.lat,p.lon,p.acc,p.gt,p.gn]),doi=(p,xy,d)=>gan(p.x-xy[0],d[0])&&gan(p.y-xy[1],d[1]);
+ try{
+  stage.setPointerCapture=()=>{};
+  D={id:'thu69d',ten:'Thử bản 69 dời cột',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:1,poles:[],edges:[]};DB.ds.thu69d=D;DB.cur='thu69d';
+  datChe('ha');boTriDat('ba',true);tool='cot';denId=null;editId=null;
+  const G1={lat:19.80012345,lon:105.78054321,acc:2.4,t:1765250000000,n:12},G2={lat:19.8003,lon:105.7807,acc:3.1,t:1765250060000,n:9};
+  let q=geoToXY(G1.lat,G1.lon);addPole(q.x,q.y,null,G1,false,true);q=geoToXY(G2.lat,G2.lon);addPole(q.x,q.y,null,G2,false,true);addPole(q.x+30,q.y,null,null,false,true);
+  V=fitView(W,H,80);render();
+  const g0=D.poles.map(gps),vn0=D.poles.map(p=>JSON.stringify(vnOf(p))),xy0=D.poles.map(p=>[p.x,p.y]),dt0=buildDxf(true),dp0=buildDxf(false);
+  tool='chon';{const d=dW(40,-25);keo(D.poles[0],40,-25);
+   ok(doi(D.poles[0],xy0[0],d)&&gps(D.poles[0])===g0[0],`công cụ Chọn kéo cột GPS 1: sơ đồ dời ${vn1(Math.hypot(d[0],d[1]))} m, lat / lon / ± / giờ đo GPS giữ nguyên ${g0[0]}`);
+   ok(JSON.stringify(vnOf(D.poles[0]))===vn0[0],'toạ độ VN-2000 của cột GPS (Excel, .json, DXF VN-2000) vẫn tính từ GPS gốc');
+   console.log(`  · ghi nhận: sau khi kéo, DXF VN-2000 ${buildDxf(true)===dt0?'GIỐNG TỪNG BYTE (chỗ kéo không vào DXF thật)':'có đổi'}; DXF sơ đồ phác ${buildDxf(false)===dp0?'không đổi':'đổi theo chỗ kéo'}`)}
+  xoayDat(Math.PI/3);render();{const d=dW(30,30);keo(D.poles[1],30,30);
+   ok(gan(vq(),Math.PI/3)&&doi(D.poles[1],xy0[1],d)&&gps(D.poles[1])===g0[1],'bản đồ xoay 60°: kéo cột GPS 2 dời đúng hướng màn hình, GPS gốc giữ nguyên')}
+  xoayDat(0);tool='cot';editId=D.poles[0].id;{const xy=[D.poles[0].x,D.poles[0].y],d=dW(-15,10);keo(D.poles[0],-15,10);
+   ok(doi(D.poles[0],xy,d)&&gps(D.poles[0])===g0[0],'cột đang chọn (vòng vàng) kéo ở công cụ Cột: GPS gốc giữ nguyên')}
+  editId=null;tool='chon';{const d=dW(20,0);keo(D.poles[2],20,0);
+   ok(doi(D.poles[2],xy0[2],d)&&D.poles[2].lat===undefined&&vnOf(D.poles[2])===null,'cột vẽ tay (không GPS): kéo dời như cũ, không tự sinh GPS')}
+ }finally{if(spc)Object.defineProperty(stage,'setPointerCapture',spc);else delete stage.setPointerCapture;
+  $('#toast').hidden=true;undoSt.splice(u0);delete DB.ds.thu69d;D=D0;V=V0;tool=tool0;DB.cur=D0.id;denId=den0;editId=ed0;
+  boTriDat('cu',true);if(bt0c===undefined)delete DB.boTri;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
+}
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0);
