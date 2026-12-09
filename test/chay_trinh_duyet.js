@@ -11,7 +11,14 @@
   const require=m=>m==='fs'?{readFileSync:p=>{const t=tep[String(p).split('/').pop()];if(t==null)throw new Error('thiếu '+p);return t}}:{join:(...a)=>a.join('/')};
   const process={hrtime:{bigint:()=>BigInt(Math.round(performance.now()*1e6))},exit:c=>{thoat=c}};
   const console_={log:(...a)=>dong.push(a.join(' '))};
-  const cho=new Function('require','process','console','__dirname',ma)(require,process,console_,'/test');
-  if(cho&&typeof cho.then==='function')await cho;   /* bản 69: phần test bất đồng bộ (IndexedDB ảnh) — test trả Promise thì chờ xong mới tổng */
-  return {thoat,tom:dong[dong.length-1],sai:dong.filter(l=>/^\s*✗/.test(l)),dong};
+  /* bản 69: KHÔNG tải file thật khi chạy test — bấm <a download> mở hộp Save As của Windows che app (10/12, phải bấm Cancel tay).
+     Chặn click trên link có download + tắt chia sẻ file; ghi tên file vào taiXuong; trả lại như cũ khi xong */
+  const taiXuong=[],click0=HTMLAnchorElement.prototype.click,cs0=navigator.canShare;
+  HTMLAnchorElement.prototype.click=function(){if(this.hasAttribute('download')||this.download){taiXuong.push(this.download||'(không tên)');return}return click0.call(this)};
+  try{navigator.canShare=()=>false}catch(e){}
+  try{
+    const cho=new Function('require','process','console','__dirname',ma)(require,process,console_,'/test');
+    if(cho&&typeof cho.then==='function')await cho;   /* bản 69: phần test bất đồng bộ (IndexedDB ảnh) — test trả Promise thì chờ xong mới tổng */
+  }finally{HTMLAnchorElement.prototype.click=click0;try{if(cs0)navigator.canShare=cs0;else delete navigator.canShare}catch(e){}}
+  return {thoat,tom:dong[dong.length-1],sai:dong.filter(l=>/^\s*✗/.test(l)),dong,taiXuong};
 })()
