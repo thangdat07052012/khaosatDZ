@@ -447,6 +447,14 @@ body.tong-xem #tong-duoi [data-tg="ban"]{display:none}
 .bnm{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.35)}
 .kmoc{fill:#FFD400;stroke:#1E2522;stroke-width:1.5}.kmol{stroke:#FFD400;stroke-width:1.8;stroke-dasharray:4 3}
 .tsf.ok{background:rgba(47,158,68,.14);color:#2F9E44}
+/* bản 76: thanh phiếu kiểm lại (điện thoại) · lớp dẫn đường · khớp ảnh bản vẽ cũ · cột tuyến cũ */
+#kl-pill{flex-wrap:wrap;border-radius:16px;padding:6px 8px 6px 12px;max-width:100%;gap:2px 4px}#kl-pill b{font-weight:800;margin-right:2px}#kl-pill .dop{font-size:11.5px;color:var(--muted);margin-right:2px}#kl-pill button{height:30px;min-width:34px}
+#kl-pill .klm{display:inline-flex;align-items:center;gap:3px;font:800 15px var(--mono);margin-right:4px}#kl-pill .klm svg{width:24px;height:24px;transition:transform .25s}#kl-pill .klm path{fill:#FFD400;stroke:#1E2522;stroke-width:1.5;stroke-linejoin:round}
+#kllop{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.klv{fill:none;stroke:#FFD400;stroke-width:3;stroke-dasharray:7 5;stroke-linecap:round}.klo{fill:none;stroke:#FFD400;stroke-width:3.2}.klo.da{stroke:#2F9E44}
+.nax{position:relative;overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:10px;background:#5f6663}.nax img{display:block;width:100%;height:auto;cursor:crosshair}
+.nax i{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:3px solid #FFD400;border-radius:50%;box-shadow:0 0 0 2px #1E2522;pointer-events:none;font:800 11px/12px var(--mono);font-style:normal;color:#FFD400;text-indent:20px;white-space:nowrap}
+.kcu{fill:none;stroke:#F08C00;stroke-width:2.4}.kcu.mat{stroke:#E03131;stroke-width:3}.kcul{stroke:#F08C00;stroke-width:1.8;stroke-dasharray:3 2}
+.bnr .k{font-size:11px;color:#2F9E44;font-weight:800}.bna{flex-direction:column;align-items:stretch}.bna input[type=range]{width:100%}.bna .row{gap:5px}.bna .row>*{flex:1 1 auto}
 /* bản 69: sửa cột trên thẻ Maps tổng */
 .tss{align-items:center}.tss select,.tss input,.tss textarea{min-width:0;width:100%;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);color:var(--fg);font:600 13.5px var(--f)}
 .tss select,.tss input{height:34px;padding:0 8px}.tss textarea{padding:6px 8px;resize:vertical;font-weight:500}
@@ -1073,7 +1081,7 @@ function svgVe(v,w,h,o={}){
 }
 /* bản 54 (Truong «vẫn hơi giật»): chấm vị trí GPS vẽ ở lớp #meo riêng — GPS báo mỗi giây chỉ dời chấm, không dựng lại cả sơ đồ (1000 cột ~80–170 ms / lần) */
 let meK='';
-function meVe(){const e=document.getElementById('meo');if(!e)return;if(!(fix&&D&&D.geo&&V)||fix.acc>GPS_MANG){if(meK){meK='';e.innerHTML=''}return}
+function meVe(){klVe();const e=document.getElementById('meo');if(!e)return;if(!(fix&&D&&D.geo&&V)||fix.acc>GPS_MANG){if(meK){meK='';e.innerHTML=''}return}
   const m=geoToXY(fix.lat,fix.lon,false),ms=wS(m.x,m.y),x=ms[0].toFixed(1),y=ms[1].toFixed(1),r=Math.min(fix.acc*V.s,200).toFixed(1),k=x+','+y+','+r;
   if(k===meK)return;meK=k;e.innerHTML=`<circle class="meacc" cx="${x}" cy="${y}" r="${r}"/><circle class="me" cx="${x}" cy="${y}" r="7"/>`}
 let rafP=false,rafN=false,Vb=null;   /* Vb: khung nhìn lúc dựng SVG lần cuối */
@@ -1111,6 +1119,7 @@ function status(){
     h=`<span class="pill">Dời CAD: ${m(l[0])} m ${l[0]<0?'Tây':'Đông'}, ${m(l[1])} m ${l[1]<0?'Bắc':'Nam'}${c.kieu==='rieng'?'<button data-st="cq-">⟲ 1°</button><button data-st="cq+">⟳ 1°</button>':''}<button data-st="cdx">Xong</button><button data-st="cd0">Bỏ dời</button></span>`}
   else if(nenDoi){const l=nenLech(),m=v=>vn1(Math.abs(v));
     h=`<span class="pill">Dời ảnh: kéo cho khớp cột GPS · ${m(l[0])} m ${l[0]<0?'Tây':'Đông'}, ${m(l[1])} m ${l[1]<0?'Bắc':'Nam'}<button data-st="ndx">Xong</button><button data-st="nd0">Bỏ dời</button></span>`}
+  if(!TONG&&D&&D.kl&&!cadDoi&&!nenDoi)h=klPill()+h;   /* bản 76: phiếu kiểm lại — dẫn tới cột ⚑ */
   gpsMCu=null;
   if(gpsM){const g=gpsTxt();gpsMCu=g.m;h+=`<span class="pill" id="gps-pill">${g.m?`<span class="qdot q-${g.m}"></span>`:''}<span id="gps-t">${esc(g.h)}</span><button data-st="gstop">${gpsM.ds.length?'Dừng sớm':'Huỷ'}</button></span>`;
     if(g.m==='do')h+=`<span class="pill solo nhac">${GPS_NHAC}</span>`}
@@ -2926,6 +2935,7 @@ $('#status').addEventListener('click',e=>{
   else if(s==='xqk'){if(xoayKhoa())DB.moXoay=true;else delete DB.moXoay;luuCf();status();
     toast(xoayKhoa()?'Đã KHOÁ xoay hai ngón — bản đồ chỉ xoay khi bấm ⟲ ⟳':'Đã MỞ xoay hai ngón — vặn hai ngón quá 10° để xoay')}
   else if(s==='xqx'){xoayMo=false;status();xoayNut()}
+  else if(/^kl[-+dxqo]$/.test(s))klSt(s);   /* bản 76 */
 });
 $('#b-undo').addEventListener('click',()=>{const s=undoSt.pop();if(!s){toast('Không còn gì để hoàn tác');return}
   Object.assign(D,JSON.parse(s));editId=null;F=null;sheet.hidden=true;closeRoad();if(denId)(dsheet.hidden?veCot:veDen)();save();draw();toast('Đã hoàn tác')});
@@ -4115,10 +4125,10 @@ function khoDocDxf(s,kt){const L=String(s||'').split(/\r?\n/),n=L.length-1,ra=[]
 function banBlLoai(b){if(b==='ZP_TBA_HT')return {tt:'tba',shape:'tba'};const L=KHO_LOAI.find(x=>x[0]===b);return L?{tt:L[2],shape:L[3],doi:!!L[4],kh:L[0]}:{tt:'ht',shape:'tron'}}
 function banLuotCua(l){return (l&&(l.vung||l.ve))||''}
 function banLuotMoi(c){let m=null;for(const l of (c&&c.ds)||[])if(!m||(+l.t||0)>=(+m.t||0))m=l;return banLuotCua(m)}
-function banTrangThai(c){const ds=(c&&c.ds)||[],ng=new Set(ds.map(banLuotCua)),P=ds.some(l=>!l.anh)?ds.filter(l=>!l.anh):ds;let lech=0,vuot=false;
+function banTrangThai(c){const ds=(c&&c.ds)||[],ng=new Set(ds.map(banLuotCua)),P0=ds.some(l=>!l.anh)?ds.filter(l=>!l.anh):ds,P=c.kl?P0.filter(l=>l.kl!=null):P0;let lech=0,vuot=false;   /* bản 76: đã đo lại → chỉ so các lần đo lại */
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const d=khoD(P[i],P[j]);if(d>lech)lech=d;if(d>Math.hypot(khoAcc(P[i]),khoAcc(P[j])))vuot=true}
   const tt=c.gan||c.dolai?'lech':c.chot?'chot':vuot?'lech':ng.size<2?'mot':'chac';
-  return {tt,lech:Math.round(lech*100)/100,vuot,n:ng.size,nd:ds.length}}
+  return {tt,lech:Math.round(lech*100)/100,vuot,n:ng.size,nd:ds.length,kl:!!c.kl}}
 function banLyDo(c,b){b=b||banTrangThai(c);const a=[],f=v=>String(Math.round(v*10)/10).replace('.',',');
   if(c.gan)a.push('gần trùng cột khác'+(c.gan.d!=null?' (cách '+f(c.gan.d)+' m)':''));if(c.dolai)a.push('đánh dấu cần đo lại');
   if(b.vuot&&!c.chot)a.push('các lần đo lệch nhau '+f(b.lech)+' m');if(!a.length&&b.tt==='mot')a.push('mới một nguồn đo');return a.join('; ')}
@@ -4165,6 +4175,56 @@ function banPhieu(ds,o){o=o||{};return {app:'khao-sat-tuyen',kieu:'phieu-kiem-la
 /* màu mỗi lượt (lượt đo sớm hơn lấy màu trước — thêm lượt mới không đổi màu lượt cũ) */
 function banMauLuot(kho){const t=new Map();for(const c of kho||[])for(const l of c.ds||[]){const k=banLuotCua(l);if(!k)continue;const v=+l.t||0;if(!t.has(k)||v<t.get(k))t.set(k,v)}
   const M=new Map();[...t.entries()].sort((a,b)=>a[1]-b[1]||(a[0]<b[0]?-1:1)).forEach(([k],i)=>M.set(k,BAN_MAU[i%BAN_MAU.length]));return M}
+/* ===== bản 76 — phiếu kiểm lại (A5 việc 3–5) + tài liệu lên bản đồ (T2): hàm thuần (test mục 50) =====
+   · klDocPhieu: phiếu .json do 🧰 Bàn xuất (banPhieu) → {ten, ngay, cot} | {loi}. klCot: cột phiếu → cột dạng kho cho khoVeKS (bản vẽ khảo sát «Kiểm lại …»).
+     Cột bản vẽ mang p.kl = {id cột kho, so, lydo, lat, lon (chỗ phiếu), t? giờ đo lại, m? mét lệch so với chỗ phiếu}; chưa đo lại thì không vào kho (khoTuKhoCu).
+   · klHuong: mét + hướng (độ, từ Bắc theo chiều kim đồng hồ) từ chỗ đứng tới cột.
+   · Lần đo mang kl (khoLanCot, chỉ cột ĐÃ đo lại) → khoGop vào thẳng cột kho có id đó; khoTinh lấy vị trí theo các lần đo lại; banTrangThai chỉ so các lần đo lại.
+   · anhAff3: 3 cặp điểm (điểm ảnh → toạ độ phẳng) → affine [a,b,c,d,e,f] (X = a·x + c·y + e, Y = b·x + d·y + f); null khi 3 điểm gần thẳng hàng. anhAffNg: chiều ngược.
+   · exifGps: JPEG → {lat, lon, t?} từ thẻ GPS EXIF (null khi không có GPS). banAnhGan: cột kho gần nhất ≤ R m (theo chỗ dời tay nếu có).
+   · banSoTuyen: điểm cột tuyến cũ (chấm trên ảnh bản vẽ cũ) ↔ cột kho: ghép 1–1 gần nhất ≤ BAN_SO_R; cột cũ không thấy; cột mới (cách tuyến cũ ≤ BAN_MAT_M mà không ghép). */
+const BAN_SO_R=10,BAN_ANH_R=15;   /* ⚑ mặc định: ghép cột tuyến cũ ↔ tuyến dựng ≤ 10 m · ảnh EXIF gắn cột ≤ 15 m */
+function klDocPhieu(o){if(!o||o.app!=='khao-sat-tuyen'||o.kieu!=='phieu-kiem-lai'||!Array.isArray(o.cot))return {loi:'Không phải phiếu kiểm lại của app'};
+  const cot=o.cot.filter(c=>c&&c.id!=null&&c.lat!=null&&c.lon!=null&&isFinite(+c.lat)&&isFinite(+c.lon)&&Math.abs(+c.lat)<=90&&Math.abs(+c.lon)<=180&&(+c.lat||+c.lon));
+  return cot.length?{ten:String(o.ten||''),ngay:String(o.ngay||''),cot}:{loi:'Phiếu không có cột nào có toạ độ'}}
+function klCot(r){const tt=r.tt==='tba'||r.tt==='th'||r.tt==='moi'?r.tt:'ht';return {id:String(r.id),lat:+r.lat,lon:+r.lon,acc:+r.acc||null,so:String(r.so||''),loai:String(r.loai||''),tt,shape:tt==='tba'?'tba':'tron',ds:[]}}
+function klHuong(a,b){if(!a||!b)return null;const kx=111320*Math.cos(a.lat*Math.PI/180),dx=(b.lon-a.lon)*kx,dy=(b.lat-a.lat)*110574;return {m:Math.hypot(dx,dy),b:(Math.atan2(dx,dy)*180/Math.PI+360)%360}}
+function klSo(m){return m<1000?Math.round(m)+' m':(m/1000).toFixed(2).replace('.',',')+' km'}
+function anhAff3(s,d){const [p,q,r]=s,ux=q[0]-p[0],uy=q[1]-p[1],vx=r[0]-p[0],vy=r[1]-p[1],D0=ux*vy-vx*uy,sc=Math.max(Math.hypot(ux,uy),Math.hypot(vx,vy));
+  if(!(sc>0)||!(Math.abs(D0)>=0.02*sc*sc))return null;
+  const g=k=>{const u=d[1][k]-d[0][k],v=d[2][k]-d[0][k];return [(u*vy-v*uy)/D0,(v*ux-u*vx)/D0]},[a,c]=g(0),[b,dd]=g(1);
+  return [a,b,c,dd,d[0][0]-a*p[0]-c*p[1],d[0][1]-b*p[0]-dd*p[1]]}
+function anhAffAp(A,x,y){return [A[0]*x+A[2]*y+A[4],A[1]*x+A[3]*y+A[5]]}
+function anhAffNg(A,X,Y){const det=A[0]*A[3]-A[2]*A[1],x=X-A[4],y=Y-A[5];return [(A[3]*x-A[2]*y)/det,(-A[1]*x+A[0]*y)/det]}
+function exifGps(b){const u=b instanceof Uint8Array?b:new Uint8Array(b),n=u.length;if(n<4||u[0]!==0xFF||u[1]!==0xD8)return null;let i=2;
+  while(i+4<=n){if(u[i]!==0xFF)return null;const mk=u[i+1];if(mk===0xD9||mk===0xDA)return null;const L=(u[i+2]<<8)|u[i+3];
+    if(mk===0xE1&&L>=16&&u[i+4]===0x45&&u[i+5]===0x78&&u[i+6]===0x69&&u[i+7]===0x66&&u[i+8]===0&&u[i+9]===0)return exifTiff(u,i+10,Math.min(n,i+2+L));
+    i+=2+L}
+  return null}
+function exifTiff(u,o,end){if(o+8>end)return null;const le=u[o]===0x49&&u[o+1]===0x49;if(!le&&!(u[o]===0x4D&&u[o+1]===0x4D))return null;
+  const r16=p=>le?u[p]|(u[p+1]<<8):(u[p]<<8)|u[p+1],r32=p=>(le?(u[p]|(u[p+1]<<8)|(u[p+2]<<16)|(u[p+3]<<24)):((u[p]<<24)|(u[p+1]<<16)|(u[p+2]<<8)|u[p+3]))>>>0;
+  if(r16(o+2)!==42)return null;
+  const ifd=(q,f)=>{q=o+q;if(q+2>end)return;const k=r16(q);for(let j=0;j<k;j++){const e=q+2+j*12;if(e+12>end)return;f(r16(e),r16(e+2),r32(e+4),e+8)}};
+  const asc=(cnt,vp)=>{const a=cnt>4?o+r32(vp):vp;let t='';for(let j=0;j<cnt&&a+j<end&&u[a+j];j++)t+=String.fromCharCode(u[a+j]);return t};
+  let gp=0,ex=0,dt='';ifd(r32(o+4),(tag,typ,cnt,vp)=>{if(tag===0x8825)gp=r32(vp);else if(tag===0x8769)ex=r32(vp);else if(tag===0x0132&&typ===2)dt=dt||asc(cnt,vp)});
+  if(ex)ifd(ex,(tag,typ,cnt,vp)=>{if(tag===0x9003&&typ===2)dt=asc(cnt,vp)});
+  if(!gp)return null;const g={};
+  ifd(gp,(tag,typ,cnt,vp)=>{if((tag===1||tag===3)&&typ===2)g[tag]=String.fromCharCode(u[vp]);
+    else if((tag===2||tag===4)&&typ===5&&cnt===3){const q=o+r32(vp);if(q+24>end)return;const ra=k=>{const a=r32(q+8*k),b=r32(q+8*k+4);return b?a/b:0};g[tag]=ra(0)+ra(1)/60+ra(2)/3600}});
+  if(g[2]==null||g[4]==null)return null;const lat=g[2]*(g[1]==='S'?-1:1),lon=g[4]*(g[3]==='W'?-1:1);
+  if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180)||(!lat&&!lon))return null;const r={lat,lon};
+  const m=/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(dt);if(m){const t=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime();if(isFinite(t))r.t=t}
+  return r}
+function banAnhGan(kho,lat,lon,R){let b=null,bd=R==null?BAN_ANH_R:R;const p={lat,lon};
+  for(const c of kho||[]){const q=c.tay||c;if(!isFinite(q.lat)||!isFinite(q.lon))continue;const d=khoD(p,q);if(d<=bd){bd=d;b=c}}return b?{c:b,d:Math.round(bd*100)/100}:null}
+function banSoTuyen(P,kho,o){o=o||{};const R=o.R||BAN_SO_R,M=o.m||BAN_MAT_M,pos=c=>c.tay||c;if(!P||!P.length)return {khop:[],cu:[],moi:[],tb:0,max:null,n:0};
+  let a=90,b=180,cc=-90,d=-180;for(const q of P){a=Math.min(a,q.lat);cc=Math.max(cc,q.lat);b=Math.min(b,q.lon);d=Math.max(d,q.lon)}
+  const kx=111320*Math.cos(P[0].lat*Math.PI/180),e=Math.max(R,M),dl=e/110574,dn=e/kx,cap=[];
+  const K=(kho||[]).filter(c=>{const q=pos(c);return isFinite(q.lat)&&isFinite(q.lon)&&q.lat>=a-dl&&q.lat<=cc+dl&&q.lon>=b-dn&&q.lon<=d+dn});
+  P.forEach((p,i)=>{for(const c of K){const x=khoD(p,pos(c));if(x<=R)cap.push([x,i,c])}});cap.sort((x,y)=>x[0]-y[0]);
+  const dI=new Set(),dC=new Set(),khop=[];for(const [x,i,c] of cap){if(dI.has(i)||dC.has(c.id))continue;dI.add(i);dC.add(c.id);khop.push({i,id:c.id,d:Math.round(x*100)/100})}
+  khop.sort((x,y)=>x.i-y.i);let sm=0,mx=null;for(const k of khop){sm+=k.d;if(!mx||k.d>mx.d)mx=k}
+  return {khop,cu:P.map((q,i)=>i).filter(i=>!dI.has(i)),moi:K.filter(c=>!dC.has(c.id)&&banDenDuong(pos(c),P,kx)<=M).map(c=>c.id),tb:khop.length?Math.round(sm/khop.length*100)/100:0,max:mx,n:P.length}}
 /* ===== bản 68 — KHO MAPS TỔNG (hàm thuần; IndexedDB kstuyen_kho + vẽ ở phần app) =====
    Cột kho = {id, lat, lon, acc, n, xa, xaMa, gan?, …KHO_TT, ds:[lần đo]} — vị trí / ± / thuộc tính luôn TÍNH LẠI từ ds (khoTinh).
    Lần đo = {k (id cột trong bản vẽ — duy nhất), lat, lon, acc, t, ve (id bản vẽ), veTen, pid, vung? (id vùng nạp), …KHO_TT}.
@@ -4175,8 +4235,10 @@ const KHO_SS=['lat','lon','acc','t','veTen','code','moi','tay','noi'].concat(KHO
 function khoAcc(l){const a=+(l&&l.acc);return a>0&&isFinite(a)?a:KHO_ACC0}
 /* khoảng cách phẳng tại chỗ (m) — đủ chính xác dưới vài km, nhanh hơn haversine */
 function khoD(a,b){const dx=(a.lon-b.lon)*111320*Math.cos(a.lat*Math.PI/180),dy=(a.lat-b.lat)*110574;return Math.sqrt(dx*dx+dy*dy)}
-function khoTinh(c){let sw=0,sa=0,so=0,m=null;const gps=c.ds.some(l=>!l.anh);   /* bản 69.2: có lần đo GPS thì vị trí theo GPS, bỏ lần đặt tay theo ảnh */
-  for(const l of c.ds){if(!m||(+l.t||0)>=(+m.t||0))m=l;if(gps&&l.anh)continue;const a=khoAcc(l),w=1/(a*a);sw+=w;sa+=l.lat*w;so+=l.lon*w}
+function khoTinh(c){let sw=0,sa=0,so=0,m=null,kt=0;const gps=c.ds.some(l=>!l.anh),kl=c.ds.some(l=>l.kl!=null&&!l.anh);   /* bản 69.2: có lần đo GPS thì vị trí theo GPS, bỏ lần đặt tay theo ảnh */
+  /* bản 76: có lần ĐO LẠI tại chỗ theo phiếu kiểm lại (l.kl) → vị trí theo các lần đo lại (lần đo cũ giữ làm lịch sử), c.kl = giờ đo lại mới nhất */
+  for(const l of c.ds){if(!m||(+l.t||0)>=(+m.t||0))m=l;if(kl&&l.kl!=null&&!l.anh)kt=Math.max(kt,+l.t||1);if(gps&&l.anh||kl&&l.kl==null)continue;const a=khoAcc(l),w=1/(a*a);sw+=w;sa+=l.lat*w;so+=l.lon*w}
+  if(kt)c.kl=kt;else delete c.kl;
   if(!sw)return c;if(gps)delete c.anh;else c.anh=1;
   c.lat=sa/sw;c.lon=so/sw;c.acc=Math.max(0.1,Math.round(10/Math.sqrt(sw))/10);c.n=c.ds.length;
   for(const k of KHO_TT)if(m[k]!=null&&m[k]!=='')c[k]=m[k];else delete c[k];
@@ -4215,7 +4277,7 @@ function khoApSua(c){delete c.kh;delete c.dolai;delete c.chot;let vt=null,dl=nul
     else if(s.kieu==='vitri'){if(!vt||(+s.t||0)>=vt.t)vt={t:+s.t||0,v:v&&isFinite(v.lat)&&isFinite(v.lon)?v:null}}
     else if(s.kieu==='dolai')dl=v?{t:+s.t||0}:null
     else if(s.kieu==='chot')ch=v?{t:+s.t||0}:null}   /* bản 75: ✓ chốt cột (Bàn dựng tuyến) */
-  if(vt&&vt.v&&isFinite(c.lat))c.tay={lat:+vt.v.lat,lon:+vt.v.lon,m:Math.round(khoD(c,vt.v)*100)/100,t:vt.t};else delete c.tay;
+  if(vt&&vt.v&&isFinite(c.lat)&&!(c.kl&&vt.t<c.kl))c.tay={lat:+vt.v.lat,lon:+vt.v.lon,m:Math.round(khoD(c,vt.v)*100)/100,t:vt.t};else delete c.tay;
   if(dl&&!(c.ds||[]).some(l=>(+l.t||0)>dl.t))c.dolai=dl.t;
   if(ch)c.chot=ch.t;
   return c}
@@ -4273,6 +4335,7 @@ function khoGop(kho,ds,o){o=o||{};const G=0.001,uid=o.uid||(()=>Date.now().toStr
   /* quyết định vừa nhận: gop → nhập cột kia vào; tach / dolai → hết ⚑ giữa hai cột */
   const qdAp=ms=>{for(const s of ms){if(!qd(s))continue;for(const k of s.ks||[khoKOf(s.voi)]){const c=SC.get(s),p=K.get(k);if(!c||!p||p===c)continue;
       if(s.kieu==='gop')nhap(c,p);else{if(c.gan&&c.gan.id===p.id){delete c.gan;cham.add(c.id)}if(p.gan&&p.gan.id===c.id){delete p.gan;cham.add(p.id)}}}}};
+  const KI=new Map(kho.map(c=>[String(c.id),c]));   /* bản 76: id cột kho → cột (lần đo lại theo phiếu vào thẳng cột đó, không theo vị trí) */
   for(const l of ds||[]){
     if(!l||l.lat==null||l.lon==null||!isFinite(l.lat)||!isFinite(l.lon)||Math.abs(l.lat)>90||Math.abs(l.lon)>180){r.ngoai.push(l);continue}
     let x=null;if(o.xa){x=xaTim(o.xa,l.lat,l.lon);if(!x){r.ngoai.push(l);continue}}
@@ -4285,6 +4348,7 @@ function khoGop(kho,ds,o){o=o||{};const G=0.001,uid=o.uid||(()=>Date.now().toStr
     let ep=null;const khac=new Set();
     if(l.k!=null)for(const s of Q.get(l.k)||[]){const c=SC.get(s);if(!c||bo.has(c.id)||s.bo)continue;if(s.kieu==='gop')ep=ep||c;else khac.add(c)}
     for(const s of Array.isArray(l.sua)?l.sua:[])if(s&&qd(s))for(const k of s.ks||[khoKOf(s.voi)]){const p=K.get(k);if(!p)continue;if(s.kieu==='gop')ep=ep||p;else khac.add(p)}
+    if(!ep&&l.kl!=null){const q=KI.get(String(l.kl));if(q&&!bo.has(q.id)){ep=q;r.kl=(r.kl|0)+1}}   /* bản 76 */
     if(ep){ep.ds.push(l);if(l.k!=null)K.set(l.k,ep);const ms=nhan(ep,l);khoTinh(ep);ghiXa(ep);dich(ep);r.gop++;cham.add(ep.id);qdAp(ms);continue}
     let c=null,d=1/0;quanh(l.lat,l.lon,q=>{const e=khoD(l,q);if(e<d){d=e;c=q}});
     const S=c?khoAcc(l)+c.acc:0,cungVe=!!c&&l.ve!=null&&c.ds.some(q=>q.ve===l.ve&&q.k!==l.k),tach=!!c&&khac.has(c);
@@ -4511,7 +4575,7 @@ function tayDat(p,o){if(!p||p.lat==null||p.lon==null||!D.geo)return;const b=o.b|
 function tayBo(p){if(!p||!p.tay||p.lat==null)return;snap();const a=geoToXY(p.tay.lat,p.tay.lon,false),b=geoToXY(p.lat,p.lon,false);
   p.x+=b.x-a.x;p.y+=b.y-a.y;delete p.tay;save();draw();toast(`${parse(p.code).so||'Cột'}: về vị trí GPS`)}
 function vnOf(p,tb){const v=vnCot(p,tb);return v&&{x:+v.x.toFixed(3),y:+v.y.toFixed(3),h:v.h,goc:v.goc,phac:v.phac}}
-function gpsLab(){$('#gps-lab').textContent=fix?(fix.acc>GPS_MANG?'không GPS':`±${vn1(fix.acc)} m`):'GPS'}   /* bản 69.1: ±50.000 m → «không GPS» */
+function gpsLab(){klNhan();$('#gps-lab').textContent=fix?(fix.acc>GPS_MANG?'không GPS':`±${vn1(fix.acc)} m`):'GPS'}   /* bản 69.1: ±50.000 m → «không GPS» */
 function placeGps(){dropAuto();closeSheet();const xy=geoToXY(fix.lat,fix.lon),kb=cotBut();if(kb){cotNhanh(xy.x,xy.y,fix,kb);return}if(DB.che!=='cs')dongDen();
   if(DB.che==='cs'){const q=denGan(xy,Math.max(12,(fix.acc||0)*1.5));if(q)denApDung(q,DB.denBut||'L100');else denThem(xy.x,xy.y,fix);return}
   addPole(xy.x,xy.y,null,fix)}
@@ -4562,6 +4626,7 @@ function gpsXong(){
   const r=gpsLoc(ds);fix={lat:r.lat,lon:r.lon,acc:r.acc,t:Date.now(),n:r.n,tong:r.tong,ms:t,canh:r.canh};gpsLab();
   window.__gpsKQ={...fix,muc:M.muc};   /* để kiểm tự động đọc kết quả */
   if(M.muc==='moc'){showMocForm(fix);return}
+  if(M.muc==='kl'){klGhi(fix);return}   /* bản 76: đo lại cột của phiếu kiểm lại */
   denMsg='';placeGps();if(M.veSau||ngoaiManHinh(fix.lat,fix.lon)){veToi(fix.lat,fix.lon);draw()}
   const m=gpsMau(r.acc),dm=denMsg;
   setTimeout(()=>toast(dm+`Đo ${vn1(t/1000)} s · ${r.n}/${r.tong} lần${M.nTruoc?` (+${M.nTruoc} lúc đứng chờ)`:''} · ±${vn1(r.acc)} m — ${MAU_TEN[m]}${m==='do'?'. '+GPS_NHAC+', rồi đo lại':''}${r.diChuyen?' · Máy đang di chuyển: đứng yên tại chân cột rồi đo lại':r.boDiChuyen?` · bỏ ${r.boDiChuyen} lần đang đi`:''}`),60);
@@ -5098,6 +5163,7 @@ panel.addEventListener('change',async e=>{
   if(e.target.id==='imp'){
     if(/\.(dxf|dwg)$/i.test(fl[0].name)){closePanel();await cadNap(fl[0]);return}
     try{const o=JSON.parse(await docFile(fl[0]));
+      if(o.kieu==='phieu-kiem-lai'){klMo(o,fl[0].name);return}   /* bản 76 */
       if(o.kieu==='maps-tong'){closePanel();await tongNap(o,fl[0].name);return}   /* bản 68: file vùng Maps tổng mở nhầm ở đây → nạp vào kho */
       if(o.kieu==='sao-luu'&&Array.isArray(o.ds)){const r=napSaoLuu(o),na=await anhNap(goiDocAnh(o));closePanel();toast(`Sao lưu: thêm ${r.them} bản vẽ${r.co?`, ${r.co} bản đã có (bỏ qua)`:''}${anhBao(na)}`);return}
       if(!Array.isArray(o.poles))throw 0;napPoles(o.poles);
@@ -5269,7 +5335,7 @@ function khoLanCot(p,ve,veTen){const r=parse(p.code),dn=denDoc(p.code),th=r.cotT
   const o={k:p.id,lat:+p.lat,lon:+p.lon,acc:p.acc!=null&&isFinite(p.acc)?+p.acc:null,t:p.gt||p.t||0,ve,veTen:veTen||'',pid:p.id,so:r.so||'',
     loai:pair(r.cotHT,r.cotTT),day:pair(r.dayHT,r.dayTT),den:dn.loai?(DEN_TEN[dn.loai]||dn.loai)+(dn.n>1?' × '+dn.n:'')+(dn.hong?' · hỏng':''):dn.hong?'Đèn hỏng':'',
     gc:r.dd.concat(r.gc.filter(t=>!denLoai(t)&&!denSlTok(t))).join('; '),tt:p.shape==='tba'?'tba':th?'th':p.moi?'moi':'ht',shape:p.shape||'tron'};
-  if(isDoi(p,r))o.doi=1;const cp=capCua(p,r);if(cp)o.cap=cp;const ty=khoTay(p);if(ty)o.tay=ty;return o}   /* bản 69: + chỗ dời tay (lat / lon vẫn GPS gốc) */
+  if(isDoi(p,r))o.doi=1;const cp=capCua(p,r);if(cp)o.cap=cp;const ty=khoTay(p);if(ty)o.tay=ty;if(p.kl&&p.kl.t&&p.kl.id!=null)o.kl=String(p.kl.id);return o}   /* bản 69: + chỗ dời tay (lat / lon vẫn GPS gốc) */
 /* bản 69.2 (Truong 10/12 «máy tính vẽ ở khảo sát xong chuyển thẳng sang Maps tổng, bỏ bước xuất / nhập file»): máy tính (anh = tongMayTinh()) lấy cả cột ĐẶT TAY
    THEO ẢNH (bản vẽ neo ảnh 69.1, D.geo.anh) — lần đo mang cờ anh:1, toạ độ từ neo, ± KHO_ANH m; sau có lần đo GPS gộp vào thì vị trí theo GPS (khoTinh) ⚑.
    Điện thoại: chỉ cột GPS như cũ */
@@ -5342,7 +5408,7 @@ async function tongMo(){if(TONG)return;if(gpsM){toast('Đang lấy GPS — xong 
   if(!DB.tongV&&TG.loc.length)tongXemHet();draw();
   const r=await khoQuet(false);if(TONG&&r&&(r.moi||r.gop||r.capNhat)){if(!DB.tongV)tongXemHet();draw();if(r.moi)toast(`Maps tổng: thêm ${r.moi} cột từ bản vẽ trên máy`+(r.ngoai.length?` · ${r.ngoai.length} cột ngoài tỉnh không nhận`:''))}
   khoXaDs().then(()=>{if(TONG){tongChip();draw();dongTuDong(true)}})}   /* bản 70: điện thoại có mạng tự tải kho chung (xã đang xem + xã đã từng tải) */
-function tongDong(){if(!TONG)return;DB.tongV=vq()?{s:V.s,tx:V.tx,ty:V.ty,q:V.q}:{s:V.s,tx:V.tx,ty:V.ty};DB.tongTam=tongLL({x:W/2,y:H/2});   /* bản 69.1: tâm khung để neo ảnh bản vẽ chưa có GPS */
+function tongDong(){if(!TONG)return;BAN.anh=null;DB.tongV=vq()?{s:V.s,tx:V.tx,ty:V.ty,q:V.q}:{s:V.s,tx:V.tx,ty:V.ty};DB.tongTam=tongLL({x:W/2,y:H/2});   /* bản 69.1: tâm khung để neo ảnh bản vẽ chưa có GPS */
   BAN.moc=null;BAN.gop=null;D=TONG.D0;V=TONG.V0;TONG=null;TG.hl=null;TG.hlXong=null;TG.chon=null;TG.doi=null;TG.keo=null;tsheet.hidden=true;
   document.body.classList.remove('tong');$('#tong-tren').hidden=true;$('#tong-duoi').hidden=true;$('#b-tong').textContent='🗺';title();luuCf();sizeUp();nenTuNeo(false,true);draw()}
 $('#b-tong').addEventListener('click',()=>{if(TONG)tongDong();else{if(tongMayTinh())tongTheoVe();tongMo()}});
@@ -5420,14 +5486,14 @@ function tongVe(){const t0=performance.now();Vb={s:V.s,tx:V.tx,ty:V.ty,q:vq()};c
     const c=v.c;if(gan&&(c.tay||(keo&&keo.id===c.id))){const a=veX(c.lat,c.lon);h+=`<line class="kct" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${x}" y2="${y}"/><circle class="kcp" cx="${f1(a[0])}" cy="${f1(a[1])}" r="2.6"/>`}   /* bản 69: dời tay — chấm nhỏ = vị trí GPS */
     if(TG.chon===c.id||TG.pkOn&&TG.pk.has(c.id))h+=`<circle class="kca${TG.doi&&TG.doi.id===c.id?' doi':''}" cx="${x}" cy="${y}" r="${R+6}"/>`;if(c.gan)h+=`<circle class="kcg" cx="${x}" cy="${y}" r="${R+3.5}"/>`;else if(c.dolai)h+=`<circle class="kcd" cx="${x}" cy="${y}" r="${R+3.5}"/>`;
     h+=`<circle class="kc ${esc(c.tt||'ht')}" cx="${x}" cy="${y}" r="${R}"${BAN.mauOn?banMauSt(c):''}/>`;if(nhan&&c.so)h+=`<text class="lb kso" x="${f1(v.x+R+3)}" y="${f1(v.y+4)}">${esc(c.so)}</text>`}
-  if(BAN.gop||BAN.moc||banMoKhong())h+=banMocSvg(veX);cv.innerHTML=h;TG.ve=ve;if(BAN.khung&&BAN.tab==='cot'&&banMoKhong())banHen();nenVe();meVe();status();nenNut();xoayNut();tongDuoi();dongHen();TG.ms=performance.now()-t0}
+  if(BAN.gop||BAN.moc||banMoKhong())h+=banMocSvg(veX);if(ANC.ds&&ANC.ds.length&&tongMayTinh())h=banAnhSvg()+h+banTuyenSvg(veX);cv.innerHTML=h;TG.ve=ve;if(BAN.khung&&BAN.tab==='cot'&&banMoKhong())banHen();nenVe();meVe();status();nenNut();xoayNut();tongDuoi();dongHen();TG.ms=performance.now()-t0}
 /* bản 69.3: dây của cột trong khung (đầu kia có thể ngoài khung / ngoài bộ lọc); cột dời tay / đang kéo vẽ ở chỗ dời; dây ngắn < 1,5 px bỏ; tối đa 8000 dây */
 function tongDaySvg(ds,veX,keo){const K=TG.kk;if(!K||!ds.length)return '';const vt=c=>keo&&keo.id===c.id?keo:c.tay||c,da=new Set(),f=v=>v.toFixed(1);let d='',n=0;
   for(const c of ds){for(const l of c.ds||[])for(const r of l.noi||[]){const b=khoDauDay(K,l,r);if(!b||b===c)continue;const kk=c.id<b.id?c.id+'|'+b.id:b.id+'|'+c.id;if(da.has(kk))continue;da.add(kk);
       const p=vt(c),q=vt(b),A=veX(p.lat,p.lon),B=veX(q.lat,q.lon);if(Math.abs(A[0]-B[0])+Math.abs(A[1]-B[1])<1.5)continue;d+='M'+f(A[0])+' '+f(A[1])+'L'+f(B[0])+' '+f(B[1]);n++}
     if(n>=8000)break}
   return d?`<path class="kdh" d="${d}"/><path class="kdy" d="${d}"/>`:''}
-function tongPill(){if(BAN.gop||BAN.moc)return banPill();if(TG.pkOn)return `<span class="pill hl"><span><b>${TG.pk.size}</b> cột đang chọn</span>${TG.pk.size?'<button data-st="tg-pk0">Bỏ hết</button>':''}<button data-st="tg-pkx">Xong</button></span>`;
+function tongPill(){if(BAN.gop||BAN.moc||BAN.anh)return banPill();if(TG.pkOn)return `<span class="pill hl"><span><b>${TG.pk.size}</b> cột đang chọn</span>${TG.pk.size?'<button data-st="tg-pk0">Bỏ hết</button>':''}<button data-st="tg-pkx">Xong</button></span>`;
   if(TG.hl){const n=TG.hl.pts.length;
     return `<span class="pill hl"><span>${n<2?'Chạm các điểm dọc tuyến':'<b>'+n+' điểm</b>'} ±${TG.hl.m} m</span><button data-st="tg-m-" aria-label="Hẹp lại 50 m">−</button><button data-st="tg-m+" aria-label="Rộng ra 50 m">+</button>${n?'<button data-st="tg-lui" aria-label="Bỏ điểm cuối">↶</button>':''}${n>=2?'<button data-st="tg-hlx">Xong</button>':''}<button data-st="tg-hlh">Huỷ</button></span>`}
   if(TG.doi){const c=khoTim(TG.doi.id);return `<span class="pill hl"><span>✥ Dời cột ${esc(c&&c.so||'')}: kéo hoặc chạm chỗ đúng</span>${c&&c.tay?`<button data-st="tg-doi0">↶ Về GPS</button>`:''}<button data-st="tg-doix">Xong</button></span>`}   /* bản 69 */
@@ -5438,7 +5504,7 @@ function tongPill(){if(BAN.gop||BAN.moc)return banPill();if(TG.pkOn)return `<spa
 function tongDuoi(){const n=(KHO.ds||[]).length,m=TG.loc.length;let g=0;for(const c of TG.loc)if(c.gan)g++;
   let dl=0;for(const c of TG.loc)if(c.dolai)dl++;
   $('#tg-tt').innerHTML=`<b>${m.toLocaleString('vi-VN')}</b>${m<n?' / '+n.toLocaleString('vi-VN'):''} cột · ${TG.nXa} xã · ${TG.nLuot} lượt${g?' · ⚑ '+g:''}${dl?' · đo lại '+dl:''}${dongTt()}`;document.body.classList.toggle('tong-xem',!tongMayTinh())}
-function tongSt(s){if(s==='tg-banx'){BAN.gop=null;BAN.moc=null;draw();banVe();return}const h=TG.hl;
+function tongSt(s){if(s==='tg-banx'){BAN.gop=null;BAN.moc=null;if(BAN.anh){BAN.anh=null;closePanel()}draw();banVe();return}if(s==='tg-banok'){BAN.anh=null;BAN.tab='nap';draw();banVe();return}if(s==='tg-banan'){banAnhPanel();return}const h=TG.hl;
   if(s==='tg-doix'||s==='tg-doi0'){const c=TG.doi&&khoTim(TG.doi.id);if(s==='tg-doi0'){if(c&&c.tay)tongDoiDat(c,c.lat,c.lon);return}TG.doi=null;draw();if(c)tongThe(c);return}   /* bản 69: ✥ dời xong (thẻ mở lại, cột vào dải bản đồ còn thấy) / về GPS */
   if(s==='tg-m-'||s==='tg-m+'){if(!h)return;h.m=Math.max(50,Math.min(1000,h.m+(s==='tg-m+'?50:-50)));DB.tongHL=h.m;luuCf();draw()}
   else if(s==='tg-lui'){if(h&&h.pts.length){h.pts.pop();draw()}}
@@ -5498,7 +5564,7 @@ async function tongThe(c,giu){TG.chon=c.id;const cuon=giu?tsheet.scrollTop:0;
     <p class="note tsah">📷 Ảnh cột</p><div id="ts-anh" class="tsa"></div>
     ${sua?`<div class="row tsv"><button class="btn sm" type="button" data-tt="chup">📷 Chụp ảnh</button><button class="btn sm" type="button" data-tt="anh">🖼 Chọn ảnh</button>${!c.gan&&!c.dolai?'<button class="btn sm" type="button" data-tt="dl1">Đánh dấu đo lại</button>':''}</div>`:''}
     <p class="note tsah">Các lần đo (${c.ds.length})</p>
-    ${L.map(l=>`<div class="tsl"><span>${ngayVN(+l.t)} · ${esc(l.veTen||'Bản vẽ')}${l.so&&l.so!==c.so?' · số '+esc(l.so):''}${l.tay?' · dời tay '+vn1(+l.tay.m||0)+' m ở bản vẽ':''}</span><span class="note" style="flex:0 0 auto">± ${vn1(l.acc||KHO_ACC0)} m · ${l.vung?'vùng nạp':'máy này'}</span>${sua&&L.length>1?`<button class="btn sm" type="button" data-tt="tach" data-k="${esc(l.k)}" aria-label="Tách lần đo này ra cột riêng">Tách</button>`:''}</div>`).join('')}
+    ${L.map(l=>`<div class="tsl"><span>${ngayVN(+l.t)} · ${esc(l.veTen||'Bản vẽ')}${l.so&&l.so!==c.so?' · số '+esc(l.so):''}${l.tay?' · dời tay '+vn1(+l.tay.m||0)+' m ở bản vẽ':''}${l.kl!=null?' · ↻ đo lại theo phiếu':''}</span><span class="note" style="flex:0 0 auto">± ${vn1(l.acc||KHO_ACC0)} m · ${l.vung?'vùng nạp':'máy này'}</span>${sua&&L.length>1?`<button class="btn sm" type="button" data-tt="tach" data-k="${esc(l.k)}" aria-label="Tách lần đo này ra cột riêng">Tách</button>`:''}</div>`).join('')}
     ${sua&&S.length?`<p class="note tsah">Lịch sử sửa (${S.filter(x=>!x.bo).length})</p>${S.slice(0,8).map(x=>`<div class="tsls${x.bo?' bo':''}">${gioNgan(x.t)} · ${esc(tongSuaTen(x))}${x.bo?' (đã lùi)':''}</div>`).join('')}${S.length>8?`<p class="note">… ${S.length-8} lần sửa cũ hơn</p>`:''}
       ${cuoi?`<button class="btn sm tslui" type="button" data-tt="lui">↶ Lùi: ${esc(tongSuaTen(cuoi))}</button>`:''}`:''}
     <div class="row" style="margin-top:8px">${ve.length?ve.map(l=>`<button class="btn pri" type="button" data-tt="mo" data-ve="${esc(l.ve)}" data-pid="${esc(l.pid)}">Mở bản vẽ chứa cột này${ve.length>1?' — '+esc(l.veTen):''}</button>`).join('')
@@ -5578,6 +5644,7 @@ function tongMenu(){const ds=KHO.ds||[],mt=tongMayTinh();let may=0,nap=0,kc=0,g=
     <button class="big${mt?'':' pri'}" data-a="tg-dxdua"><b>➜ Đưa sang khảo sát</b><span>Chọn cột (khung đang xem, theo xã, vùng khoanh hoặc chạm từng cột) → bản vẽ khảo sát mới có sẵn các cột đó để đi khảo sát.</span></button>
     ${mt?`<button class="big pri" data-a="tg-xuat"><b>⇩ Xuất vùng (.json)</b><span>Cả kho, theo phường / xã (chọn nhiều), hoặc hành lang dọc tuyến vẽ trên bản đồ (±200 m, đổi được). Gửi Zalo cho điện thoại sắp đi.</span></button>
     <button class="big" data-a="tg-dx"><b>📐 Xuất DXF (AutoCAD, VN-2000)</b><span>Theo phường / xã, một lượt, vùng khoanh trên bản đồ hoặc các cột đang chọn. Vị trí theo chỗ dời tay hoặc theo GPS.</span></button>`:''}
+    <button class="big" data-a="tg-kl"><b>📋 Nạp phiếu kiểm lại</b><span>File .json máy tính xuất từ 🧰 Bàn (cột ⚑): app dẫn tới từng cột (mũi tên + số mét), đo lại GPS tại chỗ, ⇩ Gửi kết quả về máy tính.</span></button>
     <button class="big" data-a="tg-nap"><b>⇧ Nạp file vào Maps tổng</b><span>${mt?'File từ điện thoại / máy khác: ':''}File vùng Maps tổng, file bản vẽ .json xuất từ app, hoặc file Sao lưu tất cả. Cột đã có thì gộp, không nhân đôi.</span></button>
     <button class="big" data-a="tg-vung"><b>Vùng đang có (${((KHO.meta&&KHO.meta.vung)||[]).length})</b><span>Tên vùng, số cột, ngày nạp · Bỏ vùng khi đi xong (cột chấm tại máy giữ nguyên).</span></button>
     <button class="big" data-a="tg-quet"><b>⟳ Lấy lại cột ${mt?'(GPS + đặt tay theo ảnh)':'GPS'} từ mọi bản vẽ trên máy</b><span>Bình thường app tự lấy sau mỗi lần lưu; bản vẽ không đổi gì.</span></button>
@@ -5604,6 +5671,7 @@ async function tongAct(a,b){
   else if(a==='tg-ghi')tongXuatGhi(b.dataset.m);
   else if(a==='tg-bo')tongBoVung(b.dataset.id,b);
   else if(a==='tg-banso'){closePanel();banMo(true);banSo(b.dataset.id)}   /* bản 75 */
+  else if(a==='tg-kl'){closePanel();tongChonFile()}   /* bản 76 */
   else if(a==='tg-xem'){closePanel();TG.luot=b.dataset.id;TG.xa='';TG.hs=false;tongLocLai();tongXemHet()}}
 /* chọn vùng → danh sách cột */
 function tongChonVung(kieu){const ds=KHO.ds||[];
@@ -5631,7 +5699,7 @@ async function tongXuatGhi(kieu){const v=tongChonVung(kieu),kem=anhBat('goi');if
 function tongChonFile(){const i=document.createElement('input');i.type='file';i.accept='.json,.dxf,application/json';i.multiple=true;
   i.onchange=async()=>{for(const f of i.files){if(/\.dxf$/i.test(f.name)){await banNapDxfF(f);continue}let o;try{o=JSON.parse(await f.text())}catch(e){toast(f.name+': không đọc được (không phải .json)');continue}await tongNap(o,f.name)}};i.click()}
 /* NẠP một file: vùng Maps tổng / bản vẽ .json / sao lưu → lần đo (gắn id vùng) → khoGop (không nhân đôi) */
-async function tongNap(o,tenF){await KHO.nap();let vung,ds;
+async function tongNap(o,tenF){if(o&&o.kieu==='phieu-kiem-lai')return klMo(o,tenF);await KHO.nap();let vung,ds;   /* bản 76: phiếu kiểm lại → bản vẽ khảo sát dẫn đường */
   if(o&&o.app==='khao-sat-tuyen'&&o.kieu!=='maps-tong'&&(Array.isArray(o.poles)||Array.isArray(o.ds))){   /* bản vẽ / sao lưu: tách số, loại, đèn… bằng khoLanCot như cột trên máy */
     const L=Array.isArray(o.poles)?[{id:'f:'+(o.ten||tenF)+'|'+(o.ngay||''),ten:o.ten||tenF,poles:o.poles}]:o.ds.filter(d=>d&&Array.isArray(d.poles));
     vung={id:'f:'+tenF,ten:o.ten||String(tenF).replace(/\.json$/i,''),kieu:'ban-ve'};ds=[];for(const d of L)for(const l of khoTuVe(d)){l.vung=vung.id;ds.push(l)}
@@ -5646,7 +5714,7 @@ async function tongNap(o,tenF){await KHO.nap();let vung,ds;
   await KHO.ghi(r.ids,[],['vung']);const na=await anhNap(goiDocAnh(o));if(TONG){tongLocLai();draw()}   /* bản 69: ảnh kèm gói giữ ds / cot (lần đo ve + pid, neo ds:'kho') */
   panel.innerHTML=`<div class="pin">
     <div class="row" style="align-items:center"><h2 style="flex:1 1 auto">Đã nạp «${esc(ban.ten)}»</h2><button class="btn" data-a="close" style="flex:0 0 auto">Đóng</button></div>
-    <div class="kq"><span>${ds.length.toLocaleString('vi-VN')} lần đo → <b>${r.moi.toLocaleString('vi-VN')}</b> cột mới · <b>${r.gop.toLocaleString('vi-VN')}</b> gộp vào cột có sẵn · ${(r.trung+r.capNhat).toLocaleString('vi-VN')} đã có (không nhân đôi)${r.gan?' · ⚑ '+r.gan+' gần trùng':''}${anhBao(na)}</span>
+    <div class="kq"><span>${ds.length.toLocaleString('vi-VN')} lần đo → <b>${r.moi.toLocaleString('vi-VN')}</b> cột mới · <b>${r.gop.toLocaleString('vi-VN')}</b> gộp vào cột có sẵn · ${(r.trung+r.capNhat).toLocaleString('vi-VN')} đã có (không nhân đôi)${r.gan?' · ⚑ '+r.gan+' gần trùng':''}${r.kl?' · ↻ '+r.kl+' lần đo lại theo phiếu kiểm lại (vào đúng cột)':''}${anhBao(na)}</span>
       ${ngoai.length?`<span class="note">⚑ ${ngoai.length} cột ngoài tỉnh Thanh Hóa — không nhận.</span>`:''}<span class="note">Vùng này đang có ${n.toLocaleString('vi-VN')} cột trong Maps tổng.</span></div>
     ${tongMayTinh()?banSoKq(ban.id):''}
     <div class="row"><button class="btn pri" data-a="tg-xem" data-id="${esc(ban.id)}">Xem trên bản đồ</button><button class="btn danger" data-a="tg-bo" data-id="${esc(ban.id)}">Bỏ vùng này</button></div>
@@ -5677,11 +5745,11 @@ async function khoNapSaoLuu(k){if(!k||!Array.isArray(k.cot))return null;try{awai
    Nền CAD của Maps tổng: DB.tongCad (nét nằm ở kstuyen_cad như CAD bản vẽ), lấy thêm được CAD VN-2000 đã nạp ở các bản vẽ. Màu theo lượt: DB.banMau.
    Sửa bằng chuột (thẻ cột): ✥ dời / đổi ký hiệu (bản 69) + ⊕ gộp với cột bất kỳ, Tách lần đo, ✓ Chốt — đều là lần sửa kho (có lịch sử, ↶ lùi được).
    Xuất: DXF (hộp tongDxf — buildDxfTu), phiếu kiểm lại .json (cột ⚑) cho điện thoại. Điện thoại: không có Bàn (Maps tổng chỉ xem). */
-const BAN={tab:'cot',loc:'',khung:true,so:null,moc:null,gop:null,hen:null,mauM:new Map(),mauOn:false,kq:null};
+const BAN={tab:'cot',loc:'',khung:true,so:null,moc:null,gop:null,hen:null,mauM:new Map(),mauOn:false,kq:null,anh:null,st:null,ex:null};   /* bản 76: anh = đang khớp ảnh cũ / chấm cột cũ {id, buoc 'anh' | 'map' | 'cu', px}, st = so tuyến cũ, ex = kết quả xếp ảnh EXIF */
 const BAN_TT={chot:['✓','Đã chốt','bnk'],chac:['✓','Chắc — ≥ 2 lượt khớp','bnc'],lech:['⚑','Lệch / cần kiểm','bnl'],mot:['1','Một nguồn','bn1']};
 function banMoKhong(){return !!DB.banMo&&!!TONG&&tongMayTinh()}
 function banMo(on){DB.banMo=!!on;luuCf();if(!on){BAN.moc=null;BAN.gop=null}document.body.classList.toggle('ban-mo',banMoKhong());sizeUp();banVe();draw()}
-function banLai(){BAN.mauM=banMauLuot(KHO.ds||[]);BAN.mauOn=!!DB.banMau&&tongMayTinh();const mo=banMoKhong();
+function banLai(){BAN.mauM=banMauLuot(KHO.ds||[]);BAN.mauOn=!!DB.banMau&&tongMayTinh();const mo=banMoKhong();if(!ANC.ds&&tongMayTinh()&&window.indexedDB)ANC.nap().then(a=>{if(a.length&&TONG){draw();banVe()}}).catch(()=>{});
   if(document.body.classList.contains('ban-mo')!==mo){document.body.classList.toggle('ban-mo',mo);sizeUp()}if(mo)banHen(0);else{const e=document.getElementById('ban');if(e&&!e.hidden){e.hidden=true;e.innerHTML=''}}}
 function banHen(ms){clearTimeout(BAN.hen);BAN.hen=setTimeout(()=>{BAN.hen=null;if(ptrs.size){banHen(300);return}banVe()},ms==null?250:ms)}
 function banMauSt(c){const m=BAN.mauM.get(banLuotMoi(c))||'#868E96',n=new Set((c.ds||[]).map(banLuotCua)).size;return ` style="fill:${m}${n>1?';stroke:#1E2522;stroke-width:2.4':''}"`}
@@ -5704,7 +5772,7 @@ function banCotHtml(){const {L,dem,n}=banDs(),so=BAN.so,MAX=300;
   return `<div class="tgc" role="group" aria-label="Lọc bảng cột">${chip('','Tất cả',n)}${chip('lech','⚑ Lệch',dem.lech)}${chip('mot','Một nguồn',dem.mot)}${chip('chac','✓ Chắc',dem.chac)}${chip('chot','✓ Chốt',dem.chot)}${so?chip('moi','Mới · '+esc(so.ten),so.moi.length)+chip('mat','Mất · '+esc(so.ten),so.mat.length):''}</div>
     <label class="ck"><input type="checkbox" data-b="khung"${BAN.khung?' checked':''}><span>Chỉ cột trong khung đang xem${TG.xa||TG.luot||TG.hs||TG.dl?' (theo bộ lọc xã / lượt)':''}</span></label>
     <div class="bnl0" role="list">${L.slice(0,MAX).map(({c,b})=>{const t=BAN_TT[b.tt],ng=banNguonTen(c),ly=banLyDo(c,b);
-      return `<button type="button" role="listitem" class="bnr ${t[2]}${TG.chon===c.id?' on':''}" data-b="cot" data-id="${esc(c.id)}" title="${esc(t[1]+(ly?' — '+ly:''))}"><span class="i">${t[0]}</span><b>${esc(c.so||'—')}</b><span class="n">${esc(ng.length>1?ng.length+' lượt: '+ng.join(' · '):ng[0]||'')}</span><span class="l">${b.nd>1?vn1(b.lech)+' m':''}</span></button>`}).join('')||'<p class="note">Không có cột nào.</p>'}</div>
+      return `<button type="button" role="listitem" class="bnr ${t[2]}${TG.chon===c.id?' on':''}" data-b="cot" data-id="${esc(c.id)}" title="${esc(t[1]+(ly?' — '+ly:''))}"><span class="i">${t[0]}</span><b>${esc(c.so||'—')}</b>${c.kl?'<span class="k" title="Đã đo lại tại chỗ theo phiếu kiểm lại">↻</span>':''}<span class="n">${esc(ng.length>1?ng.length+' lượt: '+ng.join(' · '):ng[0]||'')}</span><span class="l">${b.nd>1?vn1(b.lech)+' m':''}</span></button>`}).join('')||'<p class="note">Không có cột nào.</p>'}</div>
     ${L.length>MAX?`<p class="note">… còn ${(L.length-MAX).toLocaleString('vi-VN')} cột — phóng to hoặc lọc hẹp lại</p>`:''}
     <p class="note">⚑ Lệch = gần trùng / cần đo lại / hai lần đo cách nhau hơn tổng ±. Số bên phải = lệch lớn nhất giữa các lần đo. Chạm dòng = tới cột (thẻ cột: ✥ dời, ⊕ gộp, Tách, ✓ Chốt).</p>
     <div class="row"><button class="btn" type="button" data-b="phieu">📋 Phiếu kiểm lại (${dem.lech} ⚑)</button><button class="btn" type="button" data-b="dxf"${L.length?'':' disabled'}>📐 DXF ${L.length} cột</button></div>`}
@@ -5732,7 +5800,7 @@ function banBatCad(pt){if(!D.cad||!D.cad.length)return null;const [wx,wy]=toW(pt
       const d=Math.hypot(dx,dy)*sc;if(d<bd){bd=d;best={m,X:A[0]*xy[2*j]+A[2]*xy[2*j+1]+A[4],Y:A[1]*xy[2*j]+A[3]*xy[2*j+1]+A[5]}}}}}
   if(!best)return null;const g=D.geo;return {lat:g.lat0-best.Y/110574,lon:g.lon0+best.X/tongKx(),cad:best.m.id,ten:best.m.ten}}
 function banGan(pt){let b=null,bd=24*24;for(const v of TG.ve||[]){if(v.n!==1)continue;const dx=v.x-pt.x,dy=v.y-pt.y,d=dx*dx+dy*dy;if(d<bd){bd=d;b=v}}return b&&b.c}
-function banCham(pt){
+function banCham(pt){if(BAN.anh)return banAnhCham(pt);
   if(BAN.gop){const a=khoTim(BAN.gop),b=banGan(pt);if(!a){BAN.gop=null;draw();return true}if(!b||b===a){toast('Chạm vào một cột khác để gộp');return true}
     BAN.gop=null;const r=khoQuyet(KHO.ds,a,b,'gop',Date.now(),uid);if(r){tongVeLai(a);tongGhi(r.ids,r.bo);tongThe(a);toast(`Đã gộp cột ${b.so||'chưa số'} vào cột ${a.so||'chưa số'} (${a.ds.length} lần đo) — sai thì ↶ Lùi`)}return true}
   if(!BAN.moc)return false;
@@ -5744,7 +5812,7 @@ function banCham(pt){
   KHO.meta.banMoc=banMocs().filter(x=>x.cot!==c.id).concat([m]);BAN.moc=null;BAN.tab='moc';draw();banVe();
   KHO.ghi([],[],['banMoc']).catch(e=>toast('Chưa ghi được mốc: '+(e&&e.message||e)));
   toast(`Mốc cột ${m.so||'chưa số'}: ${m.nguon==='cad'?'theo đỉnh CAD':m.nguon==='anh'?'mốc theo ảnh':'chạm tay ⚑'} · lệch ${vn1(khoD(m,{lat:m.la,lon:m.lo}))} m`);return true}
-function banPill(){const c=khoTim(BAN.gop||(BAN.moc&&BAN.moc.id)),so=c&&c.so?'cột '+esc(c.so):'cột';
+function banPill(){if(BAN.anh)return banAnhPill();const c=khoTim(BAN.gop||(BAN.moc&&BAN.moc.id)),so=c&&c.so?'cột '+esc(c.so):'cột';
   const t=BAN.gop?`⊕ Chạm cột muốn gộp vào ${so}`:BAN.moc.buoc===1?'▲ Đặt mốc: chạm một cột GPS':`▲ Mốc ${so}: chạm chỗ đúng — đỉnh nét CAD (tự bắt dính) hoặc trên ảnh`;
   return `<span class="pill hl"><span>${t}</span><button data-st="tg-banx">Huỷ</button></span>`}
 function banMocSvg(veX){const f=v=>v.toFixed(1);let h='';
@@ -5764,6 +5832,7 @@ function banNapHtml(){const ls=dxLuot(),cad=D.cad||[],cv=banCadVe(),mau=!!DB.ban
     <div class="h3">Nền CAD VN-2000</div>
     ${cad.map(m=>`<label class="ck"><input type="checkbox" data-b="cadbat" data-id="${esc(m.id)}"${m.bat?' checked':''}><span>${esc(m.ten)}<span class="note">${m.kieu==='vn'?'VN-2000':'toạ độ riêng'} · ${m.nNet||0} nét</span></span></label>`).join('')||'<p class="note">Chưa có bản vẽ CAD nền.</p>'}
     <div class="row"><label class="btn" style="cursor:pointer">+ Nạp .dxf nền<input type="file" accept=".dxf" data-b="cadin" hidden></label>${cv.length?`<button class="btn" type="button" data-b="cadve">Lấy ${cv.length} CAD từ bản vẽ trên máy</button>`:''}${cad.length?'<button class="btn" type="button" data-b="cadbang">Lớp · độ đậm…</button>':''}</div>
+    ${banAnhHtml()}
     <div class="h3">Màu cột theo lượt</div>
     <label class="ck"><input type="checkbox" data-b="mau"${mau?' checked':''}><span>Mỗi lượt / nguồn một màu<span class="note">Màu theo lần đo mới nhất; viền đậm = cột có ≥ 2 lượt</span></span></label>
     ${mau?`<div class="bnlg">${[...M.entries()].map(([k,c])=>{const o=ls.find(x=>x.id===k);return o?`<button type="button" data-b="luot" data-id="${esc(k)}"><span class="bnm" style="background:${c}"></span>${esc(o.ten)} · ${o.s.size}</button>`:''}).join('')}</div>`:''}
@@ -5804,10 +5873,152 @@ $('#ban').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!
   else if(k==='cadbat'){const x=(D.cad||[]).find(y=>y.id===b.dataset.id);if(x){x.bat=!!b.checked;save();draw()}}
   else if(k==='cadbang')showNen('cad');
   else if(k==='mau'){DB.banMau=!!b.checked;luuCf();banLai();draw();banVe()}
-  else if(k==='luot'){TG.luot=b.dataset.id;tongLocLai();tongXemHet()}});
+  else if(k==='luot'){TG.luot=b.dataset.id;tongLocLai();tongXemHet()}
+  else if(/^na-/.test(k))banAnhNut(k,b);   /* bản 76 */});
 $('#ban').addEventListener('change',async e=>{const t=e.target,k=t.dataset&&t.dataset.b;
   if(k==='so')banSo(t.value);
-  else if(k==='cadin'){const f=t.files&&t.files[0];if(f){await cadNap(f);banVe()}}});
+  else if(k==='cadin'){const f=t.files&&t.files[0];if(f){await cadNap(f);banVe()}}
+  else if(k==='na-in'){const f=t.files&&t.files[0];t.value='';if(f)await banAnhNap(f)}   /* bản 76 */
+  else if(k==='exif-in'){const fs=[...(t.files||[])];t.value='';if(fs.length)await banExifXep(fs)}
+  else if(k==='na-mo'){const o=banAnhO(t.dataset.id);if(o){o.mo=+t.value;ANC.ghi(o).catch(()=>{});draw()}}});
+$('#ban').addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.b==='na-mo'){const o=banAnhO(t.dataset.id);if(o){o.mo=+t.value;draw()}}});
+
+/* ===== bản 76 — 📋 PHIẾU KIỂM LẠI trên điện thoại (A5 việc 3–5, Truong 10/12 «làm hết») =====
+   Nạp phiếu (☰ Maps tổng → 📋 / ⇧ Nạp, hoặc Mở file ở khảo sát) → bản vẽ khảo sát MỚI «Kiểm lại …»: cột ⚑ đặt ở chỗ phiếu (chưa đo lại thì không vào kho — khoTuKhoCu),
+   D.kl = {ten, ngay, tep, i (cột đang dẫn), p? (cột đang đo), an? (ẩn thanh)}. Thanh kiểm lại: mũi tên theo hướng BẢN ĐỒ (không theo la bàn máy ⚑) + số mét
+   từ chỗ đứng (GPS) tới cột, nét đứt vàng trên bản đồ; ◀ ▶ đổi cột; 📍 Đo lại = đo GPS như đo cột (gpsBatDau 'kl') → cột dời tới chỗ đo, p.kl.t; ⇩ Gửi = file .json
+   bản vẽ (xuatJson) → máy tính ☰ Maps tổng → ⇧ Nạp: lần đo lại vào ĐÚNG cột kho theo id (khoGop), cột lấy vị trí đo lại, ⚑ lệch hết (Bàn hiện ↻). */
+var klT=0;
+(()=>{const m=document.getElementById('meo');if(m&&!document.getElementById('kllop')){const v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.id='kllop';v.setAttribute('aria-hidden','true');m.after(v)}})();
+function klDs(d){return ((d||D).poles||[]).filter(p=>p.kl)}
+function klMo(o,tep){const r=klDocPhieu(o);if(r.loi){toast((tep?tep+': ':'')+r.loi);return null}
+  const ten='Kiểm lại '+(r.ten.replace(/^Phiếu kiểm lại\s*/i,'').trim()||ngayVN(Date.now())),d=newD(ten),k=khoVeKS(r.cot.map(klCot),{ten,ngay:d.ngay},dxfPhu()),by=new Map(r.cot.map(c=>[String(c.id),c]));
+  for(const p of k.poles){const c=by.get(String(p.tuKho.id))||{};p.kl={id:String(p.tuKho.id),so:String(c.so||''),lydo:String(c.lydo||''),lat:p.lat,lon:p.lon}}
+  d.geo=k.geo;d.poles=k.poles;d.kl={ten:r.ten,ngay:r.ngay,tep:tep||'',i:0};DB.ds[d.id]=d;closePanel();if(TONG)tongDong();switchTo(d);
+  gpsTheoBat=true;gpsTheo();klToi();toast(`📋 ${k.poles.length} cột cần kiểm lại — đi theo mũi tên, tới chân cột bấm 📍 Đo lại`);return d}
+function klDang(){if(!D||!D.kl)return null;const L=klDs();if(!L.length)return null;D.kl.i=Math.max(0,Math.min(L.length-1,D.kl.i|0));return L[D.kl.i]}
+function klToi(){const p=klDang();if(!p)return;datTam(p.x,p.y,W/2,H*0.4);persistView();draw()}
+function klPill(){if(D.kl.an)return `<span class="pill"><button data-st="klo">📋 Kiểm lại</button></span>`;const L=klDs(),p=klDang();if(!p)return '';
+  const da=L.filter(q=>q.kl.t).length,g=fix&&fix.acc<=GPS_MANG?fix:null,h=g?klHuong(g,p.kl):null,q=vq()*180/Math.PI;
+  const mui=h?`<span class="klm" aria-label="Cách ${esc(klSo(h.m))}"><svg viewBox="-10 -10 20 20" aria-hidden="true" style="transform:rotate(${((h.b+q+360)%360).toFixed(0)}deg)"><path d="M0 -9L6.5 7L0 3.5L-6.5 7Z"/></svg>${esc(klSo(h.m))}</span>`:'<span class="klm">chờ GPS…</span>';
+  return `<span class="pill" id="kl-pill"><b>📋 ${D.kl.i+1}/${L.length} · Cột ${esc(p.kl.so||'chưa số')}${p.kl.t?' ✓':''}</b>${mui}<span class="dop">${esc(p.kl.t?'đã đo lại ±'+vn1(p.acc)+' m, cách chỗ phiếu '+vn1(p.kl.m||0)+' m':p.kl.lydo||'')}${da?' · xong '+da+'/'+L.length:''}</span>`
+    +`<button data-st="kl-" aria-label="Cột trước">◀</button><button data-st="kl+" aria-label="Cột sau">▶</button><button data-st="kld">📍 Đo lại</button>${da?'<button data-st="klx" aria-label="Gửi kết quả đo lại về máy tính">⇩ Gửi</button>':''}<button data-st="klq" aria-label="Ẩn thanh kiểm lại">✕</button></span>`}
+/* lớp dẫn đường: vòng cột đang dẫn (xanh = đã đo lại) + nét đứt từ chỗ đứng tới chỗ phiếu — vẽ cùng chấm GPS (meVe) nên đi theo khi kéo / phóng */
+function klVe(){const e=document.getElementById('kllop');if(!e)return;const p=!TONG&&D&&D.kl&&!D.kl.an&&D.geo?klDang():null;if(!p){if(e.innerHTML)e.innerHTML='';return}
+  const f=v=>v.toFixed(1),t=geoToXY(p.kl.lat,p.kl.lon,false),a=wS(t.x,t.y);let h='';
+  if(fix&&fix.acc<=GPS_MANG){const m=geoToXY(fix.lat,fix.lon,false),b=wS(m.x,m.y);h+=`<line class="klv" x1="${f(b[0])}" y1="${f(b[1])}" x2="${f(a[0])}" y2="${f(a[1])}"/>`}
+  e.innerHTML=h+`<circle class="klo${p.kl.t?' da':''}" cx="${f(a[0])}" cy="${f(a[1])}" r="17"/>`}
+function klNhan(){if(TONG||!D||!D.kl||D.kl.an||gpsM)return;const n=Date.now();if(n-klT<700)return;klT=n;status()}   /* GPS đổi → số mét / mũi tên đổi theo (≤ 1,5 lần / s) */
+function klSt(s){if(!D||!D.kl)return;const L=klDs();
+  if(s==='kl-'||s==='kl+'){if(L.length){D.kl.i=((D.kl.i|0)+(s==='kl+'?1:-1)+L.length)%L.length;save();klToi()}}
+  else if(s==='kld'){const p=klDang();if(!p)return;D.kl.p=p.id;gpsBatDau('kl')}
+  else if(s==='klx'){klGui();return}
+  else if(s==='klq'){D.kl.an=1;save()}
+  else if(s==='klo'){delete D.kl.an;save();klToi()}
+  status();meVe()}
+/* kết quả đo GPS của «📍 Đo lại» → cột đang dẫn dời tới chỗ đo (giữ số / loại), sang cột chưa đo kế tiếp; ↶ Hoàn tác được */
+function klGhi(g){const p=(D&&D.kl&&D.kl.p&&byId(D.kl.p))||klDang();if(!p||!p.kl||!g)return null;snap();const m=geoToXY(g.lat,g.lon,false);
+  p.x=+m.x.toFixed(3);p.y=+m.y.toFixed(3);p.lat=+(+g.lat).toFixed(8);p.lon=+(+g.lon).toFixed(8);p.acc=+(+g.acc).toFixed(1);p.gt=Date.now();if(g.n)p.gn=g.n;delete p.tay;
+  p.kl.t=p.gt;p.kl.m=+khoD({lat:p.kl.lat,lon:p.kl.lon},p).toFixed(2);delete D.kl.p;const L=klDs(),j=L.findIndex(q=>!q.kl.t);if(j>=0)D.kl.i=j;save();draw();
+  toast(`Cột ${p.kl.so||'chưa số'}: đã đo lại ±${vn1(p.acc)} m — cách chỗ phiếu ${vn1(p.kl.m)} m${j>=0?' · tiếp: cột '+(L[j].kl.so||'chưa số'):' · xong cả phiếu, bấm ⇩ Gửi'}`);return p}
+function klGui(){const n=klDs().filter(p=>p.kl.t).length;if(!n){toast('Chưa đo lại cột nào');return null}xuatJson();
+  setTimeout(()=>toast(`Gửi file .json này về máy tính (${n} cột đã đo lại): ☰ Maps tổng → ⇧ Nạp — lần đo lại vào đúng cột kho`),1200);return n}
+
+/* ===== bản 76 — T2 TÀI LIỆU LÊN BẢN ĐỒ (🧰 Bàn · Nạp, máy tính) =====
+   · Ảnh bản vẽ cũ: nạp JPG / PNG → khớp 3 điểm (chạm điểm trên ảnh rồi chạm đúng chỗ đó trên bản đồ — cột kho tự bắt dính, đỉnh nét CAD VN-2000) → affine (anhAff3),
+     vẽ dưới cột ở Maps tổng, độ mờ chỉnh được. Lưu IndexedDB 'kstuyen_nen' trên máy (không vào bản vẽ, kho chung, sao lưu hay GitHub). PDF ⚑ chưa đọc trực tiếp.
+   · Chấm cột tuyến cũ trên ảnh (lưu theo điểm ảnh — khớp lại vẫn đúng) → ⇄ So tuyến (banSoTuyen): khớp / cột cũ không thấy / cột mới.
+   · Ảnh cột chụp ngoài app: GPS trong EXIF → cột kho gần nhất ≤ BAN_ANH_R m (một lần sửa «anh» như 🖼 Chọn ảnh ở thẻ cột). */
+const ANC={db:null,ds:null,url:new Map(),
+  mo(){return this.db?Promise.resolve(this.db):new Promise((ok,loi)=>{const r=indexedDB.open('kstuyen_nen',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('anh'))r.result.createObjectStore('anh',{keyPath:'id'})};
+    r.onsuccess=()=>{this.db=r.result;ok(this.db)};r.onerror=()=>loi(r.error)})},
+  async tx(mode,fn){const db=await this.mo();return new Promise((ok,loi)=>{const t=db.transaction('anh',mode),st=t.objectStore('anh');let kq;Promise.resolve(fn(st)).then(v=>kq=v);t.oncomplete=()=>ok(kq);t.onerror=()=>loi(t.error)})},
+  async nap(){if(this.ds)return this.ds;const a=await this.tx('readonly',st=>new Promise(ok=>{const r=st.getAll();r.onsuccess=()=>ok(r.result||[])}));
+    if(!this.ds){this.ds=a.sort((x,y)=>(x.t||0)-(y.t||0));for(const o of this.ds)this.lien(o)}return this.ds},
+  lien(o){if(o&&o.blob&&!this.url.has(o.id))this.url.set(o.id,URL.createObjectURL(o.blob));return o&&this.url.get(o.id)},
+  ghi(o){return this.tx('readwrite',st=>{st.put(o)})},
+  async xoa(id){const u=this.url.get(id);if(u)URL.revokeObjectURL(u);this.url.delete(id);this.ds=(this.ds||[]).filter(x=>x.id!==id);return this.tx('readwrite',st=>{st.delete(id)})}};
+function banAnhO(id){id=id||(BAN.anh&&BAN.anh.id);return (ANC.ds||[]).find(o=>o.id===id)||null}
+function banAnhA(o){return o&&o.dk&&o.dk.length>=3?anhAff3(o.dk.slice(0,3).map(q=>[q.x,q.y]),o.dk.slice(0,3).map(q=>tongXY(q.lat,q.lon))):null}
+function banAnhSvg(){let h='';const f=v=>+v.toPrecision(9);
+  for(const o of ANC.ds||[]){if(!o.bat)continue;const A=banAnhA(o),u=ANC.lien(o);if(!A||!u)continue;const S=(x,y)=>wS(...anhAffAp(A,x,y)),p=S(0,0),a=S(1,0),b=S(0,1);
+    h+=`<image href="${u}" x="0" y="0" width="${o.w}" height="${o.h}" preserveAspectRatio="none" opacity="${o.mo||0.6}" style="pointer-events:none" transform="matrix(${f(a[0]-p[0])} ${f(a[1]-p[1])} ${f(b[0]-p[0])} ${f(b[1]-p[1])} ${f(p[0])} ${f(p[1])})"/>`}
+  return h}
+function banCuLL(o){const A=banAnhA(o);if(!A)return [];const g=D.geo,kx=tongKx();return (o.cu||[]).map(q=>{const w=anhAffAp(A,q.x,q.y);return {lat:g.lat0-w[1]/110574,lon:g.lon0+w[0]/kx}})}
+function banTuyenSvg(veX){let h='';const f=v=>v.toFixed(1),st=BAN.st;
+  for(const o of ANC.ds||[]){if(!o.bat||!o.cu||!o.cu.length)continue;const P=banCuLL(o),so=st&&st.id===o.id?st:null,mat=new Set(so?so.cu:[]),kh=new Map(so?so.khop.map(k=>[k.i,k]):[]);
+    P.forEach((q,i)=>{const a=veX(q.lat,q.lon),k=kh.get(i),c=k&&khoTim(k.id);
+      if(c&&k.d>0.3){const z=c.tay||c,b=veX(z.lat,z.lon);h+=`<line class="kcul" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`}
+      h+=`<rect class="kcu${mat.has(i)?' mat':''}" x="${f(a[0]-6)}" y="${f(a[1]-6)}" width="12" height="12"/>`})}
+  return h}
+async function banAnhNap(f){if(/\.pdf$/i.test(f.name||'')||f.type==='application/pdf'){toast('⚑ Chưa đọc PDF trực tiếp — mở PDF, xuất / chụp trang bản vẽ ra ảnh JPG / PNG rồi nạp');return null}
+  let w=0,h=0;try{const b=await createImageBitmap(f);w=b.width;h=b.height;if(b.close)b.close()}catch(e){toast((f.name||'Ảnh')+': không đọc được ảnh');return null}
+  try{await ANC.nap()}catch(e){ANC.ds=ANC.ds||[]}const o={id:'na'+uid(),ten:String(f.name||'Ảnh').replace(/\.[^.]+$/,''),t:Date.now(),w,h,blob:f,dk:[],cu:[],mo:0.6,bat:true};
+  ANC.ds.push(o);ANC.lien(o);try{await ANC.ghi(o)}catch(e){toast('Chưa lưu được ảnh trên máy: '+(e&&e.message||e))}BAN.tab='nap';banVe();banAnhKhop(o.id);return o}
+function banAnhKhop(id){const o=banAnhO(id);if(!o)return;o.dk=[];BAN.anh={id,buoc:'anh'};BAN.gop=null;BAN.moc=null;BAN.st=null;tsheet.hidden=true;banAnhPanel();draw()}
+function banAnhPanel(){const o=banAnhO();if(!o){BAN.anh=null;return}const u=ANC.lien(o),n=(o.dk||[]).length;
+  panel.innerHTML=`<div class="pin">
+    <div class="row" style="align-items:center"><h2 style="flex:1 1 auto">🖼 Khớp «${esc(o.ten)}» — điểm ${n+1}/3</h2><button class="btn" data-na="huy" style="flex:0 0 auto">Huỷ</button></div>
+    <p class="note">Chạm một điểm dễ nhận trên ẢNH (chân cột, góc nhà, ngã ba…), rồi chạm đúng điểm đó trên BẢN ĐỒ — chạm sát cột thì lấy đúng vị trí cột kho, sát nét CAD VN-2000 thì bắt dính. Ba điểm cách xa nhau, không cùng một đường thẳng.</p>
+    <div class="nax"><img id="na-img" src="${u}" alt="${esc(o.ten)}" draggable="false">${(o.dk||[]).map((q,i)=>`<i style="left:${(q.x/o.w*100).toFixed(3)}%;top:${(q.y/o.h*100).toFixed(3)}%">${i+1}</i>`).join('')}</div>
+  </div>`;panel.hidden=false;draw()}
+panel.addEventListener('click',e=>{const t=e.target;if(!BAN.anh)return;
+  if(t&&t.id==='na-img'){const r=t.getBoundingClientRect(),o=banAnhO();if(o&&r.width&&r.height)banAnhDiemAnh((e.clientX-r.left)/r.width*o.w,(e.clientY-r.top)/r.height*o.h)}
+  else if(t&&t.closest&&t.closest('[data-na="huy"]')){BAN.anh=null;closePanel();draw();banVe()}});
+function banAnhDiemAnh(x,y){if(!BAN.anh)return;BAN.anh={id:BAN.anh.id,buoc:'map',px:[x,y]};closePanel();draw();toast('Chạm đúng chỗ đó trên bản đồ')}
+function banAnhCham(pt){const o=banAnhO();if(!o){BAN.anh=null;draw();return true}
+  if(BAN.anh.buoc==='cu'){const A=banAnhA(o);if(!A){BAN.anh=null;draw();return true}let j=-1,bd=14;
+    (o.cu||[]).forEach((q,i)=>{const z=wS(...anhAffAp(A,q.x,q.y)),d=Math.hypot(z[0]-pt.x,z[1]-pt.y);if(d<=bd){bd=d;j=i}});
+    if(j>=0)o.cu.splice(j,1);else{const w=toW(pt),ix=anhAffNg(A,w[0],w[1]);(o.cu||(o.cu=[])).push({x:+ix[0].toFixed(2),y:+ix[1].toFixed(2)})}
+    if(BAN.st&&BAN.st.id===o.id)BAN.st=null;ANC.ghi(o).catch(()=>{});draw();return true}
+  if(BAN.anh.buoc!=='map'){banAnhPanel();return true}
+  const c=banGan(pt),q=c?null:banBatCad(pt),z=c&&(c.tay||c),ll=c?[+z.lat,+z.lon]:q?[q.lat,q.lon]:tongLL(pt),[x,y]=BAN.anh.px;
+  o.dk=(o.dk||[]).concat([{x:+x.toFixed(2),y:+y.toFixed(2),lat:+(+ll[0]).toFixed(8),lon:+(+ll[1]).toFixed(8),nguon:c?'cot':q?'cad':'anh'}]);
+  if(o.dk.length<3){BAN.anh={id:o.id,buoc:'anh'};ANC.ghi(o).catch(()=>{});banAnhPanel();return true}
+  if(!banAnhA(o)){o.dk=[];BAN.anh={id:o.id,buoc:'anh'};banAnhPanel();toast('3 điểm gần thẳng hàng — chọn lại 3 điểm cách xa nhau, không cùng một đường');return true}
+  BAN.anh=null;o.bat=true;ANC.ghi(o).catch(e=>toast('Chưa lưu được ảnh nền: '+(e&&e.message||e)));BAN.tab='nap';draw();banVe();
+  toast(`Đã đặt «${o.ten}» lên bản đồ bằng 3 điểm khớp — chỉnh độ mờ, chấm cột cũ ở 🧰 Bàn · Nạp`);return true}
+function banAnhPill(){const o=banAnhO(),a=BAN.anh;if(!o)return '';
+  if(a.buoc==='cu')return `<span class="pill hl"><span>● Chạm từng cột trên ảnh cũ «${esc(o.ten)}» (chạm lại để bỏ) · ${(o.cu||[]).length} cột</span><button data-st="tg-banok">Xong</button></span>`;
+  return `<span class="pill hl"><span>🖼 Điểm ${(o.dk||[]).length+1}/3: ${a.buoc==='map'?'chạm đúng chỗ đó trên BẢN ĐỒ (cột kho tự bắt dính)':'chọn điểm trên ảnh'}</span>${a.buoc==='anh'?'<button data-st="tg-banan">Mở ảnh</button>':''}<button data-st="tg-banx">Huỷ</button></span>`}
+function banSoTuyenChay(id){const o=banAnhO(id);if(!o)return null;const P=banCuLL(o);if(!P.length){toast('Chưa chấm cột tuyến cũ trên ảnh');return null}
+  BAN.st={id:o.id,ten:o.ten,...banSoTuyen(P,KHO.ds||[])};draw();banVe();const s=BAN.st;
+  toast(`So tuyến cũ «${o.ten}»: ${s.khop.length}/${s.n} cột khớp ≤ ${BAN_SO_R} m · ${s.cu.length} cột cũ không thấy · ${s.moi.length} cột mới`);return s}
+function banStHtml(s){const mx=s.max&&khoTim(s.max.id);
+  return `<div class="kq"><span>So với tuyến dựng: <b>${s.khop.length}</b>/${s.n} cột khớp ≤ ${BAN_SO_R} m${s.khop.length?` (lệch TB ${vn1(s.tb)} m, lớn nhất ${vn1(s.max.d)} m — cột ${esc(mx&&mx.so||'chưa số')})`:''} · <b>${s.cu.length}</b> cột cũ không thấy · <b>${s.moi.length}</b> cột mới</span>
+    <span class="note">Ô vuông cam = cột cũ (đỏ = không thấy trong tuyến dựng ⚑ cột đã nhổ / đo sót); nét đứt = lệch tới cột dựng. Cột mới = có ở tuyến dựng, cách tuyến cũ ≤ ${BAN_MAT_M} m mà không có trên bản cũ.</span>
+    ${s.moi.length?'<div class="row"><button class="btn sm" type="button" data-b="na-moi">Xem cột mới ở bảng cột</button></div>':''}</div>`}
+function banExHtml(k){return `<div class="kq"><span><b>${k.gan.length}</b> ảnh gắn vào cột · ${k.xa.length} ảnh xa cột > ${BAN_ANH_R} m · ${k.khong.length} ảnh không có GPS</span>
+    ${k.gan.slice(0,30).map(x=>`<span class="note">✓ ${esc(x.ten)} → cột ${esc(x.so||'chưa số')} (${vn1(x.d)} m)</span>`).join('')}${k.xa.slice(0,20).map(x=>`<span class="note">⚑ ${esc(x.ten)}: cột gần nhất ${x.d!=null?vn1(x.d)+' m':'—'} — không gắn</span>`).join('')}${k.khong.slice(0,20).map(t=>`<span class="note">⚑ ${esc(t)}: không có GPS trong ảnh</span>`).join('')}</div>`}
+function banAnhHtml(){const L=ANC.ds||[];
+  return `<div class="h3">Ảnh / bản vẽ cũ (3 điểm khớp)</div>
+    ${L.map(o=>{const ok=!!banAnhA(o),i=esc(o.id),st=BAN.st&&BAN.st.id===o.id?BAN.st:null,nc=(o.cu||[]).length;
+      return `<div class="bnm0 bna"><label class="ck"><input type="checkbox" data-b="na-bat" data-id="${i}"${o.bat?' checked':''}${ok?'':' disabled'}><span>${esc(o.ten)}<span class="note">${ok?'đã khớp 3 điểm':'chưa khớp ('+(o.dk||[]).length+'/3)'} · ${o.w}×${o.h} px${nc?' · '+nc+' cột cũ':''}</span></span></label>
+        ${ok?`<input type="range" min="0.15" max="1" step="0.05" value="${o.mo||0.6}" data-b="na-mo" data-id="${i}" aria-label="Độ mờ ảnh ${esc(o.ten)}">`:''}
+        <div class="row"><button class="btn sm" type="button" data-b="na-khop" data-id="${i}">${ok?'Khớp lại':'Khớp 3 điểm'}</button>${ok?`<button class="btn sm" type="button" data-b="na-cu" data-id="${i}">● Chấm cột cũ</button><button class="btn sm" type="button" data-b="na-so" data-id="${i}"${nc?'':' disabled'}>⇄ So tuyến</button>`:''}<button class="btn sm danger" type="button" data-b="na-xoa" data-id="${i}">Xoá</button></div>
+        ${st?banStHtml(st):''}</div>`}).join('')}
+    <label class="btn" style="cursor:pointer">＋ Nạp ảnh bản vẽ cũ (JPG / PNG)<input type="file" accept="image/*,.pdf,application/pdf" data-b="na-in" hidden></label>
+    <p class="note">Ảnh lưu trên máy này (không vào bản vẽ, kho chung hay GitHub). ⚑ PDF chưa đọc trực tiếp — xuất / chụp trang PDF ra ảnh rồi nạp.</p>
+    <div class="h3">Ảnh cột chụp ngoài app</div>
+    <label class="btn" style="cursor:pointer">📷 Xếp ảnh theo GPS trong ảnh (chọn nhiều)<input type="file" accept="image/jpeg,image/*" multiple data-b="exif-in" hidden></label>
+    ${BAN.ex?banExHtml(BAN.ex):''}
+    <p class="note">Ảnh JPG có GPS (EXIF) gắn vào cột kho gần nhất ≤ ${BAN_ANH_R} m ⚑; ảnh không có GPS / xa cột thì báo, không gắn. Xem ảnh ở thẻ cột.</p>`}
+function banAnhNut(k,b){const id=b.dataset.id,o=id&&banAnhO(id);
+  if(k==='na-bat'){if(o){o.bat=!!b.checked;ANC.ghi(o).catch(()=>{});draw()}}
+  else if(k==='na-khop'){if(o)banAnhKhop(id)}
+  else if(k==='na-cu'){if(o&&banAnhA(o)){o.bat=true;BAN.anh={id,buoc:'cu'};BAN.gop=null;BAN.moc=null;tsheet.hidden=true;draw();toast('Chạm từng cột trên ảnh cũ — chạm lại để bỏ, xong bấm Xong ở trên')}}
+  else if(k==='na-so')banSoTuyenChay(id);
+  else if(k==='na-xoa'){if(o&&confirm(`Xoá ảnh «${o.ten}» khỏi máy này?`)){if(BAN.st&&BAN.st.id===id)BAN.st=null;ANC.xoa(id).catch(()=>{});draw();banVe()}}
+  else if(k==='na-moi'){const s=BAN.st;if(s){BAN.so={id:'na:'+s.id,ten:'tuyến cũ',moi:s.moi.slice(),mat:[],n:s.n};BAN.loc='moi';BAN.tab='cot';BAN.khung=false;const ds=(KHO.ds||[]).filter(c=>s.moi.includes(c.id));if(ds.length){tongVuaKhung(ds);draw()}banVe()}}}
+async function banExifXep(fs){await KHO.nap();const kq={n:fs.length,gan:[],xa:[],khong:[]},h2=n=>String(n).padStart(2,'0');
+  for(const f of fs){let g=null;try{g=exifGps(new Uint8Array(await f.arrayBuffer()))}catch(e){}
+    if(!g){kq.khong.push(f.name||'ảnh');continue}const r=banAnhGan(KHO.ds||[],g.lat,g.lon,BAN_ANH_R);
+    if(!r){const r2=banAnhGan(KHO.ds||[],g.lat,g.lon,1e9);kq.xa.push({ten:f.name||'ảnh',d:r2?r2.d:null});continue}
+    const c=r.c,t=g.t||f.lastModified||Date.now(),id=uid(),d=new Date(t);
+    try{const blob=await nenAnh(f,[`CỘT ${c.so||'?'} — ảnh ngoài app (GPS trong ảnh, cách cột ${vn1(r.d)} m)`,`${h2(d.getDate())}/${h2(d.getMonth()+1)}/${d.getFullYear()} ${h2(d.getHours())}:${h2(d.getMinutes())}`]);
+      await ANH.them({id,ds:'kho',cot:khoNeo(c),t,blob,lat:g.lat,lon:g.lon,so:c.so||'',exif:1});await tongSua(c,'anh',{id,ten:f.name||''},null);kq.gan.push({ten:f.name||'ảnh',id:c.id,so:c.so||'',d:r.d,anh:id})}
+    catch(e){kq.khong.push((f.name||'ảnh')+' (lỗi đọc ảnh)')}}
+  BAN.ex=kq;BAN.tab='nap';banVe();draw();toast(`Ảnh ngoài app: ${kq.gan.length} gắn vào cột · ${kq.xa.length} xa cột > ${BAN_ANH_R} m · ${kq.khong.length} không có GPS`);return kq}
 
 /* ---------- bản 70: ĐỒNG BỘ kho chung (Cloudflare D1 qua /api/kho — cùng tên miền app, sau cổng đăng nhập Access) ----------
    Máy tính: ☰ «⇅ Đồng bộ kho chung» = kéo phần đổi → áp → đẩy phần đã sửa (dongChay). Điện thoại (Maps tổng chỉ xem): có mạng thì tự kéo
