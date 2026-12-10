@@ -1890,9 +1890,10 @@ if(typeof khoVeTam==='function'&&typeof dxfPhu==='function'&&typeof document!=='
      ok(r6&&r6.cotTT[0]!=='Nhổ bỏ'&&r6.cotHT[0]==='LT8,5'&&!p6.moi&&r0.so==='1'&&/LED 100W/.test(p0.code)&&/trước nhà ông Bình/.test(p0.code),'cột thu hồi trong kho → cột hiện trạng LT8,5 (không Nhổ bỏ); số / đèn / ghi chú lấy từ kho');
      ok(nG===0&&KHO.ds===Kd&&Kd.reduce((s,c)=>s+c.ds.length,0)===n0,'đưa sang khảo sát KHÔNG ghi gì vào kho');
      ok(!khoTuVe(d).length&&khoLanTuCot(p0,d.id,d.ten)===null,'cột «từ Maps tổng» chưa chấm lại GPS: quét bản vẽ / nạp file không ra lần đo');
-     const r=await khoQuet(false),n1=KHO.ds.reduce((s,c)=>s+c.ds.length,0);
+     const quetCho=async()=>{for(let i=0;i<100;i++){const x=await khoQuet(false);if(x)return x;await new Promise(o=>setTimeout(o,20))}return null};   /* gộp 69: quét nền (khoHen + requestIdleCallback, nhánh sửa) đang chạy thì khoQuet trả null — chờ xong rồi quét */
+     const r=await quetCho(),n1=KHO.ds.reduce((s,c)=>s+c.ds.length,0);
      ok(r&&!r.moi&&n1===n0&&!KHO.ds.some(c=>c.ds.some(l=>l.ve===d.id)),`quét kho lại sau khi đưa: số lần đo không tăng (${n0} → ${n1})`);
-     p6.lat+=2e-5;p6.gt=Date.now();d.capNhat=Date.now();const r2=await khoQuet(false);clearTimeout(khoT);
+     p6.lat+=2e-5;p6.gt=Date.now();d.capNhat=Date.now();const r2=await quetCho();clearTimeout(khoT);
      ok(r2&&KHO.ds.some(c=>c.ds.some(l=>l.ve===d.id&&l.k===p6.id)),'chấm lại GPS cột đó: lần quét sau thành lần đo mới');
     }finally{if(ts0===undefined)delete DB.tongSua;else DB.tongSua=ts0;window.matchMedia=mm;diaDiemBu=dd0;DX.dua=false;DX.ten=null;TG.pk=null;TG.pkOn=false;document.body.classList.remove('tong-xem');closePanel()}}
   }finally{giao=g0;KHO.ds=K0;KHO.meta=M0;KHO.ghi=G0;TG.xAnh=undefined;await xoaAnh(ID40);for(const k of dsMoi)delete DB.ds[k];delete DB.ds.thu40;D=D0;V=V0;DB.cur=D0.id;closePanel();$('#toast').hidden=true;title();saveNow();draw()}
