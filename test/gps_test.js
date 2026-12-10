@@ -740,7 +740,7 @@ console.log('24. Bản 53: Chiếu sáng Tròn / Vuông, hòm H2 / H4 / HF3 đ�
 }
 console.log('25. Bản 54: nhãn tên đường / địa danh trên ảnh vệ tinh, ảnh theo đúng độ phân giải màn hình, chấm GPS lớp riêng (không dựng lại sơ đồ)');
 {ok(/nhan:\{ten:'Nhãn',zMax:19,ti:512,url:\(z,x,y\)=>`https:\/\/mt\$\{\(x\+y\)&3\}\.google\.com\/vt\/lyrs=h&scale=2&hl=vi/.test(html)&&/if\(DB\.nenNhan!==false\)\{const zn=/.test(html)&&/data-a="nen-nhan"/.test(html),'lớp nhãn Google (lyrs=h, tiếng Việt) phủ lên ảnh, có nút bật / tắt, mặc định bật');
- ok(/if\(cors&&src!=='nhan'\)lamRo/.test(html),'ô nhãn không qua bộ làm nét (giữ nền trong suốt, chữ không bị gắt)');
+ ok(/if\(cors&&!\/\^nhan\/\.test\(src\)\)lamRo/.test(html),'ô nhãn không qua bộ làm nét (giữ nền trong suốt, chữ không bị gắt)');
  ok(/1\/\(V\.s\*Math\.min\(DPR,3\)\)/.test(html)&&/if\(DB\.nenNguon==null\)DB\.nenNguon='ggt';/.test(html),'ảnh chọn mức theo độ phân giải màn hình tới 3×; chưa chọn nguồn thì dùng Google');
  ok(!/if\(fix&&D\.geo&&!o\.print\)/.test(html)&&/<svg id="meo" aria-hidden="true"><\/svg>/.test(html)&&/  meVe\(\);   \/\* bản 54/.test(html)&&!/gpsVeT=nay;draw\(\)/.test(html),'GPS báo vị trí: chỉ dời chấm ở lớp #meo, không gọi draw()');
  if(typeof meVe==='function'&&typeof document!=='undefined'){
@@ -2128,6 +2128,53 @@ if(typeof ranhSvg==='function'&&typeof document!=='undefined'&&typeof switchTo==
    if(tv0===undefined)delete DB.tongV;else DB.tongV=tv0;if(tt0===undefined)delete DB.tongTam;else DB.tongTam=tt0;Object.assign(TG,tg0);
    closePanel();$('#toast').hidden=true;title();saveNow();draw()}});
 }else console.log('   bỏ qua: phần thử trong trang (thu phóng, ranh xã, kho máy tính) — chạy bằng test/chay_trinh_duyet.js');
+/* 45. bản 69.3 (Truong 10/12): Maps tổng vẽ dây giữa cột (kho trước đây không giữ dây) · nhãn Google ẩn khu / thôn (tên phường cũ) khi hiện viền ranh xã mới */
+console.log('\n45. Bản 69.3: dây ở Maps tổng, nhãn / viền ranh xã mới');
+ok(/const KHO_SS=\[[^\]]*'noi'/.test(html),'so lần đo cùng k: dây nối đổi (noi) là cập nhật');
+ok(/let h=tongXaSvg\(k,veX\)\+tongDaySvg\(ds,veX,keo\);/.test(html)&&/TG\.kk=khoKe\(ds\)/.test(html),'Maps tổng vẽ dây (dưới cột), tra đầu dây trên cả kho');
+ok(/edges:khoDayGiua\(L,/.test(html),'khoVeTam (Đưa sang khảo sát, DXF Maps tổng) có dây giữa các cột');
+ok(/mig=KHO\.meta\.noiV!==KHO_NOI_V\?khoNoiBu\(\):null;/.test(html)&&!/noiV[^\n]*tatCa=true/.test(html),'kho cũ chưa có dây: một lần bổ sung dây vào lần đo đã có (không quét lại cả bản vẽ — cột đã xoá không hiện lại)');
+ok(/nhanm:\{[^\n]*apistyle[^\n]*s\.t:20\|s\.e:l\|p\.v:off/.test(html)&&/if\(cors&&!\/\^nhan\/\.test\(src\)\)lamRo/.test(html),'nhãn Google khi hiện ranh xã: ẩn nhãn khu / thôn (tên phường cũ) + hình học hành chính; ô nhãn không qua bộ làm nét');
+ok(/<path class="kxv" d="\$\{d\}"\/><path class="kxa" data-xa=/.test(html),'viền ranh khảo sát: nền tối dưới nét vàng cho rõ trên ảnh');
+if(typeof khoTuVe==='function'&&typeof khoDayGiua==='function'){
+ const G={lat0:19.8,lon0:105.7,x0:0,y0:0},d={id:'d',ten:'T',geo:G,poles:[{id:'a',code:'1;',lat:19.8,lon:105.7},{id:'b',code:'2;',lat:19.8002,lon:105.7003},{id:'c',code:'3;',x:5,y:5},
+   {id:'k',code:'4;',lat:19.8004,lon:105.7006,tuKho:{id:'K9',lat:19.8004,lon:105.7006}}],edges:[['a','b'],['b','c'],['b','k'],['a','zz']]};
+ const L=khoTuVe(d),m=Object.fromEntries(L.map(l=>[l.k,l.noi]));
+ ok(L.length===2&&JSON.stringify(m.a)==='["b"]'&&JSON.stringify(m.b)==='["a","c","#K9"]','lần đo mang dây nối: cột cùng bản vẽ theo id, cột «Đưa sang khảo sát» theo #id cột kho; dây tới cột không có thật bỏ');
+ const C=[{id:'A',lat:1,lon:1,ds:[{k:'a',ve:'d',noi:['b']}]},{id:'B',lat:1,lon:1.001,ds:[{k:'b',ve:'d',noi:['a','c','#K9']},{k:'b2',ve:'e',noi:['x']}]},{id:'K9',lat:1,lon:1.002,ds:[{k:'q',ve:'f'}]}];
+ ok(JSON.stringify(khoDayGiua(C))==='[["A","B"],["B","K9"]]','khoDayGiua: mỗi cặp cột một dây, đầu dây «#id» trỏ cột kho, dây ra ngoài danh sách bỏ');
+}
+if(typeof tongDaySvg==='function'&&typeof document!=='undefined'&&typeof switchTo==='function'&&window.indexedDB){
+ CHO40=(CHO40||Promise.resolve()).then(async()=>{
+  const D0=D,V0=V,cur0=DB.cur,ts0=DB.tongSua,rx0=DB.ranhXa,tv0=DB.tongV,tt0=DB.tongTam,tg0={xa:TG.xa,hs:TG.hs,luot:TG.luot,tim:TG.tim,dl:TG.dl},
+    kd0=KHO.ds,km0=KHO.meta,kn0=KHO.nap,kg0=KHO.ghi,moi=[];
+  const quet=async t=>{let r=null;for(let i=0;i<40&&!(r=await khoQuet(!!t));i++)await new Promise(z=>setTimeout(z,100));return r};
+  try{
+   KHO.nap=async()=>{};KHO.ghi=async()=>{};KHO.ds=[];KHO.meta={quet:{},vung:[]};DB.tongSua=false;delete DB.ranhXa;
+   const d=newD('Thử 69.3 dây');d.geo={lat0:19.84701,lon0:105.77706,x0:0,y0:0};DB.ds[d.id]=d;moi.push(d.id);switchTo(d);
+   d.poles=[[0,0],[35,3],[70,8],[105,10]].map(([x,y],i)=>{const g=xyToGeo(x,y);return {id:'t69d'+i,code:(i+1)+';LT10;',x,y,lat:+g.lat.toFixed(7),lon:+g.lon.toFixed(7),acc:3,gt:Date.now()+i}});
+   d.edges=[['t69d0','t69d1'],['t69d1','t69d2'],['t69d2','t69d3']];d.capNhat=Date.now();
+   let r=await quet();const kc=()=>KHO.ds.filter(c=>c.ds.some(l=>l.ve===d.id));
+   ok(r&&kc().length===4&&KHO.meta.noiV===1&&kc().every(c=>c.ds[0].noi&&c.ds[0].noi.length),'lưu bản vẽ 4 cột 3 dây → kho có dây nối ở từng lần đo');
+   V={s:3,tx:W/2-50*3,ty:H/2-5*3};tongTheoVe();await tongMo();render();
+   const m=cv.innerHTML.match(/<path class="kdy" d="([^"]*)"/);
+   ok(!!TONG&&m&&m[1].split('M').length-1===3&&cv.innerHTML.indexOf('class="kdy"')<cv.innerHTML.indexOf('class="kc '),'Maps tổng vẽ đủ 3 dây giữa 4 cột, dây nằm dưới chấm cột');
+   ok(nhanSrc()==='nhanm','Maps tổng: lớp nhãn ẩn khu / thôn (tên phường cũ)');tongDong();
+   ok(JSON.stringify(khoVeTam(kc(),{}).edges.map(e=>e.length))==='[2,2,2]','«Đưa sang khảo sát» / DXF Maps tổng: bản vẽ dựng từ kho có 3 dây');
+   /* kho cũ (trước 69.3) chưa có dây → quét lại một lần */
+   for(const c of kc())for(const l of c.ds)delete l.noi;delete KHO.meta.noiV;const bo3=kc().find(c=>c.ds[0].k==='t69d3');KHO.ds=KHO.ds.filter(c=>c!==bo3);
+   r=await quet();ok(r&&kc().length===3&&kc().every(c=>c.ds[0].noi&&c.ds[0].noi.length)&&KHO.meta.noiV===1,'kho cũ chưa có dây: lần quét sau tự bổ sung dây (không cần bấm ⟳), cột đã bỏ khỏi kho không hiện lại');
+   /* bỏ một dây ở bản vẽ → kho cập nhật */
+   d.edges=d.edges.slice(0,2);d.capNhat=Date.now()+5;r=await quet();
+   ok(r&&r.capNhat>=1&&!kc().find(c=>c.ds[0].k==='t69d3').ds[0].noi,'bỏ dây ở bản vẽ → lần quét sau cột kho hết dây đó');
+   /* nhãn: khảo sát có toạ độ + viền ranh bật → ẩn khu / thôn; tắt viền → nhãn đủ */
+   ok(nhanSrc()==='nhanm','khảo sát có toạ độ, viền ranh bật: nhãn ẩn khu / thôn');DB.ranhXa=false;ok(nhanSrc()==='nhan','tắt viền ranh: nhãn Google đủ như cũ');delete DB.ranhXa;
+   await khoXaDs();V={s:0.05,tx:W/2,ty:H/2};render();ok(/<path class="kxv" d="[^"]+"(?:\/>|><\/path>)<path class="kxa" data-xa="14758"/.test(cv.innerHTML),'viền ranh Hàm Rồng có nền tối dưới nét vàng');
+  }finally{if(TONG)tongDong();KHO.ds=kd0;KHO.meta=km0;KHO.nap=kn0;KHO.ghi=kg0;for(const k of moi)delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;
+   if(ts0===undefined)delete DB.tongSua;else DB.tongSua=ts0;if(rx0===undefined)delete DB.ranhXa;else DB.ranhXa=rx0;
+   if(tv0===undefined)delete DB.tongV;else DB.tongV=tv0;if(tt0===undefined)delete DB.tongTam;else DB.tongTam=tt0;Object.assign(TG,tg0);
+   closePanel();$('#toast').hidden=true;title();saveNow();draw()}});
+}else console.log('   bỏ qua: phần thử trong trang (dây Maps tổng, nhãn) — chạy bằng test/chay_trinh_duyet.js');
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 const xongHet=()=>{if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0)};
