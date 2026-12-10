@@ -16,12 +16,9 @@
   const taiXuong=[],click0=HTMLAnchorElement.prototype.click,cs0=navigator.canShare;
   HTMLAnchorElement.prototype.click=function(){if(this.hasAttribute('download')||this.download){taiXuong.push(this.download||'(không tên)');return}return click0.call(this)};
   try{navigator.canShare=()=>false}catch(e){}
-  /* gộp 69: app hẹn quét kho qua requestIdleCallback (nhánh sửa) — test chỉ huỷ được setTimeout (clearTimeout(khoT)) nên quét nền chen vào giữa
-     test, nạp lại kho thật đè kho thử (mục 40 sai lúc có lúc không). Lúc chạy test tắt requestIdleCallback → app quay về gọi thẳng trong hẹn giờ */
-  const ric0=window.requestIdleCallback;try{window.requestIdleCallback=undefined}catch(e){}
   try{
     const cho=new Function('require','process','console','__dirname',ma)(require,process,console_,'/test');
     if(cho&&typeof cho.then==='function')await cho;   /* bản 69: phần test bất đồng bộ (IndexedDB ảnh) — test trả Promise thì chờ xong mới tổng */
-  }finally{try{window.requestIdleCallback=ric0}catch(e){}HTMLAnchorElement.prototype.click=click0;try{if(cs0)navigator.canShare=cs0;else delete navigator.canShare}catch(e){}}
+  }finally{HTMLAnchorElement.prototype.click=click0;try{if(cs0)navigator.canShare=cs0;else delete navigator.canShare}catch(e){}}
   return {thoat,tom:dong[dong.length-1],sai:dong.filter(l=>/^\s*✗/.test(l)),dong,taiXuong};
 })()

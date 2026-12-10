@@ -1890,10 +1890,9 @@ if(typeof khoVeTam==='function'&&typeof dxfPhu==='function'&&typeof document!=='
      ok(r6&&r6.cotTT[0]!=='Nhổ bỏ'&&r6.cotHT[0]==='LT8,5'&&!p6.moi&&r0.so==='1'&&/LED 100W/.test(p0.code)&&/trước nhà ông Bình/.test(p0.code),'cột thu hồi trong kho → cột hiện trạng LT8,5 (không Nhổ bỏ); số / đèn / ghi chú lấy từ kho');
      ok(nG===0&&KHO.ds===Kd&&Kd.reduce((s,c)=>s+c.ds.length,0)===n0,'đưa sang khảo sát KHÔNG ghi gì vào kho');
      ok(!khoTuVe(d).length&&khoLanTuCot(p0,d.id,d.ten)===null,'cột «từ Maps tổng» chưa chấm lại GPS: quét bản vẽ / nạp file không ra lần đo');
-     const quetCho=async()=>{for(let i=0;i<100;i++){const x=await khoQuet(false);if(x)return x;await new Promise(o=>setTimeout(o,20))}return null};   /* gộp 69: quét nền (khoHen + requestIdleCallback, nhánh sửa) đang chạy thì khoQuet trả null — chờ xong rồi quét */
-     const r=await quetCho(),n1=KHO.ds.reduce((s,c)=>s+c.ds.length,0);
+     const r=await khoQuet(false),n1=KHO.ds.reduce((s,c)=>s+c.ds.length,0);
      ok(r&&!r.moi&&n1===n0&&!KHO.ds.some(c=>c.ds.some(l=>l.ve===d.id)),`quét kho lại sau khi đưa: số lần đo không tăng (${n0} → ${n1})`);
-     p6.lat+=2e-5;p6.gt=Date.now();d.capNhat=Date.now();const r2=await quetCho();clearTimeout(khoT);
+     p6.lat+=2e-5;p6.gt=Date.now();d.capNhat=Math.max(Date.now(),(d.capNhat||0)+1);const r2=await khoQuet(false);   /* gộp 69: test chạy nhanh — capNhat trùng mili-giây lần quét trước thì quét bỏ qua (sai lúc có lúc không) */clearTimeout(khoT);
      ok(r2&&KHO.ds.some(c=>c.ds.some(l=>l.ve===d.id&&l.k===p6.id)),'chấm lại GPS cột đó: lần quét sau thành lần đo mới');
     }finally{if(ts0===undefined)delete DB.tongSua;else DB.tongSua=ts0;window.matchMedia=mm;diaDiemBu=dd0;DX.dua=false;DX.ten=null;TG.pk=null;TG.pkOn=false;document.body.classList.remove('tong-xem');closePanel()}}
   }finally{giao=g0;KHO.ds=K0;KHO.meta=M0;KHO.ghi=G0;TG.xAnh=undefined;await xoaAnh(ID40);for(const k of dsMoi)delete DB.ds[k];delete DB.ds.thu40;D=D0;V=V0;DB.cur=D0.id;closePanel();$('#toast').hidden=true;title();saveNow();draw()}
@@ -1978,7 +1977,7 @@ console.log('41. Bản 69 sửa — nhập tên cột nhanh thay «Chi tiết» 
      cb(pos(19.7421,105.9007,8));{const m=geoToXY(fix.lat,fix.lon,false),a=wS(m.x,m.y);meVe();
       ok(Math.abs(a[0]-W/2)<1&&Math.abs(a[1]-H/2)<1&&V.s>=0.3&&/class="meacc"/.test($('#meo').innerHTML)&&/class="me"/.test($('#meo').innerHTML),`có GPS: bản đồ về giữa chỗ đang đứng (${a.map(Math.round)}), mức xã, chấm xanh + vòng sai số`)}
      b.click();ok(toiMuc===2&&b.classList.contains('toi-bam')&&/Bám theo/.test(b.textContent),'chạm lần 2: bám theo khi đi');
-     cb(pos(19.7461,105.9037,8));{const m=geoToXY(fix.lat,fix.lon,false),a=wS(m.x,m.y);ok(Math.hypot(a[0]-W/2,a[1]-H/2)<2,'đang bám: đi chỗ khác thì bản đồ đi theo')}
+     cb(pos(19.7721,105.9307,8));{const m=geoToXY(fix.lat,fix.lon,false),a=wS(m.x,m.y);ok(Math.hypot(a[0]-W/2,a[1]-H/2)<2,'đang bám: đi chỗ khác thì bản đồ đi theo')}   /* gộp 69: đi ~4 km (cũ ~445 m — có mức phóng chỉ lệch 28 px < ngưỡng 30 px không dời, sai lúc có lúc không) */
      b.click();meVe();ok(toiMuc===0&&!fix&&!/circle/.test($('#meo').innerHTML)&&!gpsTheoBat,'chạm lần 3: tắt GPS (do 📍 bật), mất chấm');
      ok(Object.keys(DB.ds).length===nDs&&Object.values(DB.ds).reduce((s,d)=>s+d.poles.length,0)===nCot&&D.poles.length===0&&(KH<0||KHO.ds.length===KH),'nút 📍 không tạo cột, không đổi bản vẽ nào, không ghi kho Maps tổng')}
     finally{g.watchPosition=w0;g.clearWatch=c0;if(TONG)tongDong();toiMuc=0;toiCho=false;toiNut();fix=fix0;watchId=wid0;gpsTheoBat=gb0;if(tv0===undefined)delete DB.tongV;else DB.tongV=tv0}
