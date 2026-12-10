@@ -597,10 +597,11 @@ console.log('20. Bản 49: đổi Hạ ↔ Trung ngắt nối, ảnh Google 512 
  ok(/const sig=o\.print\?null:\[s,k,kk,D\.id,D\.poles/.test(html)&&!/\(editId\|\|''\)\+\(denId\|\|''\)/.test(html)&&/function nhanChon\(L,k\)/.test(html),'xếp nhãn không tính cột đang chọn (chạm chọn cột không xếp lại cả bản vẽ)');
  const sai=['Kiểm ở ☰ Xuất','giữ lâu 🛰 → Dời cho khớp','mở 🛰 bấm «Coi là','thường mới hơn (cần khoá)','vòng lặp ·','gửi Claude chuyển'].filter(t=>html.includes(t));
  ok(!sai.length,'hết câu sai / lỗi thời'+(sai.length?': '+sai.join(' | '):''));
- ok(/function nenNut\(\)\{const b=\$\('#b-nen'\),on=!!DB\.nen&&!!D\.geo/.test(html)&&/if\(!D\.geo\)\{toast\('Chưa có cột nào lấy GPS/.test(html),'nút 🛰 không sáng / không bật khi bản vẽ chưa có GPS');
+ ok(/function nenNut\(\)\{const b=\$\('#b-nen'\),on=!!DB\.nen&&!!D\.geo/.test(html)&&/if\(!D\.geo\)\{if\(!nenTuNeo\(true\)\)\{toast\('Chưa có cột nào lấy GPS/.test(html),'nút 🛰 không sáng / không bật khi bản vẽ chưa có GPS (điện thoại; máy tính neo theo ảnh — mục 43)');
  if(typeof nhanChon==='function'&&typeof document!=='undefined'){
-  const D0=D,V0=V,che0=DB.che,nen0=DB.nen,e0=editId,d0=denId;
+  const D0=D,V0=V,che0=DB.che,nen0=DB.nen,e0=editId,d0=denId,ts49=DB.tongSua;
   try{
+   DB.tongSua=false;   /* bản 69.1: phần này là hành vi ĐIỆN THOẠI (máy tính neo ảnh — mục 43) */
    D={id:'thu49',ten:'Thử bản 49',ngay:'',roads:[],mocs:[],mocDo:[],geo:null,active:null,view:null,capNhat:0,poles:[],edges:[]};DB.ds.thu49=D;
    datChe('tt');addPole(0,0,null,null,false,true);addPole(30,0,null,null,false,true);
    ok(D.edges.length===1,'Trung thế: 2 cột nối dây');
@@ -616,7 +617,7 @@ console.log('20. Bản 49: đổi Hạ ↔ Trung ngắt nối, ảnh Google 512 
    editId=null;DB.nen=true;nenNut();
    ok(!document.querySelector('#b-nen').classList.contains('on'),'bản vẽ chưa có GPS: nút 🛰 không sáng dù đang bật ảnh');
    DB.nen=false;document.querySelector('#b-nen').click();ok(DB.nen===false,'bấm 🛰 khi chưa có GPS: không bật ảnh, chỉ báo');
-  }finally{editId=e0;denId=d0;delete DB.ds.thu49;D=D0;V=V0;DB.che=che0;datChe(che0,true);DB.nen=nen0;nenNut();saveNow();draw()}
+  }finally{editId=e0;denId=d0;delete DB.ds.thu49;D=D0;V=V0;DB.che=che0;datChe(che0,true);DB.nen=nen0;if(ts49===undefined)delete DB.tongSua;else DB.tongSua=ts49;nenNut();saveNow();draw()}
  }
 }
 console.log('21. Bản 50: nút ⚑ Mốc ở thanh phải cả ba phần, chọn tên nhanh, đặt xong về công cụ cũ');
@@ -1987,6 +1988,86 @@ console.log('41. Bản 69 sửa — nhập tên cột nhanh thay «Chi tiết» 
    boTriDat('cu',true);if(bt0d===undefined)delete DB.boTri;else DB.boTri=bt0d;DB.che=che0;datChe(che0,true);nutCongCu();saveNow();draw()}
  }else console.log('   bỏ qua: phần thử trong trang (dòng tên, Maps tổng) — chạy bằng test/chay_trinh_duyet.js')
 }
+/* 43. bản 69.1 (Truong 10/12): máy tính không GPS báo đúng nguyên nhân · «?tong=1» mở thẳng Maps tổng · máy tính bật sẵn ảnh vệ tinh, neo bản vẽ chưa có GPS */
+console.log('\n43. Bản 69.1: GPS máy tính, ?tong=1, ảnh vệ tinh máy tính');
+ok(/if\(DB\.nenV!==1\)\{if\(tongMayTinh\(\)\)DB\.nen=true;DB\.nenV=1\}/.test(html),'máy tính bật ảnh vệ tinh một lần khi lên bản 69.1 (sau đó tắt thì nhớ là tắt); điện thoại không đổi');
+ok(/nenTuNeo\(\);title\(\);draw\(\);keepAwake\(\);\n[\s\S]{0,600}\nmoTheoLink\(\);\n/.test(html),'mở app: neo ảnh rồi mới vẽ; xét «?tong=1» sau khi nạp xong');
+ok(/const GPS_MANG=1000;/.test(html)&&/if\(q\.acc>GPS_MANG\)\{gpsM\.mang=q;return\}/.test(html),'đang đo: vị trí sai số > 1 km không cộng vào phiên (không chấm cột theo vị trí mạng)');
+if(typeof gpsKhong==='function'&&typeof document!=='undefined'&&typeof switchTo==='function'){
+ const g=navigator.geolocation,w0=g&&g.watchPosition,c0=g&&g.clearWatch,D0=D,V0=V,cur0=DB.cur,fix0=fix,wid0=watchId,gb0=gpsTheoBat,ts0=DB.tongSua,nen0=DB.nen,
+   tv0=DB.tongV,tt0=DB.tongTam,nx0=DB.nenXa,gc0=gpsCuoi,u0=location.href,che0=DB.che,toastTx=()=>$('#toast').textContent,moi=[];let cb=null;
+ const pos=(la,lo,ac,cu)=>({coords:{latitude:la,longitude:lo,accuracy:ac,speed:0},timestamp:Date.now()-(cu||0)});
+ const veMoi=t=>{const d=newD(t);DB.ds[d.id]=d;moi.push(d.id);switchTo(d);return d};
+ const gan=(a,b,e)=>Math.abs(a-b)<(e||1e-5),tam=()=>{const c=toW({x:W/2,y:H/2});return xyToGeo(c[0],c[1])};
+ const phien=()=>{gpsTat();fix=null;gpsTruoc=[];gpsCuoi=null;$('#toast').textContent='';window.__gpsKQ=null;gpsBatDau('cot')};
+ try{
+  if(g){g.watchPosition=f=>{cb=f;return 4301};g.clearWatch=()=>{cb=null}}
+  /* --- GPS --- */
+  DB.tongSua=true;DB.nen=false;datChe('ha');veMoi('Thử 69.1 GPS');
+  phien();cb(pos(19.80,105.70,50000,600000));gpsM.t0-=2000;gpsTien();
+  ok(!!gpsM&&/Đang bắt GPS/.test(gpsTxt().h),'máy tính, mới 2 s, chỉ có vị trí cũ: vẫn đang đo');
+  if(gpsM){gpsM.t0-=1500;gpsTien()}
+  ok(!gpsM&&D.poles.length===0&&window.__gpsKQ&&window.__gpsKQ.khong&&/Máy này không có GPS thật/.test(toastTx())&&!/chỗ thoáng/.test(toastTx())&&!!$('#toast [data-tn="tong"]'),
+    `máy tính, 3,5 s chỉ có vị trí CŨ: dừng đo, không chấm cột, báo «Máy này không có GPS thật…» + nút «🗺 Maps tổng», không «ra chỗ thoáng» (${toastTx()})`);
+  ok($('#gps-lab').textContent==='không GPS','nút đo dưới phải: «không GPS» thay «±50.000 m»');
+  meVe();ok(!/circle/.test($('#meo').innerHTML),'không vẽ chấm vị trí theo mạng (sai 50 km)');
+  phien();cb(pos(19.80,105.70,50000));cb(pos(19.81,105.71,48000));if(gpsM){gpsM.t0-=3500;gpsTien()}
+  ok(!gpsM&&D.poles.length===0&&/vị trí theo mạng, sai số ±48 km/.test(toastTx()),`máy tính, vị trí MỚI nhưng ±48–50 km: dừng sau 3 s, báo «vị trí theo mạng, sai số ±48 km» (${toastTx()})`);
+  phien();{const M=gpsM;for(let i=0;i<4;i++)cb(pos(19.8+i*1e-6,105.7,40));if(gpsM){gpsM.t0-=3500;gpsTien()}
+   ok(!(window.__gpsKQ&&window.__gpsKQ.khong)&&M.ds.length===4,'laptop Wi-Fi ±40 m: đo như cũ (không báo «không có GPS»)')}
+  if(gpsM)gpsXong();ok(D.poles.length===1&&D.poles[0].lat!=null,'laptop Wi-Fi ±40 m: chấm cột như cũ');
+  DB.tongSua=false;phien();{const M=gpsM;cb(pos(19.8,105.7,50000,600000));gpsM.t0-=3500;gpsTien();
+   ok(!!gpsM,'điện thoại, 3,5 s chỉ có vị trí cũ: vẫn chờ GPS (GPS mới bật hay trả vị trí mạng trước)');
+   cb(pos(19.80001,105.70001,2500));for(let i=0;i<5;i++)cb(pos(19.80002,105.70002+i*1e-7,3));
+   ok(M.ds.length===5&&M.ds.every(d=>d.acc===3),'điện thoại: lần ±2.500 m không cộng vào phiên, 5 lần ±3 m cộng như cũ')}
+  if(gpsM)gpsXong();{const pc=D.poles[D.poles.length-1];
+   ok(D.poles.length===2&&pc.lat!=null&&pc.acc<=3.5&&/^±\d(,\d)? m$/.test($('#gps-lab').textContent),`điện thoại ±3 m: chấm cột như cũ, nút đo «${$('#gps-lab').textContent}»`)}
+  phien();cb(pos(19.8,105.7,30,600000));if(gpsM){gpsM.t0-=30500;gpsTien()}
+  ok(!gpsM&&/^Chưa bắt được GPS \(chỉ có vị trí cũ trong bộ nhớ máy\) — bật Vị trí chính xác cao, ra chỗ thoáng/.test(toastTx())&&!$('#toast [data-tn="tong"]'),`điện thoại, 30 s chỉ có vị trí cũ: báo đúng nguyên nhân (${toastTx()})`);
+  gpsTat();fix=null;gpsLab();
+  /* --- ?tong=1 --- */
+  history.replaceState(history.state,'',location.pathname+'?a=1&tong=1'+location.hash);
+  {const mo=moTheoLink();ok(mo&&!!TONG&&location.search==='?a=1','«?tong=1»: mở thẳng Maps tổng, xoá tham số tong khỏi thanh địa chỉ (giữ tham số khác) → F5 không mở lại')}
+  if(TONG)tongDong();ok(!moTheoLink()&&!TONG,'không có «?tong=1»: không mở Maps tổng');
+  history.replaceState(history.state,'',u0);
+  /* --- ảnh vệ tinh --- */
+  DB.tongSua=true;DB.nen=true;delete DB.nenXa;delete DB.tongTam;
+  const kx=111320*Math.cos(19.98*Math.PI/180),s=0.05;DB.tongV={s,tx:W/2-(105.50-105.225)*kx*s,ty:H/2-(19.98-19.90)*110574*s};
+  veMoi('Thử 69.1 ảnh');render();
+  ok(D.geo&&D.geo.anh==='khung Maps tổng lần cuối'&&gan(tam().lat,19.90)&&gan(tam().lon,105.50)&&$('#b-nen').classList.contains('on'),
+    'máy tính, bản vẽ mới chưa có GPS: ảnh bật sẵn, neo cho tâm màn hình = tâm khung Maps tổng lần cuối (19,90 · 105,50)');
+  {const c=toW({x:W/2,y:H/2});addPole(c[0],c[1],null,null,false,true);const p1=D.poles[0],v1=vnCot(p1),q1=xyToGeo(p1.x,p1.y);
+   ok(p1.lat==null&&v1&&v1.phac&&gan(q1.lat,19.90)&&gan(q1.lon,105.50),'chạm đặt cột tay: không ghi GPS (lat trống), toạ độ VN-2000 theo ảnh (vnCot phác)')}
+  {const dx=buildDxf(true);ok(/THEO ANH VE TINH/.test(dx)&&/KS_COT_KHONG_GPS/.test(dx),'DXF VN-2000: cột đặt theo ảnh có vòng KS_COT_KHONG_GPS + chữ «THEO ANH VE TINH» ⚑')}
+  showExport();{const bv=panel.querySelector('[data-a="dxfvn"]');ok(bv&&bv.classList.contains('chinh')&&/⚑ Bản vẽ đặt theo ảnh vệ tinh/.test(bv.textContent),'☰ Xuất: nút DXF VN-2000 dùng được, có ⚑ «đặt theo ảnh vệ tinh»')}closePanel();
+  veMoi('Thử 69.1 GPS đầu');ok(D.geo&&D.geo.anh,'bản vẽ trống: đã neo theo ảnh');
+  fix={lat:19.95,lon:105.6,acc:3,t:Date.now()};placeGps();ok(D.poles.length===1&&D.geo&&!D.geo.anh&&gan(D.geo.lat0,19.95),'bản vẽ trống lấy GPS cột đầu: bỏ neo ảnh, gốc theo GPS như cũ');fix=null;
+  delete DB.tongV;DB.nenXa={lat:19.7,lon:105.9,ten:'Xã Thử'};veMoi('Thử 69.1 xã');ok(D.geo&&D.geo.anh==='Xã Thử'&&gan(tam().lat,19.7),'chưa có khung Maps tổng: neo theo phường / xã chọn lần trước');
+  delete DB.nenXa;veMoi('Thử 69.1 HR');ok(D.geo&&D.geo.anh==='Phường Hàm Rồng'&&gan(D.geo.lat0,19.84701),'không có gì: neo Phường Hàm Rồng');
+  showNen('nen');ok(!!panel.querySelector('#nen-xa')&&!!panel.querySelector('[data-a="nen-xa"]'),'giữ lâu 🛰 (máy tính, chưa GPS): có ô chọn phường / xã');closePanel();
+  tongMo();V={s,tx:W/2-(105.30-105.225)*kx*s,ty:H/2-(19.98-19.80)*110574*s};tongDong();
+  ok(D.geo&&D.geo.anh==='khung Maps tổng lần cuối'&&gan(tam().lat,19.80)&&gan(tam().lon,105.30)&&gan(DB.tongTam[0],19.80),'đóng Maps tổng về bản vẽ trống: neo lại theo đúng tâm khung vừa xem (DB.tongTam)');
+  DB.tongSua=false;DB.nen=false;veMoi('Thử 69.1 ĐT');$('#toast').textContent='';$('#b-nen').click();
+  ok(!D.geo&&DB.nen===false&&/Chưa có cột nào lấy GPS/.test(toastTx()),'điện thoại: bản vẽ chưa có GPS vẫn không bật ảnh (như bản 49)');
+  showNen('nen');ok(!panel.querySelector('#nen-xa'),'điện thoại: giữ lâu 🛰 không có ô chọn xã');closePanel();
+  DB.tongSua=true;DB.nen=false;veMoi('Thử 69.1 bấm');ok(!D.geo,'máy tính, ảnh đang tắt: bản vẽ mới chưa neo');
+  $('#b-nen').click();ok(DB.nen===true&&D.geo&&D.geo.anh&&$('#b-nen').classList.contains('on'),'máy tính, ảnh đang tắt, bấm 🛰: bật + neo (không từ chối nữa)');
+  /* chọn xã — bất đồng bộ (danh sách xã nạp từ xa/38.json) */
+  CHO40=(CHO40||Promise.resolve()).then(async()=>{const D1=D,V1=V,cur1=DB.cur,ts1=DB.tongSua,nen1=DB.nen,nx1=DB.nenXa,tv1=DB.tongV,tt1=DB.tongTam;let id=null;
+   try{DB.tongSua=true;DB.nen=true;delete DB.tongV;delete DB.tongTam;delete DB.nenXa;const d=newD('Thử 69.1 chọn xã');id=d.id;DB.ds[id]=d;switchTo(d);
+    const x=await nenXaChon('ham rong'),q=tam();
+    ok(x&&x.n==='Phường Hàm Rồng'&&DB.nenXa&&DB.nenXa.ten==='Phường Hàm Rồng'&&gan(q.lat,19.84701,1e-4)&&gan(q.lon,105.77706,1e-4),'gõ «ham rong» (không dấu): ra Phường Hàm Rồng, ảnh tới tâm phường, nhớ cho bản vẽ sau');
+    {const c=toW({x:W/2,y:H/2});addPole(c[0],c[1],null,null,false,true)}const g0={...D.geo},x2=await nenXaChon('Đông Sơn');
+    ok(x2&&/Đông Sơn/.test(x2.n)&&D.geo.lat0===g0.lat0&&D.geo.x0===g0.x0&&gan(tam().lat,(x2.b[1]+x2.b[3])/2,1e-4),'bản vẽ đã có cột đặt theo ảnh, chọn xã khác: chỉ đưa màn hình tới, không dời neo (toạ độ cột giữ nguyên)');
+    ok((await nenXaChon('xyz khong co'))===null&&D.geo.lat0===g0.lat0,'xã không có: báo, không đổi gì');
+    showNen('nen');await new Promise(r=>setTimeout(r,80));ok(panel.querySelectorAll('#nen-xa-ds option').length>=160,'ô chọn xã có danh sách phường / xã Thanh Hóa ('+panel.querySelectorAll('#nen-xa-ds option').length+')');closePanel();
+   }finally{if(id)delete DB.ds[id];D=D1;V=V1;DB.cur=cur1;if(ts1===undefined)delete DB.tongSua;else DB.tongSua=ts1;DB.nen=nen1;
+    if(nx1===undefined)delete DB.nenXa;else DB.nenXa=nx1;if(tv1===undefined)delete DB.tongV;else DB.tongV=tv1;if(tt1===undefined)delete DB.tongTam;else DB.tongTam=tt1;$('#toast').hidden=true;title();saveNow();draw()}});
+ }finally{gpsTat();if(g){g.watchPosition=w0;g.clearWatch=c0}if(TONG)tongDong();fix=fix0;watchId=wid0;gpsTheoBat=gb0;gpsCuoi=gc0;closePanel();
+  for(const k of moi)delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;DB.che=che0;datChe(che0,true);DB.nen=nen0;
+  if(ts0===undefined)delete DB.tongSua;else DB.tongSua=ts0;if(tv0===undefined)delete DB.tongV;else DB.tongV=tv0;if(tt0===undefined)delete DB.tongTam;else DB.tongTam=tt0;
+  if(nx0===undefined)delete DB.nenXa;else DB.nenXa=nx0;history.replaceState(history.state,'',u0);$('#toast').hidden=true;gpsLab();title();saveNow();draw()}
+}else console.log('   bỏ qua: phần thử trong trang (GPS máy tính, ?tong=1, ảnh) — chạy bằng test/chay_trinh_duyet.js');
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 const xongHet=()=>{if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0)};
