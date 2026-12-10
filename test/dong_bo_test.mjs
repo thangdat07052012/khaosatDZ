@@ -4,6 +4,7 @@
    In từng mục ĐÚNG / SAI, dòng cuối «dong_bo: x/y», mã thoát 1 khi có SAI. */
 import { DatabaseSync } from 'node:sqlite';
 import { onRequest } from '../functions/api/kho/[[duong]].js';
+import { readFileSync } from 'node:fs';
 
 function d1Gia() {
   const db = new DatabaseSync(':memory:');
@@ -186,6 +187,108 @@ const [x1, x2] = await Promise.all([
   goi(env4, 'ghi', { email: 'm2@zp.vn', body: { cot: [{ id: 'z', goc: 1, du: { ...cot('z', '15001', 19.8, 105.7), so: 'M2' } }] } }),
 ]);
 kiem('ghi cùng lúc: một ghi, một vướng', x1.o.ghi.length + x2.o.ghi.length === 1 && x1.o.vuong.length + x2.o.vuong.length === 1, [x1.o, x2.o]);
+
+// 13. APP ↔ MÁY CHỦ (bản 70): hàm đồng bộ của index.html (dongChay / dongAp) chạy với máy chủ thật + SQLite
+//     — 2 máy tính có kho riêng từ trước (A, B) + 1 điện thoại (P, chỉ kéo theo xã)
+{
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const ia = html.indexOf('const VN=(()=>{'), ib = html.indexOf('/* === HẾT HÀM THUẦN === */');
+  const T = new Function(html.slice(ia, ib) + ';return {dongChay,dongXet,dongTuGop,khoGop,khoQuyet,khoTinh}')();
+  const envK = { KHO: d1Gia(), TEN_MIEN: MIEN };
+  let nU = 0, nT = 0;
+  const may = (ten, ves) => ({ ten, ds: [], p: new Map(), xoa: new Map(), meta: {}, ves: new Set(ves), uid: () => ten + '-' + (++nU) });
+  const KY = 110574, KX = 111320 * Math.cos(19.8 * Math.PI / 180);
+  const lan = (k, ve, dN, dE, x = {}) => ({ k, ve, veTen: 'Tuyến ' + ve, pid: k, lat: 19.8 + dN / KY, lon: 105.78 + dE / KX, acc: 3, t: 1765300000000 + (++nT), ...x });
+  /* như KHO.ghi của app: cột đổi → _d (chờ đẩy); cột không còn mà đã lên kho chung → bia chờ đẩy xoá */
+  const ghiM = (m, ids, bo = []) => {
+    const by = new Map(m.ds.map((c) => [c.id, c]));
+    for (const id of [...ids, ...bo]) {
+      const c = by.get(id);
+      if (c) c._d = (c._d | 0) + 1;
+      else { const q = m.p.get(id); if (q) m.xoa.set(id, { id, _xoa: 1, _d: 1, _p: q[0], lat: q[1], lon: q[2], xaMa: q[3] }); }
+    }
+  };
+  const nhan = (m, L) => { const r = T.khoGop(m.ds, L, { uid: m.uid }); for (const c of m.ds) { c.xa = 'Xã Thử'; c.xaMa = '15009'; } ghiM(m, r.ids, r.bo); return r; };
+  const goiM = (m, env = envK) => async (duong, than) => {
+    const r = await goi(env, duong, { body: than, email: m.ten + '@zp.vn' });
+    const x = T.dongXet({ status: r.ma, json: r.o });
+    if (!x.ok) throw Object.assign(new Error(x.loi), x);
+    return x.o;
+  };
+  const chay = (m, o = {}) => T.dongChay(m, o.goi || goiM(m), { day: o.day !== false, xa: o.xa, may: (ve) => m.ves.has(ve), uid: m.uid });
+  const tim = (m, k) => m.ds.find((c) => c.ds.some((l) => l.k === k));
+  const sA = (m, k, kieu, moi) => { const c = tim(m, k); (c.sua || (c.sua = [])).push({ id: m.uid(), neo: '', kieu, cu: null, moi, t: 1765400000000 + (++nT) }); T.khoTinh(c); ghiM(m, [c.id]); return c; };
+  const nKho = async () => (await goi(envK, 'trang-thai')).o;
+
+  const A = may('A', ['vA']), B = may('B', ['vB']), P = may('P', ['vP']);
+  nhan(A, [lan('a1', 'vA', 0, 0, { so: '1' }), lan('a2', 'vA', 0, 40, { so: '2' }), lan('a3', 'vA', 0, 80, { so: '3' })]);
+  let k = await chay(A);
+  kiem('app: máy tính A lần đầu đẩy 3 cột, kho chung 3 cột, A hết chờ đẩy, phiên đã có = 3', k.day === 3 && (await nKho()).n === 3
+    && A.ds.every((c) => c._p && !c._d) && A.meta.dong.phien === 3, k);
+  // B có kho riêng từ trước: đã nạp file bản vẽ của A (lần đo a2, nhãn vùng nạp), cột tự chấm sát a1 (1 m, khác bản vẽ), một cột xa
+  nhan(B, [lan('a2', 'vA', 0, 40, { vung: 'f:A.json', so: '2' }), lan('b1', 'vB', 1, 0, { so: 'B1' }), lan('b2', 'vB', 0, 300, { so: 'B2' })]);
+  k = await chay(B);
+  const b1 = tim(B, 'b1');
+  kiem('app: B lần đầu — cột trùng lần đo a2 nhập vào cột kho chung (một cột, giữ nhãn vùng trên máy B)', k.trung === 1
+    && B.ds.filter((c) => c.ds.some((l) => l.k === 'a2')).length === 1 && tim(B, 'a2').id === tim(A, 'a2').id
+    && tim(B, 'a2').ds[0].vung === 'f:A.json', k);
+  kiem('app: B lần đầu — cột b1 sát a1 (1 m ≤ tổng ±) tự gộp theo vị trí, có lần sửa gop tu:dong (⚑ lùi được)', k.vt === 1 && b1 === tim(B, 'a1')
+    && T.dongTuGop(b1) && b1.ds.length === 2, { vt: k.vt });
+  kiem('app: B còn 4 cột, chỉ đẩy cột a1 (đổi) + b2 (mới) — a2 không đổi nội dung thì không đẩy; kho chung 4 cột', B.ds.length === 4 && k.day === 2
+    && (await nKho()).n === 4, { n: B.ds.length, day: k.day });
+  const du = (await goi(envK, 'doi?tu=0')).o.cot.find((c) => c.id === tim(A, 'a2').id);
+  kiem('app: nhãn vùng nạp (vung) không lên kho chung; không có trường _ của máy', du && du.ds.every((l) => !('vung' in l)) && !('_d' in du) && du._p > 0, du);
+  k = await chay(A);
+  kiem('app: A kéo — cột a1 có b1 (⚑ tự gộp), cột b2 mới, 4 cột; A không phải đẩy gì', A.ds.length === 4 && T.dongTuGop(tim(A, 'a1'))
+    && tim(A, 'b1') === tim(A, 'a1') && k.day === 0 && k.moi === 1 && k.capNhat === 1, k);
+
+  // hai máy cùng sửa một cột giữa hai lần đồng bộ → gộp, không mất bên nào
+  sA(A, 'a3', 'so', '33'); sA(B, 'a3', 'gc', 'Nghiêng');
+  await chay(A); k = await chay(B);
+  kiem('app: hai máy cùng sửa cột a3 — B kéo về gộp (số của A + ghi chú của B) rồi đẩy', k.gop === 1 && tim(B, 'a3').so === '33'
+    && tim(B, 'a3').gc === 'Nghiêng' && k.day === 1, k);
+  await chay(A);
+  kiem('app: A kéo lại — cột a3 có cả số 33 lẫn ghi chú «Nghiêng» (2 lần sửa)', tim(A, 'a3').so === '33' && tim(A, 'a3').gc === 'Nghiêng'
+    && tim(A, 'a3').sua.length === 2);
+
+  // VƯỚNG thật: B đang đẩy thì A ghi xen cùng cột → B nhận vuong, gộp, đẩy lại vòng 2
+  sA(B, 'a2', 'gc', 'B sửa'); sA(A, 'a2', 'so', 'A2');
+  let xen = false;
+  const gB = goiM(B);
+  k = await chay(B, { goi: async (duong, than) => { if (than && !xen) { xen = true; await chay(A); } return gB(duong, than); } });
+  kiem('app: vướng — A ghi xen lúc B đẩy → B nhận vuong, gộp, đẩy lại, hết chờ', xen && k.vuong === 1 && k.con === 0 && tim(B, 'a2').so === 'A2'
+    && tim(B, 'a2').gc === 'B sửa' && !tim(B, 'a2')._d, k);
+  await chay(A);
+  kiem('app: A kéo lại sau vướng — cột a2 đủ hai lần sửa', tim(A, 'a2').so === 'A2' && tim(A, 'a2').gc === 'B sửa');
+
+  // điện thoại: chỉ kéo theo xã, không đẩy; cột riêng (chấm tại máy) sát cột kho chung → gộp trên điện thoại, kho chung không đổi
+  nhan(P, [lan('p1', 'vP', 0.5, 80.5, { so: 'P1' })]);
+  const n0 = await nKho();
+  k = await chay(P, { day: false, xa: ['15009'] });
+  const n1 = await nKho();
+  kiem('app: điện thoại kéo theo xã 15009 — đủ 4 cột, p1 gộp vào cột a3 trên máy, KHÔNG đẩy (phiên kho chung không đổi)', k.day === 0
+    && P.ds.length === 4 && tim(P, 'p1') === tim(P, 'a3') && n1.phien === n0.phien && P.meta.dong.xa['15009'] === n0.phien && !P.meta.dong.phien, { k, n: P.ds.length });
+  // máy tính quyết định ⚑ «Gộp»: b2 nhập vào a3 → bia b2 → điện thoại lọc theo xã vẫn nhận lệnh xoá
+  { const a = tim(A, 'a3'), b = tim(A, 'b2'), q = T.khoQuyet(A.ds, a, b, 'gop', 1765500000000, A.uid); ghiM(A, q.ids, q.bo); }
+  k = await chay(A);
+  kiem('app: A gộp b2 vào a3 rồi đồng bộ — đẩy cột a3 + bia xoá b2, kho chung còn 3 cột', k.day === 2 && !A.xoa.size && (await nKho()).n === 3, k);
+  k = await chay(P, { day: false, xa: ['15009'] });
+  kiem('app: điện thoại kéo lại theo xã — b2 bị xoá, cột a3 có lần đo b2 + p1 của điện thoại', k.xoa === 1 && P.ds.length === 3
+    && tim(P, 'b2') === tim(P, 'a3') && tim(P, 'p1') === tim(P, 'a3'), { k, n: P.ds.length });
+  k = await chay(B);
+  kiem('app: B kéo lại — b2 (cột B tự chấm) nằm trong a3, không mọc lại cột riêng, không đẩy gì', !k.day && B.ds.length === 3 && tim(B, 'b2') === tim(B, 'a3'), k);
+
+  // đăng nhập hết hạn: máy chủ trả 401 → dongXet báo «mở lại app», cờ dn
+  const r401 = await goi(envK, 'doi?tu=0', { email: null });
+  const x401 = T.dongXet({ status: r401.ma, json: r401.o });
+  kiem('app: chưa đăng nhập (401) → báo hết phiên, mở lại app để đăng nhập', !x401.ok && x401.dn === 1 && /đăng nhập/.test(x401.loi), x401);
+
+  // kho chung tạo lại (D1 mới, rỗng): máy tính thấy phiên máy chủ nhỏ hơn → quên phiên cũ, đẩy lại cả kho
+  const env6 = { KHO: d1Gia(), TEN_MIEN: MIEN };
+  k = await T.dongChay(A, goiM(A, env6), { day: true, may: (ve) => A.ves.has(ve), uid: A.uid });
+  kiem('app: kho chung mới (tạo lại D1) — A đẩy lại đủ ' + A.ds.length + ' cột', k.khoMoi === 1 && k.day === A.ds.length
+    && (await goi(env6, 'trang-thai')).o.n === A.ds.length, k);
+}
 
 console.log('dong_bo: ' + dung + '/' + tong);
 process.exitCode = dung === tong ? 0 : 1;
