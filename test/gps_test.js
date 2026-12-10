@@ -1443,7 +1443,8 @@ if(typeof khoLanCot==='function'&&typeof document!=='undefined'){
     ok(vao&&ve,'bấm 🗺: vào Maps tổng (khung riêng, hàng lọc xã hiện, tiêu đề «🗺 Maps tổng»), không vẽ cột bản vẽ');
     ok(nk&&nk.id===D0.id&&nk.d&&nk.d.id===D0.id,'lưu nhanh lúc đang ở Maps tổng ghi bản vẽ thật (không ghi khung Maps tổng)');
     ok(!TONG&&D===D0&&V===V0&&!document.body.classList.contains('tong')&&$('#tong-tren').hidden&&$('#b-title').textContent===ten0&&!DB.ds.__maps_tong__,'bấm 📍 Khảo sát: về đúng bản vẽ, đúng khung nhìn, hàng lọc ẩn');
-    ok(JSON.stringify(DB.ds)===truoc,'bật / tắt Maps tổng: mọi bản vẽ không đổi một byte');
+    {const neo=typeof veTrong==='function'&&veTrong(D0)&&D0.geo&&D0.geo.anh,bo=s=>{const o=JSON.parse(s);if(neo&&o[D0.id]){delete o[D0.id].geo;delete o[D0.id].capNhat}return JSON.stringify(o)};
+     ok(bo(JSON.stringify(DB.ds))===bo(truoc),'bật / tắt Maps tổng: mọi bản vẽ không đổi một byte'+(neo?' (trừ neo ảnh của bản vẽ trống đang mở — bản 69.1 cố ý neo lại theo khung vừa xem)':''))}
     saveNow();draw()}
 }else console.log('   (bỏ qua phần trang — chạy Node thuần)');
 console.log('37. Bản 69 — buildDxf vào khối hàm thuần: buildDxfTu(bản vẽ, that, dxfPhu()) ra GIỐNG TỪNG BYTE buildDxf, không đọc biến chung D (A3 việc 1)');
@@ -2446,8 +2447,8 @@ if(typeof banVe==='function'&&typeof document!=='undefined'&&typeof tongMo==='fu
    const m2=banMocs().find(m=>m.cot==='p4');
    ok(m2&&m2.nguon==='cad'&&m2.cadTen==='Thử CAD 75'&&khoD({lat:m2.la,lon:m2.lo},{lat:vv[0],lon:vv[1]})<0.01,'mốc trên nền CAD VN-2000: bắt dính đúng đỉnh nét (lệch < 1 cm)');
    $('#ban').querySelector('[data-b="nan"]').click();const kq=BAN.kq;
-   ok(kq&&kq.ds.length===5&&kq.sai<1e-6&&kq.max&&kq.max.id==='p0'&&/Đã nắn/.test($('#ban').innerHTML)&&/dời nhiều nhất/.test($('#ban').innerHTML)&&khoTim('p2').tay&&khoTim('p2').sua.some(s=>s.nan===kq.id),
-     'Nắn theo 2 mốc: cột giữa dời theo, sai số tại mốc 0, báo cột dời nhiều nhất');
+   ok(kq&&kq.ds.length===4&&kq.giu.join()==='p1'&&/1 cột đã chốt \/ đo lại giữ nguyên/.test($('#ban').innerHTML)&&kq.sai<1e-6&&kq.max&&kq.max.id==='p0'&&/Đã nắn/.test($('#ban').innerHTML)&&/dời nhiều nhất/.test($('#ban').innerHTML)&&khoTim('p2').tay&&khoTim('p2').sua.some(s=>s.nan===kq.id),
+     'Nắn theo 2 mốc: cột giữa dời theo, sai số tại mốc 0, báo cột dời nhiều nhất; cột p1 đã ✓ chốt giữ nguyên');
    $('#ban').querySelector('[data-b="nan-bo"]').click();ok(KHO.ds.every(c=>!c.tay),'↶ Bỏ lần nắn → mọi cột về vị trí GPS');
    /* phiếu kiểm lại, DXF */
    BAN.tab='cot';banVe();const ph=banPhieuGhi();
@@ -2816,8 +2817,8 @@ if(typeof dxfVtCot==='function'&&typeof document!=='undefined'&&typeof switchTo=
     let r=null;for(let i=0;i<30&&!(r=await OKHO.lay(k1));i++)await ngu(50);window.fetch=fe0;
     ok(!!r&&r.b&&r.b.size===bl.size,'tải ô được → chép ô vào máy (IndexedDB kstuyen_o)');
     const im=await okLay(k1);ok(bl.size>=100&&im&&im.naturalWidth===16,'đọc lại ô đã giữ thành ảnh');
-    OC.delete(k1);taiAnh=(u,c)=>/^blob:/.test(u)?ta0(u,c):Promise.reject(new Error('mất sóng'));ocTai('esri',19,7201,7201);
-    for(let i=0;i<40&&!(OC.get(k1)&&OC.get(k1).bm);i++)await ngu(50);
+    OC.delete(k1);taiAnh=(u,c)=>/^blob:/.test(u)?ta0(u,c):Promise.reject(new Error('mất sóng'));window.fetch=()=>Promise.reject(new TypeError('mất sóng'));ocTai('esri',19,7201,7201);
+    for(let i=0;i<40&&!(OC.get(k1)&&OC.get(k1).bm);i++)await ngu(50);window.fetch=fe0;
     ok(!!(OC.get(k1)&&OC.get(k1).bm)&&OC.get(k1).w===16,'mất sóng: ocTai lấy ô đã giữ');
     DB.giuO=false;let tu=0;try{await okLay(k1)}catch(e){tu=1}OC.delete(k1);taiAnh=ta0;delete DB.giuO;ok(tu===1,'tắt «Giữ ô ảnh đã xem»: không dùng ô đã giữ');
     const n=await OKHO.dem();await OKHO.luu({k:k2,b:bl,t:1});await OKHO.luu({k:k3,b:bl,t:2});const bo=await OKHO.don(n+1);
@@ -2990,6 +2991,77 @@ console.log('\n51. Gộp 71–76: Bàn dựng tuyến đọc ± cột từ XDATA
  if(coBT&&typeof banLanDxf==='function'){const l1=banLanDxf(kd.ds[0],'dxf:t51','t51',1),l2=banLanDxf(kd.ds[1],'dxf:t51','t51',1);
   ok(l1.acc===2&&l2.acc===T51.BAN_ACC_DXF,`nạp DXF vào Maps tổng: lần đo mang ± từ XDATA (2 m); DXF cũ vẫn ± ${T51.BAN_ACC_DXF} m mặc định`)}
  else console.log('   bỏ qua: banLanDxf (phần app) — chạy bằng test/chay_trinh_duyet.js');
+}
+console.log('\n52. kstuyen-76.1: sửa 12 lỗi phiên soát độc lập (đo lại theo phiếu, DXF bản sao, nắn, tách / lùi, thanh GPS, laser, giữ ô, ± ảnh)');
+{const T52=new Function(html.slice(a,b)+';return {khoTinh,khoSao,khoThat,banTrangThai,banNan,khoTachLan,khoLui,khoGop,khoD,KL_XA}')();
+ const L=(k,ve,lat,lon,t,o)=>({k,ve,lat,lon,acc:3,t,...o});let iu=0;const uu=()=>'w'+(++iu);
+ /* 1. đo lại theo phiếu: thuộc tính giữ, vị trí theo lần đo lại */
+ {const c=T52.khoTinh({id:'c1',ds:[L('a','v1',19.8,105.7,1,{so:'5',loai:'LT10 → Nhổ bỏ',day:'ABC4x95',den:'LED 100W × 2',gc:'Cột nghiêng',doi:1,shape:'vuong',tt:'th',cap:'x'})]});
+  c.ds.push(L('b','kl1',19.80003,105.7,5,{acc:2,kl:'c1',so:'5',loai:'LT10',tt:'ht',shape:'tron'}));T52.khoTinh(c);
+  ok(c.day==='ABC4x95'&&c.den==='LED 100W × 2'&&c.gc==='Cột nghiêng'&&c.doi===1&&c.shape==='vuong'&&c.tt==='th'&&c.cap==='x'&&Math.abs(c.lat-19.80003)<1e-9&&c.kl===5,
+   'đo lại theo phiếu: vị trí theo lần đo lại; dây / đèn / ghi chú / cột đôi / hình / thu hồi giữ của lần đo trước (phiếu không mang)');
+  c.ds.push(L('c','v3',19.80003,105.7,9,{so:'5',loai:'LT12',day:'AC70',tt:'ht'}));T52.khoTinh(c);ok(c.day==='AC70'&&c.loai==='LT12'&&c.tt==='ht','lần đo thường mới hơn (không phải đo lại) vẫn cập nhật thuộc tính')}
+ /* 2. nạp lại DXF xuất từ kho */
+ {const c=T52.khoTinh({id:'c2',ds:[L('a2','v1',19.81,105.71,1,{so:'7'})]}),a0=c.acc;
+  c.ds.push({...L('dxf:X:0','dxf:X',19.81000002,105.71,9,{so:'7'}),dxf:1,vung:'f:X.dxf'});T52.khoTinh(c);
+  ok(c.acc===a0&&c.n===1&&T52.banTrangThai(c).tt==='mot'&&T52.banTrangThai(c).nd===2,'nạp lại DXF xuất từ kho: lần đo trùng chỗ ≤ 5 cm là bản sao — ± không nhỏ đi, không thành «✓ Chắc ≥ 2 lượt»');
+  const c3=T52.khoTinh({id:'c3',ds:[L('p','v1',19.82,105.72,1),L('q','v2',19.82002,105.72,2)]}),a3=c3.acc,la3=c3.lat;
+  c3.ds.push({...L('dxf:Y:0','dxf:Y',la3,105.72,9),dxf:1,sao:1,vung:'f:Y.dxf'});T52.khoTinh(c3);
+  ok(c3.acc===a3&&c3.lat===la3&&T52.banTrangThai(c3).n===2,'XDATA NGUON = KHO_GOP (l.sao): không tính thêm lần đo');
+  const c4={id:'c4',ds:[L('r','v1',19.83,105.73,1),{...L('dxf:Z:0','dxf:Z',19.83+3/110574,105.73,9),dxf:1,vung:'f:Z.dxf'}]};T52.khoTinh(c4);
+  ok(T52.banTrangThai(c4).tt==='chac'&&c4.n===2,'DXF đo thật ở chỗ khác (cách 3 m) vẫn là lượt mới')}
+ /* 3. nắn: cột đã chốt / đã đo lại giữ nguyên */
+ {const kx=111320*Math.cos(19.84*Math.PI/180),P=(id,lat,o)=>T52.khoTinh({id,ds:[L(id+'l','v'+id,lat,105.75,1)],...o});
+  const na=P('na',19.84),nb=P('nb',19.8401,{sua:[{id:'sc',neo:'vnb|nbl',kieu:'chot',moi:1,t:2}]}),nc=P('nc',19.8402),nd=P('nd',19.8403);
+  nc.ds.push(L('nck','kl9',19.8402,105.75,3,{kl:'nc'}));T52.khoTinh(nc);
+  const q=T52.banNan([na,nb,nc,nd],[{id:'m',cot:'na',lat:na.lat,lon:na.lon,la:na.lat,lo:+(na.lon+3/kx).toFixed(8)}],{t:10,uid:uu});
+  ok(!!nb.chot&&!!nc.kl&&!nb.tay&&!nc.tay&&!!nd.tay&&q.giu.join()==='nb,nc','nắn: cột đã ✓ chốt / đã đo lại theo phiếu giữ nguyên (báo riêng), cột khác vẫn nắn')}
+ /* 4 + 6. tách lần đo sớm nhất; ↶ lùi khi đứng ở cột mới */
+ {const K=[{id:'t6',ds:[L('x1','A',19.85,105.76,1),L('x2','B',19.85002,105.76,2)],sua:[{id:'s6',neo:'A|x1',kieu:'so',cu:'',moi:'7',t:3},{id:'s7',neo:'A|x1',kieu:'chot',moi:1,t:4}]}];T52.khoTinh(K[0]);
+  const r=T52.khoTachLan(K,K[0],['x1'],10,uu);
+  ok(r&&K[0].so==='7'&&!!K[0].chot&&!r.b.so&&!r.b.chot&&K[0].ds.length===1&&K[0].ds[0].k==='x2','tách lần đo SỚM NHẤT ra: số / chốt ở lại cột cũ, không đi theo cột mới');
+  const gq=T52.khoTinh({id:'gq',ds:[L('gq1','C',19.9,105.8,1)],gan:{id:r.b.id,d:3,S:6}});K.push(gq);
+  const l=T52.khoLui(K,r.b,20);
+  ok(l&&K.length===2&&K[0].id==='t6'&&K[0].ds.length===2&&l.bo.join()===r.b.id&&l.giu===K[0]&&K[0].so==='7'&&!gq.gan&&l.ids.includes('gq'),
+   '↶ Lùi «Tách» khi đứng ở cột MỚI: gộp về cột GỐC (giữ id), bỏ cột tách ra, ⚑ trỏ cột đã bỏ được gỡ')}
+ /* 7. đo lại: chặn cột xa; hết ⚑ gần trùng khi đã xa cột kia */
+ {const K=[T52.khoTinh({id:'k7',ds:[L('y1','A',19.86,105.77,1)]})],r=T52.khoGop(K,[L('y2','KL',19.86+100/110574,105.77,5,{kl:'k7'})],{uid:uu});
+  ok(r.klXa===1&&!r.kl&&K[0].ds.length===1&&K.length===2&&!K[0].kl,`đo lại cách cột > ${T52.KL_XA} m: không vào thẳng cột đó (đo nhầm cột) — thành cột riêng`);
+  const ga=T52.khoTinh({id:'ga',ds:[L('g1','A',19.87,105.78,1)],gan:{id:'gb',d:4,S:6}}),gb=T52.khoTinh({id:'gb',ds:[L('g2','B',19.87+4/110574,105.78,1)],gan:{id:'ga',d:4,S:6}});
+  const r8=T52.khoGop([ga,gb],[L('g3','KL',19.87-20/110574,105.78,5,{acc:2,kl:'ga'})],{uid:uu});
+  ok(r8.kl===1&&!ga.gan&&!gb.gan&&r8.ids.includes('gb'),'đo lại theo phiếu xa cột kia > 2S: hết ⚑ gần trùng cả hai cột')}
+ if(coBT&&typeof pillVa==='function'){
+  ok(banLanDxf({i:0,lat:19.8,lon:105.7,bl:'ZP_COT_TRON_HT',code:'1;',acc:2,ng:'KHO_GOP'},'dxf:t','t',1).sao===1&&!banLanDxf({i:1,lat:19.8,lon:105.7,bl:'ZP_COT_TRON_HT',code:'1;',acc:2,ng:'GPS'},'dxf:t','t',1).sao,'nạp DXF: NGUON KHO_GOP / KHO đánh dấu bản sao, GPS thì không');
+  /* 5. thanh chỉ đổi chữ */
+  {const st=$('#status'),h0=st.innerHTML;try{st.innerHTML='<span class="pill" id="t52-pill"><b>1 m</b><span class="dop">a</span><button data-st="t52">X</button></span>';const bt=st.querySelector('button');
+    const v1=pillVa('t52-pill','<span class="pill" id="t52-pill"><b>2 m</b><span class="dop">b</span><button data-st="t52">X</button></span>');
+    ok(v1&&st.querySelector('button')===bt&&st.querySelector('b').textContent==='2 m'&&st.querySelector('.dop').textContent==='b','thanh đang hiện: đổi chữ, nút giữ nguyên phần tử (đang nhấn không mất chạm)');
+    ok(!pillVa('t52-pill','<span class="pill" id="t52-pill"><b>2 m</b><span class="dop">b</span><button data-st="t53">Y</button></span>')&&!pillVa('khong-co','<span id="khong-co"></span>'),'khác nút / chưa có thanh → dựng lại cả thanh')}
+   finally{st.innerHTML=h0}}
+  ok(/if\(DO&&DO\.gps\)\{doVe\(\);if\(!pillVa\('do-pill',doPill\(\)\)\)status\(\)\}/.test(html)&&/klT=n;if\(!pillVa\('kl-pill',klPill\(\)\)\)status\(\)\}/.test(html),'GPS báo khi 📍 Chỗ đứng / Kiểm lại: chỉ đổi chữ (không dựng lại nút mỗi lần GPS báo)');
+  /* 8. ± ảnh theo độ dời của xã */
+  {const D0=D,nh=nenHien,nb0=DB.nen,f0=nenLechDung;try{D={...D0,geo:D0.geo||{lat0:19.8,lon0:105.78,x0:0,y0:0},nenLech:undefined};DB.nen=true;nenHien={src:'ggt',z:19,ti:512};
+    nenLechDung=()=>[1.2,-0.4];const o1=doAnhO();nenLechDung=()=>[0,0];const o2=doAnhO();ok(o1&&o1.khop&&o2&&!o2.khop,'± ảnh: bản vẽ chưa dời riêng mà xã đã khớp ảnh → tính «đã khớp» (1,5 m, không phải 2,5 m)')}
+   finally{nenLechDung=f0;D=D0;nenHien=nh;DB.nen=nb0}}
+  /* 9. Leica báo trùng */
+  {const g0=btGhi,c0=BT.cuoi;let n=0;try{btGhi=()=>{n++};BT.cuoi=null;const dv=()=>{const a=new DataView(new ArrayBuffer(4));a.setFloat32(0,31.25,true);return a};
+    btNhan('leica',dv());btNhan('leica',dv());ok(n===1,'Leica báo cùng số ở 2 đặc tính: ghi MỘT lần');BT.cuoi={m:31.25,t:Date.now()-BT_TRUNG_MS-1};btNhan('leica',dv());ok(n===2,'đo lại cùng số sau 1,5 s: vẫn ghi')}
+   finally{btGhi=g0;BT.cuoi=c0}}
+  /* 10. giữ ô ảnh một lần tải */
+  ok(/\(okCo\(\)\?okTai\(k,url\):taiAnh\(url,true\)\)/.test(html)&&!/okLuu\(k,url\);return \[im,true\]/.test(html),'ô ảnh: giữ ô bằng chính lần tải để hiện (không tải ô lần hai)');
+  if(okCo())CHO40=(CHO40||Promise.resolve()).then(async()=>{const f0=window.fetch,cv2=document.createElement('canvas');cv2.width=cv2.height=16;const g=cv2.getContext('2d');for(let i=0;i<16;i++){g.fillStyle=`rgb(${i*15},${200-i*9},${i*7})`;g.fillRect(i,0,1,16)}
+   const bl=await new Promise(z=>cv2.toBlob(z,'image/png'));let nf=0;window.fetch=async()=>{nf++;return new Response(bl,{headers:{'content-type':'image/png'}})};
+   try{const im=await okTai('t52|0|0|0','https://x.test/t52.png');ok(nf===1&&im&&im.naturalWidth===16,'52. okTai: một lần fetch → vừa giữ vừa hiện ô')}catch(e){ok(false,'52. okTai lỗi: '+e.message)}finally{window.fetch=f0}});
+  /* 11. 📍 Chỗ đứng tự bật GPS → thôi Đo tắt */
+  {const gt0=gpsTheo,gb0=gpsTheoBat,D0=D,fx=fix;try{gpsTheo=()=>{};gpsTheoBat=false;D={...D0,kl:undefined};DO={ds:[],gps:false,ve:D.id};doSt('dog');const bat=gpsTheoBat&&DO.gpsTu===1;doSt('dox');
+    ok(bat&&!DO&&!gpsTheoBat,'📍 Chỗ đứng: tự bật GPS (theo dõi khi mở lại app) — thôi Đo thì tắt GPS');
+    gpsTheoBat=true;DO={ds:[],gps:false,ve:D.id};doSt('dog');doSt('dox');ok(!DO&&gpsTheoBat,'GPS đang bật sẵn: thôi Đo không tắt GPS')}
+   finally{gpsTheo=gt0;gpsTheoBat=gb0;DO=null;D=D0;fix=fx;doNut();status()}}
+  /* 12. sửa tay khoảng cột sau «Ghi khoảng cột» */
+  {const f=parse('2;');f.kc=32;const p={x:1,y:2,code:chuanHoa(codeOf(f)),kcNguon:'anh',kcPm:0.31,kcM:32,kcThat:true},v1=dxfVtCot(p,{});f.kc=35;p.code=chuanHoa(codeOf(f));const v2=dxfVtCot(p,{});
+   ok(v1.includes('KC_NGUON=ANH')&&v1.includes('KC_PM=0.31')&&!v2.some(x=>/^KC_(NGUON|PM)=/.test(x))&&v2.includes('KC_THAT=1'),'khoảng cột sửa tay sau «Ghi khoảng cột»: XDATA không ghi nguồn / ± đo cũ');
+   ok(/p\.kcNguon=k\.ng;p\.kcM=k\.m;/.test(html)&&/p\.kcNguon='laser';p\.kcM=f\.kc;/.test(html)&&/if\(p\.kcM!=null&&\+F\.kc!==\+p\.kcM\)\{delete p\.kcNguon;delete p\.kcPm;delete p\.kcM\}/.test(html),'ghi khoảng (ảnh / CAD / laser) nhớ số đã ghi; sửa ở Chi tiết khác số thì bỏ nguồn')}
+ }else console.log('   bỏ qua: phần thử trong trang (thanh GPS, laser, giữ ô, Chỗ đứng) — chạy bằng test/chay_trinh_duyet.js');
 }
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 const xongHet=()=>{if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
