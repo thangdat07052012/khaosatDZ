@@ -1424,7 +1424,7 @@ console.log('36. Bản 68 — chế độ 🗺 Maps tổng trong app: lấy cộ
 ok(/<button id="b-tong"[^>]*>🗺<\/button>/.test(html)&&/tieu:\['list','title','tong','undo'/.test(html)&&/tieu:\['list','title','tong','gpsp'/.test(html),'nút 🗺 Maps tổng đứng cố định cạnh tên tuyến (cả Ba cạnh lẫn Kiểu cũ)');
 ok(/function render\(\)\{if\(TONG\)\{tongVe\(\);return\}/.test(html)&&/function onTap\(pt,h\)\{if\(TONG\)\{tongCham\(pt\);return\}/.test(html),'Maps tổng: vẽ bằng tongVe, chạm không đặt cột (chế độ khảo sát giữ nguyên đường cũ)');
 ok(/const dd=TONG\?TONG\.D0:D;/.test(html)&&/id:dd\.id,d:dd,cf/.test(html),'đang ở Maps tổng: nhật ký lưu nhanh vẫn ghi BẢN VẼ THẬT (khung Maps tổng không bao giờ vào kho bản vẽ)');
-ok(/TONG\?0\.0015:0\.05/.test(html)&&(html.match(/TONG\?0\.0015:0\.05/g)||[]).length===2,'Maps tổng thu nhỏ được tới cả tỉnh (hai ngón + lăn chuột); chế độ khảo sát giữ giới hạn cũ 0,05');
+ok((html.match(/Math\.max\([^;]*?,S_MIN\),60\)/g)||[]).length===2&&/const S_MIN=0\.0015;/.test(html),'Maps tổng thu nhỏ được tới cả tỉnh (hai ngón + lăn chuột); bản 69.2: chế độ khảo sát cùng giới hạn (S_MIN)');
 ok(/async function saoLuuHet\(\)[\s\S]{0,400}kho=await khoSaoLuu\(\)/.test(html)&&/if\(o\.kho\)khoNapSaoLuu\(o\.kho\)/.test(html),'Sao lưu tất cả gồm cả kho Maps tổng; nạp sao lưu đưa kho vào lại');
 ok(/indexedDB\.open\(this\.ten,1\)/.test(html)&&/ten:'kstuyen_kho'/.test(html),'kho Maps tổng ở IndexedDB «kstuyen_kho» (riêng với bản vẽ)');
 ok(/\$\('#tong-duoi'\)\.addEventListener\('click'[\s\S]{0,200}tongVung\(\)[\s\S]{0,60}tongChonFile\(\)[\s\S]{0,80}tongXuat\(/.test(html),'thanh dưới Maps tổng: nút Vùng / ⇧ Nạp / ⇩ Xuất vùng có gắn việc');
@@ -2068,6 +2068,66 @@ if(typeof gpsKhong==='function'&&typeof document!=='undefined'&&typeof switchTo=
   if(ts0===undefined)delete DB.tongSua;else DB.tongSua=ts0;if(tv0===undefined)delete DB.tongV;else DB.tongV=tv0;if(tt0===undefined)delete DB.tongTam;else DB.tongTam=tt0;
   if(nx0===undefined)delete DB.nenXa;else DB.nenXa=nx0;history.replaceState(history.state,'',u0);$('#toast').hidden=true;gpsLab();title();saveNow();draw()}
 }else console.log('   bỏ qua: phần thử trong trang (GPS máy tính, ?tong=1, ảnh) — chạy bằng test/chay_trinh_duyet.js');
+/* 44. bản 69.2 (Truong 10/12): khảo sát thu phóng như Maps tổng · ranh xã ở khảo sát · máy tính: cột khảo sát vào thẳng kho Maps tổng, 🗺 mở đúng vùng */
+console.log('\n44. Bản 69.2: thu phóng khảo sát, ranh xã, máy tính vẽ xong vào thẳng Maps tổng');
+ok(!/TONG\?0\.0015:0\.05/.test(html)&&(html.match(/Math\.max\([^;]*?,S_MIN\),60\)/g)||[]).length===2&&/const S_MIN=0\.0015;/.test(html),'thu phóng khảo sát (hai ngón + con lăn) cùng giới hạn Maps tổng: 0,0015 – 60 px/m');
+ok(html.includes('function tongXaSvg(k,veX)')&&/cv\.innerHTML=ranhSvg\(\)\+svgInner\(V,W,H\)/.test(html),'ranh xã: khảo sát vẽ thêm (dưới đường / cột), Maps tổng giữ cách vẽ riêng');
+ok(/else if\(TONG&&w0&&h0&&\(w0!==W\|\|h0!==H\)\)\{V\.tx\+=\(W-w0\)\/2;V\.ty\+=\(H-h0\)\/2\}/.test(html)&&/if\(TG\.moTam\)\{const m=TG\.moTam;TG\.moTam=null;V=\{s:m\.s,tx:W\/2-m\.X\*m\.s,ty:H\/2-m\.Y\*m\.s\}/.test(html),'🗺 từ bản vẽ: tâm tính sau khi đổi khung; Maps tổng giữ tâm khi khung đổi cỡ (thanh xã hiện muộn)');
+ok(/tongMayTinh\(\)\?`<span class="pill solo">Maps tổng chưa có cột — vẽ cột ở 📍 Khảo sát/.test(html),'máy tính: Maps tổng trống gợi ý vẽ ở Khảo sát (tự vào kho), không nhắc Nạp file');
+if(typeof khoTuVe==='function'&&typeof khoTinh==='function'&&khoTuVe.length>=2){
+ const G={lat0:19.8,lon0:105.7,x0:0,y0:0};
+ ok(khoTuVe({id:'d',ten:'T',geo:{...G,anh:'x'},poles:[{id:'a',code:'1;',lat:19.8,lon:105.7},{id:'b',code:'2;',x:10,y:-20}]},true).map(x=>x.k+(x.anh?'*':'')).join()==='a,b*'
+   &&khoTuVe({id:'d',ten:'T',geo:{...G,anh:'x'},poles:[{id:'b',code:'2;',x:10,y:-20}]}).length===0
+   &&khoTuVe({id:'d',ten:'T',geo:{...G},poles:[{id:'b',code:'2;',x:10,y:-20}]},true).length===0,
+   'khoTuVe: máy tính lấy cả cột đặt tay theo ảnh (cờ anh); điện thoại, hoặc bản vẽ theo GPS thường, chỉ cột GPS');
+ {const l=khoTuVe({id:'d',ten:'T',geo:{...G,anh:'x'},poles:[{id:'b',code:'2;',x:100,y:-200}]},true)[0];
+  ok(l&&l.anh===1&&l.acc===5&&Math.abs(l.lat-(19.8+200/110574))<1e-6&&Math.abs(l.lon-(105.7+100/(111320*Math.cos(19.8*Math.PI/180))))<1e-6,'lần đo đặt tay: toạ độ theo neo ảnh, ± 5 m, cờ anh')}
+ {const gan=(a,b)=>Math.abs(a-b)<1e-9,c={id:'k',ds:[{k:'a',lat:19.8,lon:105.7,acc:5,t:1,anh:1},{k:'b',lat:19.80009,lon:105.70009,acc:3,t:2}]},c2={id:'k2',ds:[{k:'a',lat:19.8,lon:105.7,acc:5,t:1,anh:1}]};
+  khoTinh(c);khoTinh(c2);
+  ok(gan(c.lat,19.80009)&&gan(c.lon,105.70009)&&!c.anh&&c2.anh===1&&gan(c2.lat,19.8),'cột đặt tay gộp với lần đo GPS: vị trí theo GPS (GPS thắng), hết cờ «đặt theo ảnh»')}
+}
+if(typeof ranhSvg==='function'&&typeof document!=='undefined'&&typeof switchTo==='function'&&window.indexedDB){
+ CHO40=(CHO40||Promise.resolve()).then(async()=>{
+  const D0=D,V0=V,cur0=DB.cur,ts0=DB.tongSua,rx0=DB.ranhXa,nen0=DB.nen,tv0=DB.tongV,tt0=DB.tongTam,tg0={xa:TG.xa,hs:TG.hs,luot:TG.luot,tim:TG.tim,dl:TG.dl},
+    kd0=KHO.ds,km0=KHO.meta,kn0=KHO.nap,kg0=KHO.ghi,moi=[],gan=(a,b,e)=>Math.abs(a-b)<(e||1e-6);
+  const veMoi=(t,geo)=>{const d=newD(t);if(geo)d.geo=geo;DB.ds[d.id]=d;moi.push(d.id);switchTo(d);return d};
+  const banh=deltaY=>stage.dispatchEvent(new WheelEvent('wheel',{deltaY,clientX:200,clientY:300,bubbles:true,cancelable:true}));
+  const quet=async()=>{let r=null;for(let i=0;i<40&&!(r=await khoQuet(false));i++)await new Promise(z=>setTimeout(z,100));return r};
+  try{
+   DB.nen=false;DB.tongSua=false;delete DB.ranhXa;
+   const HR={lat0:19.84701,lon0:105.77706,x0:0,y0:0,anh:'Phường Hàm Rồng'};
+   /* thu phóng */
+   veMoi('Thử 69.2 phóng',{...HR});V.s=1;banh(1e6);const sNho=V.s;banh(-1e6);const sTo=V.s;
+   ok(gan(sNho,0.0015)&&gan(sTo,60),`khảo sát (điện thoại): con lăn thu nhỏ tới ${sNho} px/m (cả tỉnh, như Maps tổng), phóng tới ${sTo} px/m`);
+   tongMo();V.s=1;banh(1e6);const tNho=V.s;tongDong();ok(gan(tNho,sNho),'Maps tổng cùng giới hạn thu nhỏ');
+   addPole(0,0,null,null,false,true);addPole(40000,0,null,null,false,true);const fv=fitView(W,H,40);
+   ok(fv.s<0.2&&fv.s>=0.0015&&(40000*fv.s)<=W,`«vừa khung» tuyến dài 40 km: thu nhỏ đủ thấy hết (${fv.s.toFixed(4)} px/m, trước kẹp 0,2)`);
+   /* ranh xã */
+   await khoXaDs();veMoi('Thử 69.2 ranh',{...HR});V={s:0.05,tx:W/2,ty:H/2};render();
+   ok(/<path class="kxa" data-xa="14758"/.test(cv.innerHTML)&&/class="lb kxt"[^>]*>Hàm Rồng</.test(cv.innerHTML),'khảo sát (điện thoại), bản vẽ có toạ độ: viền vàng ranh Phường Hàm Rồng + tên xã khi nhìn xa');
+   V={s:3,tx:W/2,ty:H/2};render();ok(/data-xa="14758"/.test(cv.innerHTML)&&!/class="lb kxt"/.test(cv.innerHTML),'phóng gần: vẫn có viền, không chữ tên xã che cột');
+   showNen('nen');const br=panel.querySelector('[data-a="nen-ranh"]');ok(br&&/BẬT/.test(br.textContent),'giữ lâu 🛰: nút «Viền ranh phường / xã (khảo sát): BẬT» (mặc định bật)');
+   br.click();render();ok(DB.ranhXa===false&&!/class="kxa"/.test(cv.innerHTML),'bấm: tắt viền ranh xã ở khảo sát');closePanel();delete DB.ranhXa;
+   veMoi('Thử 69.2 không toạ độ');render();ok(!/class="kxa"/.test(cv.innerHTML),'bản vẽ chưa có toạ độ: không vẽ ranh');
+   /* máy tính: cột khảo sát vào thẳng kho */
+   KHO.nap=async()=>{};KHO.ghi=async()=>{};KHO.ds=[];KHO.meta={quet:{},vung:[]};for(const k of moi.splice(0))delete DB.ds[k];   /* bỏ bản vẽ thử trước (cột 0,0 sẽ gộp chung) */
+   DB.tongSua=true;const d3=veMoi('Thử 69.2 kho',{...HR});V={s:3,tx:W/2,ty:H/2};
+   for(const [x,y] of [[0,0],[30,5],[60,12]])addPole(x,y,null,null,false,true);save();
+   let r=await quet();const kc=()=>KHO.ds.filter(c=>c.ds.some(l=>l.ve===d3.id));
+   ok(r&&kc().length===3&&kc().every(c=>c.anh===1&&c.ds.every(l=>l.anh===1&&l.ve===d3.id)),`máy tính: bản vẽ 3 cột đặt tay theo ảnh → lưu → kho Maps tổng có ${kc().length} cột cờ «đặt theo ảnh», không cần file`);
+   {const c0=kc().find(c=>c.ds[0].k===d3.poles[0].id);ok(c0&&gan(c0.lat,19.84701,1e-6)&&gan(c0.lon,105.77706,1e-6),'cột kho đúng toạ độ theo neo ảnh')}
+   {const p=d3.poles[1],c=toW({x:W/2,y:H/2});datTam(p.x,p.y,W/2,H/2);const g=xyToGeo(p.x,p.y);
+    $('#b-tong').click();const t=TONG&&tongLL({x:W/2,y:H/2});
+    ok(!!TONG&&t&&gan(t[0],g.lat,2e-6)&&gan(t[1],g.lon,2e-6)&&gan(V.s,3),'máy tính bấm 🗺: Maps tổng mở ngay vùng bản vẽ (cùng tâm, cùng mức phóng)');tongDong()}
+   showExport();ok(!!panel.querySelector('[data-a="ve-tong"]')&&/không cần Xuất \/ Nạp/.test(panel.textContent),'☰ Xuất (máy tính): nút «🗺 Xem ở Maps tổng», nói rõ không cần Xuất / Nạp');closePanel();
+   DB.tongSua=false;KHO.ds=[];KHO.meta={quet:{},vung:[]};r=await quet();
+   ok(r&&kc().length===0,'điện thoại: cột đặt tay KHÔNG vào kho (chỉ cột GPS như cũ)');
+   showExport();ok(!panel.querySelector('[data-a="ve-tong"]'),'điện thoại: ☰ Xuất không có nút «Xem ở Maps tổng»');closePanel();
+  }finally{if(TONG)tongDong();KHO.ds=kd0;KHO.meta=km0;KHO.nap=kn0;KHO.ghi=kg0;for(const k of moi)delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;DB.nen=nen0;
+   if(ts0===undefined)delete DB.tongSua;else DB.tongSua=ts0;if(rx0===undefined)delete DB.ranhXa;else DB.ranhXa=rx0;
+   if(tv0===undefined)delete DB.tongV;else DB.tongV=tv0;if(tt0===undefined)delete DB.tongTam;else DB.tongTam=tt0;Object.assign(TG,tg0);
+   closePanel();$('#toast').hidden=true;title();saveNow();draw()}});
+}else console.log('   bỏ qua: phần thử trong trang (thu phóng, ranh xã, kho máy tính) — chạy bằng test/chay_trinh_duyet.js');
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 const xongHet=()=>{if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0)};
