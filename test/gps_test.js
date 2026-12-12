@@ -2277,7 +2277,7 @@ if(typeof ranhSvg==='function'&&typeof document!=='undefined'&&typeof switchTo==
 /* 45. bản 69.3 (Truong 10/12): Maps tổng vẽ dây giữa cột (kho trước đây không giữ dây) · nhãn Google ẩn khu / thôn (tên phường cũ) khi hiện viền ranh xã mới */
 console.log('\n45. Bản 69.3: dây ở Maps tổng, nhãn / viền ranh xã mới');
 ok(/const KHO_SS=\[[^\]]*'noi'/.test(html),'so lần đo cùng k: dây nối đổi (noi) là cập nhật');
-ok(/let h=tongXaSvg\(k,veX\)\+tongDaySvg\(ds,veX,keo\);/.test(html)&&/TG\.kk=khoKe\(ds\)/.test(html),'Maps tổng vẽ dây (dưới cột), tra đầu dây trên cả kho');
+ok(/let h=tongXaSvg\(k,veX\)\+tongDaySvg\(ds,veX,keo\);/.test(html)&&/TG\.kk=khoKe\(KHO\.ds\|\|\[\]\)/.test(html),'Maps tổng vẽ dây (dưới cột), tra đầu dây trên cả kho');
 ok(/edges:khoDayGiua\(L,/.test(html),'khoVeTam (Đưa sang khảo sát, DXF Maps tổng) có dây giữa các cột');
 ok(/mig=!thu&&KHO\.meta\.noiV!==KHO_NOI_V\?khoNoiBu\(\):null;/.test(html)&&!/noiV[^\n]*tatCa=true/.test(html),'kho cũ chưa có dây: một lần bổ sung dây vào lần đo đã có (không quét lại cả bản vẽ — cột đã xoá không hiện lại)');
 ok(/nhanm:\{[^\n]*apistyle[^\n]*s\.t:20\|s\.e:l\|p\.v:off/.test(html)&&/if\(cors&&!\/\^nhan\/\.test\(src\)\)lamRo/.test(html),'nhãn Google khi hiện ranh xã: ẩn nhãn khu / thôn (tên phường cũ) + hình học hành chính; ô nhãn không qua bộ làm nét');
@@ -3103,6 +3103,40 @@ if(coBT&&typeof tongSuaDuoc==='function')CHO40=(CHO40||Promise.resolve()).then(a
   }catch(e){ok(false,'53. lỗi: '+(e&&e.stack||e))}
   finally{if(TONG)tongDong();TG.mo=false;delete DB.ds[id];KHO.ds=ds0;KHO.meta=meta0;KHO.ghi=gh0;dongBo=db0;if(ts0===undefined)delete DB.tongSua;else DB.tongSua=ts0;
    if(dt0===undefined)delete window.DONG_THU;else window.DONG_THU=dt0;DONG.da={};V=V0;if(dv0===undefined)delete DB.tongV;else DB.tongV=dv0;closePanel();$('#toast').hidden=true;saveNow();draw()}});
+/* 54. kstuyen-78 (Truong 12/12 «maps tổng chưa cho xoá cột; thêm cột. cho bộ tương tự như khảo sát»): bộ sửa khi 🔓 */
+if(coBT&&typeof tongThemCot==='function')CHO40=(CHO40||Promise.resolve()).then(async()=>{console.log('\n54. kstuyen-78: bộ sửa Maps tổng (➕ cột, ╱ nối, ✂ cắt, 🗑 xoá, ↶ lùi)');
+  const ds0=KHO.ds,meta0=KHO.meta,gh0=KHO.ghi,ts0=DB.tongSua,db0=dongBo,V0=V,dv0=DB.tongV,dt0=window.DONG_THU,ghi=[],cho=ms=>new Promise(z=>setTimeout(z,ms));
+  try{if(TONG)tongDong();await KHO.nap().catch(()=>{});
+   DB.tongSua=true;window.DONG_THU=false;DB.tongV=null;KHO.ghi=(ids,bo)=>{ghi.push({ids:[...(ids||[])],bo:[...(bo||[])]});return Promise.resolve()};dongBo=async()=>null;
+   const lan=(k,dE,x)=>({k,ve:'v54',veTen:'Tuyến 54',pid:k,lat:LAT,lon:LON+dE/KX,acc:3,t:1000,tt:'ht',shape:'tron',...(x||{})});
+   KHO.ds=[khoTinh({id:'A54',ds:[lan('a1',0,{so:'5',noi:['b1']})]}),khoTinh({id:'B54',ds:[lan('b1',40,{so:'6',noi:['a1']})]})];KHO.meta={quet:Object.fromEntries(Object.values(DB.ds).map(x=>[x.id,x.capNhat||0])),vung:[],noiV:KHO_NOI_V};
+   await tongMo();await cho(60);const A=khoTim('A54'),B=khoTim('B54'),bc=k=>document.body.classList.contains(k),cu=()=>getComputedStyle($('#tg-cu')).display;
+   ok(cu()==='none'&&!tongSuaDuoc(),'🔒 khoá: không có thanh sửa');
+   TG.mo=true;tongDuoi();render();
+   ok(cu()!=='none'&&$('#tg-cu').querySelectorAll('[data-cu]').length===5&&tongCoDay(A,B),'🔓: thanh sửa ➕ Cột · ╱ Nối · ✂ Cắt · 🗑 Xoá · ↶ Lùi; cột 5 – 6 có dây (từ khảo sát)');
+   $('#tg-cu [data-cu="cat"]').click();tongCuCham({x:0,y:0},A);tongCuCham({x:0,y:0},B);
+   ok(TG.cu==='cat'&&!tongCoDay(A,B)&&!khoDayGiua(khoSong(),khoKe(KHO.ds)).length&&A.sua.length===1&&A.sua[0].kieu==='day'&&/✂ cắt dây với cột 6/.test(tongSuaTen(A.sua[0])),'✂ Cắt dây: chạm 2 cột → lần sửa «day» on 0, Maps tổng / DXF hết dây');
+   tongLuiCuoi();ok(tongCoDay(A,B)&&khoDayGiua(khoSong(),khoKe(KHO.ds)).length===1,'↶ Lùi: dây về lại');
+   $('#tg-cu [data-cu="cot"]').click();tongCuCham({x:0,y:0},B);ok(TG.cu==='cot'&&TG.cotCuoi==='B54','➕ Cột: chạm cột 6 → nối tiếp từ cột 6');
+   const n0=KHO.ds.length,C=await tongThemCot(LAT,LON+44/KX);
+   ok(C&&KHO.ds.length===n0+1&&C.so==='7'&&C.ds[0].ve==='tg'&&C.ds[0].anh===1&&tongCoDay(C,B)&&!tongCoDay(C,A)&&TG.cotCuoi===C.id&&C.id!=='B54'&&khoTim('B54').ds.length===1,
+     '➕ chạm chỗ trống (cách cột 6 chỉ 4 m): thêm cột RIÊNG số 7 (đặt tay), tự nối dây 6 – 7, không gộp vào cột 6');
+   TG.noiLien=false;const D2=await tongThemCot(LAT,LON+80/KX);ok(D2&&D2.so==='8'&&!tongCoDay(D2,C),'«Nối liền: tắt» → cột 8 không nối dây');TG.noiLien=true;
+   tongLuiCuoi();ok(!khoTim(D2.id)&&ghi[ghi.length-1].bo.includes(D2.id),'↶ Lùi cột vừa thêm (chưa lên kho chung): bỏ hẳn khỏi kho');
+   $('#tg-cu [data-cu="xoa"]').click();tongCuCham({x:0,y:0},B);tongLocLai();
+   ok(B.xoa>0&&!!khoTim('B54')&&!khoSong().includes(B)&&!TG.loc.includes(B)&&!khoDayGiua(khoSong(),khoKe(KHO.ds)).some(e=>e.includes('B54'))&&(dongDu(B).sua||[]).some(x=>x.kieu==='xoa'),
+     '🗑 Xoá cột 6: ẩn khỏi Maps tổng / xuất / dây, vẫn trong kho (lần sửa «xoa» đi kèm khi đồng bộ)');
+   ok(!!dongCot({...dongDu(B),_p:9}).xoa,'máy khác nhận lần sửa «xoa» → cột cũng ẩn');
+   tongLuiCuoi();tongLocLai();ok(!B.xoa&&TG.loc.includes(B)&&tongCoDay(B,C),'↶ Lùi xoá: cột 6 hiện lại, dây còn nguyên');
+   TG.cu='';await tongThe(A);const bx=tsheet.querySelector('[data-tt="xoa"]');bx&&bx.click();tongLocLai();
+   ok(!!bx&&A.xoa>0&&tsheet.hidden&&!TG.loc.includes(A),'thẻ cột có «🗑 Xoá cột» — bấm là xoá, thẻ đóng');tongLuiCuoi();
+   {const c=khoTinh({id:'r54',ds:[lan('r1',0,{t:50})],sua:[{id:'x1',neo:'v54|r1',kieu:'xoa',cu:0,moi:1,t:100}]});const a=!!c.xoa;c.ds.push(lan('r2',0.5,{t:200}));khoTinh(c);
+    const c2=khoTinh({id:'r55',ds:[lan('s1',0,{t:50,anh:1}),lan('s2',0,{t:200,anh:1})],sua:[{id:'x2',neo:'v54|s1',kieu:'xoa',cu:0,moi:1,t:100}]});
+    ok(a&&!c.xoa&&!!c2.xoa,'cột đã xoá: có lần đo GPS MỚI HƠN lúc xoá thì hiện lại; lần đặt tay thì không')}
+   TG.cu='noi';tongKhoaLai(true);ok(!TG.cu&&!TG.lich.length&&cu()==='none','🔒 Khoá lại: tắt công cụ, xoá sổ lùi, ẩn thanh sửa');
+  }catch(e){ok(false,'54. lỗi: '+(e&&e.stack||e))}
+  finally{if(TONG)tongDong();TG.mo=false;TG.cu='';TG.lich=[];TG.cotCuoi=null;KHO.ds=ds0;KHO.meta=meta0;KHO.ghi=gh0;dongBo=db0;if(ts0===undefined)delete DB.tongSua;else DB.tongSua=ts0;
+   if(dt0===undefined)delete window.DONG_THU;else window.DONG_THU=dt0;V=V0;if(dv0===undefined)delete DB.tongV;else DB.tongV=dv0;closePanel();$('#toast').hidden=true;saveNow();draw()}});
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 const xongHet=()=>{if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0)};
