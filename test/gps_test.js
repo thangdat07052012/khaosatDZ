@@ -3287,11 +3287,59 @@ if(coBT&&typeof vtNap==='function')CHO40=(CHO40||Promise.resolve()).then(async()
     ok(g.length&&(g.length===1?r1===g[0]:(r1===''&&locChon('2h')==='2h'))&&locChon(g[0].toLowerCase())===g[0]&&locChon('zzz')==='zzz',
       `Đặt (đổi nút): gõ «2h» còn ${g.length} nút → ${g.length===1?'lấy nút đó':'nhắc chạm, Đặt lần 2 mới dùng đúng chữ'}; trùng mã → mã đúng hoa thường; không khớp → đúng chữ`)}
    goLan='';closePanel();
-   ok(BAN_APP==='kstuyen-80'&&/'\.\/ma\/dmvt\.json'/.test(require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8')),'kstuyen-80; sw.js cất sẵn ma/dmvt.json (dùng không mạng)');
+   ok(/'\.\/ma\/dmvt\.json'/.test(require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8')),'sw.js cất sẵn ma/dmvt.json (dùng không mạng)');
   }catch(e){ok(false,'56. lỗi: '+(e&&e.stack||e))}
   finally{NHAP={};vtkCot=null;for(const k of moi)delete DB.ds[k];if(DB.ghim)for(const k of moi)delete DB.ghim[k];if(gh0===undefined&&DB.ghim&&!Object.keys(DB.ghim).length)delete DB.ghim;
    if(xg0===undefined)delete DB.xaGan;else DB.xaGan=xg0;D=D0;V=V0;DB.cur=cur0;
    editId=null;denId=null;datChe(che0||'ha',true);boTriDat(bt56||'ba',true);closePanel();$('#toast').hidden=true;title();saveNow();draw()}});
+/* 57. kstuyen-81 (Truong 16/12 «ui ux… giao anti làm thật kỹ», «giật lag»; «t đi ngủ, tự xử lý»): sửa theo hai việc Anti soát UI / UX + đo độ mượt bản 79 —
+   byId tra bảng chỉ số (vẽ 1000 cột 22–31 → 4–5 ms) · bảng Giọng nói ô gõ lên đầu + nháp + Xoá bấm 2 lần · Sửa đường: Xoá đường xa Xong ·
+   thẻ cột khổ hẹp TRUNG → TT · TBA bấm Xà báo đúng · chạm dòng báo là tắt, nhắc cấp 4,5 s · ✕ dòng tên to hơn */
+if(coBT&&typeof byIdDung==='function')CHO40=(CHO40||Promise.resolve()).then(async()=>{console.log('\n57. kstuyen-81: byId nhanh, Giọng nói, Sửa đường, thẻ cột hẹp, dòng báo');
+  const D0=D,V0=V,cur0=DB.cur,che0=DB.che,bt57=DB.boTri,gt0=DB.giongTu?JSON.parse(JSON.stringify(DB.giongTu)):undefined,moi=[];
+  try{boTriDat('ba',true);const d=newD('t57');d.geo={lat0:19.84701,lon0:105.77706,x0:0,y0:0};DB.ds[d.id]=d;moi.push(d.id);switchTo(d);datChe('ha');
+   for(let i=0;i<6;i++)addPole(i*30,0,null,null,false,true);closePanel();
+   /* byId = find ở mọi kiểu đổi mảng */
+   const F=id=>D.poles.find(p=>p.id===id),ids=D.poles.map(p=>p.id);let dung=ids.every(i=>byId(i)===F(i))&&byId('khong-co')===undefined&&byId(null)===undefined;
+   const bo=D.poles.splice(2,1)[0];dung=dung&&byId(bo.id)===undefined&&ids.every(i=>byId(i)===F(i));
+   D.poles.splice(2,0,bo);const q={...D.poles[3]};D.poles[3]=q;dung=dung&&byId(q.id)===q&&ids.every(i=>byId(i)===F(i));
+   const r={...D.poles[4],id:'moi57'},c4=D.poles[4];D.poles[4]=r;dung=dung&&byId('moi57')===r&&byId(c4.id)===undefined;D.poles[4]=c4;dung=dung&&byId('moi57')===undefined&&byId(c4.id)===c4;
+   D.poles=D.poles.slice();dung=dung&&ids.every(i=>byId(i)===F(i));
+   ok(dung,'byId tra bảng chỉ số cho kết quả y hệt D.poles.find (bớt, chèn, thay cột, đổi id, thay cả mảng, id không có)');
+   /* Giọng nói */
+   DB.giongTu=[{noi:'thử tám mốt',la:'ly tâm 12'}];NHAP={};showGiong();
+   {const n=$('#gt-noi'),h=[...panel.querySelectorAll('.pin p.note')].find(p=>/Dạy app/.test(p.textContent)),dong=panel.querySelector('.pday [data-a="close"]');
+    ok(!!n&&!!h&&(n.compareDocumentPosition(h)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!dong&&!panel.querySelector('.pin [data-a="close"]'),'Bộ nhớ giọng nói: ô «Khi nói» / «Hiểu là» + Lưu cụm lên đầu (trước hướng dẫn), Đóng xuống đáy')}
+   {const i=$('#gt-noi');i.value='cot cao';i.dispatchEvent(new Event('input',{bubbles:true}));const j=$('#gt-la');j.value='ly tam';j.dispatchEvent(new Event('input',{bubbles:true}));closePanel();showGiong();
+    ok($('#gt-noi').value==='cot cao'&&$('#gt-la').value==='ly tam','Giọng nói: chữ gõ dở giữ nháp khi Đóng rồi mở lại')}
+   {const x=panel.querySelector('[data-a="gt-xoa"]');x.click();ok(DB.giongTu.length===1&&/Xoá thật/.test(x.textContent),'Giọng nói: bấm Xoá lần 1 chưa xoá, nút thành «Xoá thật?»');
+    x.click();ok(DB.giongTu.length===1,'chạm đúp vô tình (< 0,4 s): chưa xoá');
+    x.dataset.t0=Date.now()-1000;x.click();ok(!DB.giongTu.length,'bấm lần 2 trong 3 s: quên cụm')}
+   closePanel();NHAP={};
+   /* nháp theo câu chưa hiểu (soát độc lập 16/12): cùng câu → giữ chữ gõ; câu khác → bắt đầu lại, không ghép cặp sai */
+   gtPre=null;showGiong('xyz');{const j=$('#gt-la');j.value='LT12';j.dispatchEvent(new Event('input',{bubbles:true}))}closePanel();showGiong('xyz');
+   const g1=[$('#gt-noi').value,$('#gt-la').value];closePanel();showGiong('');const g2=[$('#gt-noi').value,$('#gt-la').value];closePanel();
+   ok(g1[0]==='xyz'&&g1[1]==='LT12'&&g2[0]===''&&g2[1]==='',`Giọng nói: mở lại cùng câu chưa hiểu giữ «Hiểu là» gõ dở (${g1.join(' / ')}); câu khác thì hai ô trống, không ghép cặp sai`);
+   gtPre=null;NHAP={};
+   /* Sửa đường */
+   {const rd=$('#rs-del'),ro=$('#rs-ok');ok(!!rd&&!rd.closest('.shh')&&!!ro.closest('.shh'),'Sửa đường: «Xoá đường» ra khỏi hàng đầu (trước cách Xong 4 px), xuống dưới cùng bảng')}
+   /* thẻ cột khổ hẹp, ✕ dòng tên */
+   {const html=require('fs').readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+    ok(/@media \(max-width:374px\)\{[^\n]*\.pill\.the \.capb\.tt::before\{content:'TT'\}/.test(html)&&/\.pill\.the \.capb\.tt::before\{content:'TRUNG'\}/.test(html),'thẻ cột: khổ ≥ 375 vẫn «TRUNG», khổ hẹp ≤ 374 px rút «TT» cho mã cột khỏi bị cắt')}
+   {const s=getComputedStyle($('#tn-x'));ok(s.width==='38px'&&s.height==='30px','✕ dòng tên nhanh 38 × 30 px (trước 28 × 24)')}
+   /* TBA bấm Xà */
+   D.poles.push({id:'tba57',x:15,y:20,shape:'tba',code:'T1;',from:null});denId='tba57';xaMo();
+   ok(panel.hidden&&/Trạm biến áp không gắn xà/.test($('#toast').textContent),'chọn TBA rồi ấn Xà: báo «Trạm biến áp không gắn xà» (trước báo «chấm cột trước»)');denId=null;D.poles.pop();
+   /* dòng báo */
+   baoNut('thử 57',[['lui','↶ Hoàn tác']]);$('#toast').click();ok(!$('#toast').hidden,'chạm lề dòng báo có nút (trượt cạnh ↶ Hoàn tác): KHÔNG tắt');
+   $('#toast span').click();ok($('#toast').hidden,'chạm vào chữ dòng báo: tắt ngay (khỏi che nút cạnh phải)');
+   toast('thử 57 thường');$('#toast').click();ok($('#toast').hidden,'dòng báo thường (không nút): chạm đâu cũng tắt');
+   {const r=$('#rs-del');rsheet.hidden=false;const w=r.getBoundingClientRect().width,W=rsheet.getBoundingClientRect().width;rsheet.hidden=true;ok(w>0&&w<W*0.6,`«Xoá đường» nút gọn (${Math.round(w)} / ${Math.round(W)} px), không kéo hết bề ngang`)}
+   ok(/,4500\)/.test(capNhac.toString()),'dòng nhắc trung / hạ thế hiện 4,5 s (trước 7 s)');
+   ok(BAN_APP==='kstuyen-81'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-81, sw.js cùng số phiên');
+  }catch(e){ok(false,'57. lỗi: '+(e&&e.stack||e))}
+  finally{NHAP={};gtPre=null;if(gt0===undefined)delete DB.giongTu;else DB.giongTu=gt0;for(const k of moi)delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;
+   editId=null;denId=null;datChe(che0||'ha',true);boTriDat(bt57||'ba',true);closePanel();$('#toast').hidden=true;title();saveNow();draw()}});
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 const xongHet=()=>{if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0)};

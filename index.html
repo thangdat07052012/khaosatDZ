@@ -112,6 +112,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.mic{flex:0 0 auto;min-width:44px;padding:0 10px}.btn.mic.on{background:#C92A2A;color:#fff;border-color:#C92A2A}
 .pill.the .capb{flex:0 0 auto;font-size:11px;font-weight:800;padding:0 8px;min-width:0;color:#fff}.pill.the .capb.tt{background:#E8590C}.pill.the .capb.ha{background:#2B8A3E}
 .pill.the .capb.tt::before{content:'TRUNG'}.pill.the .capb.ha::before{content:'HẠ'}
+/* bản 81 (Anti soát UI / UX L06, L07): khổ hẹp ≤ 374 px — nút TRUNG rút thành TT (mã cột trên thẻ khỏi bị cắt), hàng nút đầu ô nhập cột khỏi tràn mép phải */
+@media (max-width:374px){#sheet .shh .btn.sm{padding:0 6px}.pill.the .capb{padding:0 6px}.pill.the .capb.tt::before{content:'TT'}}
 body[data-che="tt"] [data-nh="cot"]:not(.on){box-shadow:inset 0 0 0 1.5px #E8590C,inset 0 0 0 3px var(--paper),inset 0 0 0 4.5px #E8590C}
 body[data-che="tt"] [data-nh="cot"]:not(.on) small{color:#E8590C}
 .gcd{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line)}.gcd span{flex:1 1 auto;font-weight:700;font-size:14px;overflow-wrap:anywhere}
@@ -304,7 +306,7 @@ body.bt3 #status{right:100px}
 #tn{position:absolute;left:6px;right:6px;top:6px;z-index:15;background:var(--paper);color:var(--fg);border:2px solid var(--hi);border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.28);padding:5px 6px 6px;display:flex;flex-direction:column;gap:4px}
 #tn[hidden],body.tong #tn{display:none}
 #tn .tn1{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);min-width:0;padding-left:4px}#tn .tn1>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tn .tn1 b{color:var(--fg)}
-#tn-x{flex:0 0 auto;border:0;background:var(--grid);color:var(--fg);border-radius:999px;width:28px;height:24px;font-weight:800;font-size:13px}
+#tn-x{flex:0 0 auto;border:0;background:var(--grid);color:var(--fg);border-radius:999px;width:38px;height:30px;font-weight:800;font-size:14px}/* bản 81 (Anti L12): 28×24 → 38×30 cho dễ chạm */
 #tn .tn2{display:flex;gap:5px;align-items:stretch}#tn .tn2 .btn{height:44px;padding:0 9px;flex:0 0 auto;font-size:15px}#tn-ok{min-width:46px;font-size:19px!important}
 #tn-ten{flex:1 1 auto;min-width:0;width:0;height:44px;border:2px solid var(--hi);border-radius:10px;background:var(--bg);color:var(--fg);font:800 19px var(--mono);padding:0 9px}
 #status .pill.the button{background:var(--hi-soft);color:var(--fg);height:28px;font-size:12.5px;flex:0 0 auto;white-space:nowrap}
@@ -554,13 +556,13 @@ body.tong-mo #stage::after{content:'';position:absolute;inset:0;border:4px solid
   </div>
 </section>
 <section id="rsheet" class="sheet" hidden aria-label="Sửa đường">
-  <div class="shh"><b style="font-size:15.5px">Sửa đường</b><span class="grow"></span>
-    <button id="rs-del" class="btn sm danger">Xoá đường</button><button id="rs-ok" class="btn sm pri">Xong</button></div>
+  <div class="shh"><b style="font-size:15.5px">Sửa đường</b><span class="grow"></span><button id="rs-ok" class="btn sm pri">Xong</button></div>
   <div class="slots">
     <label class="sl"><span class="k">Tên đường</span><input id="rs-ten" class="rin" placeholder="QL10, đường thôn…" autocomplete="off"></label>
     <div class="cn"><span>Rộng <b id="rs-wv">15</b> m</span><button type="button" data-rw="-1" aria-label="Hẹp lại">−</button><button type="button" data-rw="1" aria-label="Rộng ra">+</button></div>
   </div>
   <p class="hint">Kéo chấm vàng ở hai đầu để sửa vị trí. Kéo chấm rỗng giữa đoạn để thêm điểm gấp; giữ lâu một điểm để bỏ. Vẽ nhánh: chạm điểm ngoài rồi chạm vào thân đường.</p>
+  <div class="row" style="justify-content:flex-end;margin-top:6px"><button id="rs-del" class="btn sm danger" style="flex:0 0 auto">Xoá đường</button></div><!-- bản 81 (Anti L04): Xoá đường xuống dưới, trước cách Xong 4 px -->
 </section>
 <section id="dsheet" class="sheet" hidden aria-label="Chi tiết đèn">
   <div class="shh"><button id="ds-prev" class="btn sm" aria-label="Đèn trước">◀</button><b id="ds-so"></b><button id="ds-next" class="btn sm" aria-label="Đèn sau">▶</button>
@@ -808,7 +810,15 @@ function junctions(d=D){
 }
 
 /* ================= mô hình ================= */
-const byId=id=>D.poles.find(p=>p.id===id);
+/* bản 81 (Anti đo độ mượt P2; đo 16/12 máy bàn: 1000 cột, một lượt dây 2 × 1000 lần find = 14,6 ms, mỗi lần vẽ 2 lượt):
+   tra cột theo id qua bảng chỉ số. Kết quả Y HỆT D.poles.find: chỉ số kiểm lại mỗi lần (a[i].id === id); mảng đổi / lệch / không thấy
+   thì dò cả mảng như cũ rồi dựng lại bảng — không phải nhớ chỗ nào sửa D.poles.
+   ⚑ Chỉ lệch find khi CÓ id trùng VÀ sửa tại chỗ giữ nguyên độ dài (sort, D.poles[i]=…, đổi p.id) — soát 16/12: app không có thao tác nào như vậy (thêm = push, bỏ = filter, nạp / hoàn tác = mảng mới) */
+let BYA=null,BYN=-1,BYM=null;
+function byIdDung(a){BYA=a;BYN=a.length;BYM=new Map();for(let i=0;i<a.length;i++){const k=a[i]&&a[i].id;if(!BYM.has(k))BYM.set(k,i)}}
+const byId=id=>{const a=D.poles;if(a!==BYA||a.length!==BYN)byIdDung(a);const i=BYM.get(id);
+  if(i!==undefined){const p=a[i];if(p&&p.id===id)return p}
+  const p=a.find(q=>q.id===id);if(p)byIdDung(a);return p};
 const activeP=()=>D.active?byId(D.active):null;
 const datAct=p=>{if(p&&!p.le)D.active=p.id};   /* bản 51: mở cột HT ngoài tuyến không đổi cột đang nối */
 const hasEdge=(a,b)=>D.edges.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
@@ -1840,7 +1850,7 @@ function capDoi(p){const c=p&&capCua(p);if(!c)return;snap();p.cap=c==='tt'?'ha':
   toast(`${parse(p.code).so||'Cột'}: ${p.cap==='tt'?'TRUNG THẾ — viền 2 vòng':'HẠ THẾ — viền 1 vòng'}`)}
 function capNhac(p,prev,bo){if(bo||!p||!p.cap||p.shape==='tba')return;const f=parse(p.code),m=f.cotHT[0];if(!capHaiBen(m))return;
   if(prev&&capCua(prev)===p.cap&&norm(parse(prev.code).cotHT[0]||'')===norm(m))return;
-  capCho=p.id;baoNut(`${f.so||'Cột'} · ${m}: ${capTen(p.cap)} (theo phần đang vẽ)`,[['cap',p.cap==='tt'?'Đổi sang hạ thế':'Đổi sang trung thế']])}
+  capCho=p.id;baoNut(`${f.so||'Cột'} · ${m}: ${capTen(p.cap)} (theo phần đang vẽ)`,[['cap',p.cap==='tt'?'Đổi sang hạ thế':'Đổi sang trung thế']],4500)}   /* bản 81: 4,5 s (hiện mỗi lần chấm cột mã hai bên — 7 s che nút cạnh phải) */
 /* bản 79 (Truong 16/12 «chữ cái đang gõ dở ấn Xong bị mất, phải gõ lại từ đầu» → chốt «giữ nháp»): chữ gõ dở trong ô của bảng Ghi chú / Xà giữ làm NHÁP theo từng cột (trong lượt mở app) —
    bấm Xong hay chạm một gợi ý không mất chữ, mở lại bảng của cột đó thấy lại; bấm Thêm thì hết nháp. Xong mà còn nháp: dòng báo có nút «＋ Thêm luôn» */
 var NHAP={},nhapCho=null;
@@ -2006,7 +2016,8 @@ function cotTok(id,tok){const p=byId(id);if(!p)return null;const f=parse(p.code)
 const nutChon=(a,x,on)=>`<button class="btn sm${on?' on':''}" data-a="${a}" data-t="${esc(x)}">${on?'✓ ':''}${esc(x)}</button>`;
 const nhomChon=(a,t,ds,on)=>ds.length?`<p class="note">${t}</p><div class="mtw">${ds.map(x=>nutChon(a,x,on)).join('')}</div>`:'';
 function xaMo(){if(editId)finishSheet();const p=hopCot();
-  if(!p||p.shape==='tba'){toast('Chấm hoặc chạm cột trước rồi ấn Xà');return}xaCot=p.id;xaVe()}
+  if(!p){toast('Chấm hoặc chạm cột trước rồi ấn Xà');return}
+  if(p.shape==='tba'){toast('Trạm biến áp không gắn xà — vật tư trạm ghi ở Ghi chú › ＋ Vật tư khác');return}xaCot=p.id;xaVe()}   /* bản 81 (Anti L23): trước báo «chấm cột trước» dù đã chọn TBA */
 /* ===== bản 80 (Truong 16/12 «ktra thêm các mã trong dmvt để bổ sung… phần xà ít mã quá ít lựa chọn… chưa có chỗ tìm kiếm ở mỗi phần cho nhanh») =====
    MÃ DMVT: ma/dmvt.json sinh từ Danh_muc_vat_tu_chung.xlsx (sheet DMVT) bằng lam_ma.py — chỉ mã, tên, ĐVT, phần, chủng loại, KHÔNG giá; sw.js cất sẵn (dùng không mạng).
    Mã hiện trên nút và ghi vào cột = mã NGẮN (bỏ tiền tố TA- / HA- / TBA- / MC- / TH- / CS-): bản vẽ cũ không đổi; cầu nối CAD (dich_ks.py) dò lại mã đủ theo phần.
@@ -2917,17 +2928,22 @@ function giongMoTa(la,ds){const l=giongLaLenh(la);if(l)return 'khẩu lệnh «'
 /* cụm nhớ đi kèm file .json mở / gộp từ máy khác: thêm cụm chưa có, cụm trùng giữ bản của máy này */
 function giongNhap(L){if(!Array.isArray(L)||!L.length)return 0;L=giongSuaCu(L);const r=giongGop(DB.giongTu||[],L,false);if(r.them){DB.giongTu=r.list;saveNow()}return r.them}
 /* 📖 bảng bộ nhớ giọng nói — mở đè lên ô nhập cột (không đóng ô nhập): Đóng là về lại cột đang sửa */
+let gtPre=null;   /* bản 81: câu chưa hiểu của lần mở bảng trước */
 function showGiong(pre){
   const L=DB.giongTu||[],ds=giongDs(),bo=DB.giongBo||[];
-  panel.innerHTML=`<div class="pin">
-    <div class="row" style="align-items:center"><h2 style="flex:1 1 auto">📖 Bộ nhớ giọng nói</h2><button class="btn" data-a="close" style="flex:0 0 auto">Đóng</button></div>
-    <p class="note">Dạy app cách anh nói. Bấm 🎤 rồi nói <b>«nhớ cột cao là ly tâm 12»</b> — lần sau nói «cột cao» app điền LT12. Muốn thành ghi chú: «nhớ cạnh trường là ghi chú gần trường học». Xoá: nói <b>«quên cột cao»</b>. Hoặc gõ ở dưới.</p>
-    <p class="note">Khẩu lệnh cuối câu: <b>«điền»</b> điền ô rồi nghe tiếp · <b>«tiếp»</b> = Tiếp ▸ · <b>«dừng»</b> = Dừng · <b>«đoạn mới»</b> = Đoạn mới · <b>«nói lại»</b> xoá câu (hoặc bấm ✕). Bấm 🎤 một lần là nghe liền tới khi nói «tiếp / dừng / đoạn mới», bấm 🎤 lần nữa, hoặc im 1 phút.</p>
+  /* bản 81 (Anti soát UI / UX L02): hai ô gõ + Lưu cụm lên ĐẦU bảng (trước nằm dưới 2 đoạn hướng dẫn, bàn phím che), Đóng xuống đáy, chữ gõ dở giữ nháp khi Đóng */
+  /* nháp theo câu chưa hiểu (pre): mở lại với cùng câu → giữ chữ gõ dở; câu khác (kể cả rỗng) → bắt đầu lại, không ghép «Khi nói» cũ với «Hiểu là» mới */
+  if(pre!==undefined&&pre!==gtPre){gtPre=pre;nhapGhi('gt','noi',pre||'');nhapGhi('gt','la','')}
+  const nNoi=nhapLay('gt','noi'),nLa=nhapLay('gt','la'),moi=panel.hidden||!$('#gt-noi');
+  panel.innerHTML=`<div class="pkhung"><div class="pin">
+    <h2>📖 Bộ nhớ giọng nói</h2>
     ${giongCau?`<p class="note">Câu vừa nói: «${esc(giongCau)}»${giongCon?` — app chưa hiểu: <b>«${esc(giongCon)}»</b>`:''}</p>`:''}
-    <label class="sl vn"><span class="k">Khi nói</span><input id="gt-noi" class="gt" type="text" autocomplete="off" spellcheck="false" enterkeyhint="next" value="${esc(pre||'')}" placeholder="cột cao"></label>
-    <label class="sl vn"><span class="k">Hiểu là — nói như khi điền ô, hoặc «ghi chú …»</span><input id="gt-la" class="gt" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="ly tâm 12"></label>
+    <label class="sl vn"><span class="k">Khi nói</span><input id="gt-noi" class="gt" type="text" autocomplete="off" spellcheck="false" enterkeyhint="next" value="${esc(nNoi)}" placeholder="cột cao"></label>
+    <label class="sl vn"><span class="k">Hiểu là — nói như khi điền ô, hoặc «ghi chú …»</span><input id="gt-la" class="gt" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" value="${esc(nLa)}" placeholder="ly tâm 12"></label>
     <p class="note" id="gt-thu"></p>
     <button class="btn pri" data-a="gt-luu">Lưu cụm</button>
+    <p class="note">Dạy app cách anh nói. Bấm 🎤 rồi nói <b>«nhớ cột cao là ly tâm 12»</b> — lần sau nói «cột cao» app điền LT12. Muốn thành ghi chú: «nhớ cạnh trường là ghi chú gần trường học». Xoá: nói <b>«quên cột cao»</b>. Hoặc gõ ở trên.</p>
+    <p class="note">Khẩu lệnh cuối câu: <b>«điền»</b> điền ô rồi nghe tiếp · <b>«tiếp»</b> = Tiếp ▸ · <b>«dừng»</b> = Dừng · <b>«đoạn mới»</b> = Đoạn mới · <b>«nói lại»</b> xoá câu (hoặc bấm ✕). Bấm 🎤 một lần là nghe liền tới khi nói «tiếp / dừng / đoạn mới», bấm 🎤 lần nữa, hoặc im 1 phút.</p>
     <div class="h3">Đã nhớ ${L.length} cụm</div>
     ${L.map((e,i)=>`<div class="card"><button class="tx" data-a="gt-sua" data-i="${i}"><b>«${esc(e.noi)}»</b><span>→ ${esc(giongMoTa(e.la,ds))}</span></button><button class="btn danger" data-a="gt-xoa" data-i="${i}">Xoá</button></div>`).join('')||'<p class="note">Chưa có cụm nào.</p>'}
     <details class="gs"><summary>Có sẵn ${GIONG_SAI.length} cụm hay nghe sai — app tự sửa${bo.length?` (đang tắt ${bo.length})`:''}</summary>
@@ -2936,8 +2952,8 @@ function showGiong(pre){
       <p class="note">Khẩu lệnh nghe nhầm ở cuối câu app cũng nhận: <b>điên, điển, diễn, điện</b> = điền (trừ «cột điện», «tủ điện», «trạm điện»…) · <b>tiết, tiếc</b> = tiếp · <b>giừng</b> = dừng · <b>đoàn / đoán mới, đoạn mời / với</b> = đoạn mới · <b>lói lại</b> = nói lại.</p>
     </details>
     <p class="note">Lưu trên máy này, đi kèm file .json khi xuất. Mở / gộp file đó trên máy khác là máy đó nhớ luôn (cụm trùng giữ bản của máy đang dùng).</p>
-  </div>`;
-  panel.hidden=false;if(pre)$('#gt-la').focus();
+  </div><div class="pday"><button class="btn" data-a="close">Đóng</button></div></div>`;
+  panel.hidden=false;if(moi)panel.scrollTop=0;if(pre)$('#gt-la').focus();if(nLa)giongThu();
 }
 function giongThu(){const k=$('#gt-thu'),i=$('#gt-la');if(!k||!i)return;const v=i.value.trim();if(!v){k.textContent='';return}
   const t=giongMa(v,giongDs(),null,DB.giongBo),l=giongLaLenh(v);
@@ -3971,7 +3987,7 @@ function giongGop(list,them,ghiDe){
 /* 🎤 KHẨU LỆNH ở CUỐI câu nói (07/11): «điền» · «tiếp» (= Tiếp ▸) · «dừng» (= Dừng) · «đoạn mới» · «nói lại» / «xoá câu»
    → {lenh:'dien'|'tiep'|'dung'|'doan'|'xoa'|null, con: phần câu trước lệnh}. Chỉ nhận ở CUỐI câu, có chốt chặn:
    «tiếp địa», «nối tiếp», «trạm dừng», «xã Quảng Điền» không thành lệnh */
-const BAN_APP='kstuyen-80';
+const BAN_APP='kstuyen-81';
 /* 🎤 chờ bao lâu (ms) rồi mới làm khẩu lệnh cuối câu (07/11 rút ngắn ⚑): máy đã chốt câu → làm gần như ngay;
    còn chữ tạm → chờ ngắn xem có nói tiếp không («tiếp», «dừng» chờ lâu hơn chút vì hay đi tiếp chữ, vd «tiếp địa»);
    gõ tay / 🎤 bàn phím chờ lâu nhất; lai = nghỉ trước khi mở phiên nghe mới */
@@ -5877,14 +5893,17 @@ panel.addEventListener('click',e=>{
   else if(a==='nen-xa0'){const x=xaNen(),k=nenNguon(),o=x&&DB.lechXa&&DB.lechXa[x.c];if(o){delete o[k];if(!Object.keys(o).length)delete DB.lechXa[x.c];luuCf()}showNen();nenVe();toast(x?'Đã bỏ độ dời chung của '+x.n:'Chưa rõ phường / xã')}
   else if(a==='gt-luu'){const n=$('#gt-noi').value.trim(),la=$('#gt-la').value.trim();
     if(!giongKhoa(n)||!la){toast('Gõ đủ «Khi nói» và «Hiểu là»');return}
-    const r=giongLuu(n,la);giongCon='';showGiong();toast('📖 '+(r.sua?'Đã sửa':'Đã nhớ')+' «'+n+'» → '+r.mo)}
+    const r=giongLuu(n,la);giongCon='';nhapGhi('gt','noi','');nhapGhi('gt','la','');showGiong();toast('📖 '+(r.sua?'Đã sửa':'Đã nhớ')+' «'+n+'» → '+r.mo)}
   else if(a==='gs-bat'){const k=b.dataset.k,B=DB.giongBo||(DB.giongBo=[]),i=B.indexOf(k);if(i<0)B.push(k);else B.splice(i,1);
     if(!B.length)delete DB.giongBo;saveNow();b.classList.toggle('tat',i<0);toast(i<0?'Tắt: «'+k+'» không tự sửa nữa':'Bật lại: «'+k+'» tự sửa')}
-  else if(a==='gt-xoa'){const L=(DB.giongTu||[]).slice(),x=L.splice(+b.dataset.i,1)[0];DB.giongTu=L;saveNow();showGiong();if(x)toast('📖 Đã quên «'+x.noi+'»')}
-  else if(a==='gt-sua'){const x=(DB.giongTu||[])[+b.dataset.i];if(!x)return;$('#gt-noi').value=x.noi;$('#gt-la').value=x.la;giongThu();$('#gt-noi').scrollIntoView({block:'center'})}
+  else if(a==='gt-xoa'){   /* bản 81 (Anti L14): xoá cụm giọng nói không hoàn tác được → bấm 2 lần trong 3 s */
+    if(!b.classList.contains('armed')){b.classList.add('armed');b.dataset.t0=Date.now();b.textContent='Xoá thật?';setTimeout(()=>{if(b.isConnected){b.classList.remove('armed');b.textContent='Xoá'}},3000);return}
+    if(Date.now()-(+b.dataset.t0||0)<400)return;   /* chạm đúp vô tình (< 0,4 s) không tính là lần 2 */
+    const L=(DB.giongTu||[]).slice(),x=L.splice(+b.dataset.i,1)[0];DB.giongTu=L;saveNow();showGiong();if(x)toast('📖 Đã quên «'+x.noi+'»')}
+  else if(a==='gt-sua'){const x=(DB.giongTu||[])[+b.dataset.i];if(!x)return;$('#gt-noi').value=x.noi;$('#gt-la').value=x.la;nhapGhi('gt','noi',x.noi);nhapGhi('gt','la',x.la);giongThu();$('#gt-noi').scrollIntoView({block:'center'})}
   else if(a==='xlsx')xuatXlsx();else if(a==='dxf')xuatDxf();else if(a==='dxfvn')xuatDxf(true);else if(a==='ve-tong'){closePanel();tongTheoVe();tongMo()}else if(a==='json')xuatJson();else if(a==='anh')guiAnhCot();else if(a==='png')guiAnh();
 });
-panel.addEventListener('input',e=>{if(e.target.id==='gt-la')giongThu()});
+panel.addEventListener('input',e=>{const i=e.target.id;if(i==='gt-la')giongThu();if(i==='gt-noi'||i==='gt-la')nhapGhi('gt',i.slice(3),e.target.value)});   /* bản 81: chữ gõ dở giữ nháp khi Đóng */
 panel.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
   if(e.target.id==='mt-ten'){e.preventDefault();mocDat(e.target.value);return}
   if(e.target.id==='gt-noi'){e.preventDefault();$('#gt-la').focus()}else if(e.target.id==='gt-la'){e.preventDefault();panel.querySelector('[data-a="gt-luu"]').click()}});
@@ -6967,9 +6986,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let toastT=null;
 function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3200)}
 /* bản 60: dòng báo có nút (↶ Hoàn tác, Cả đoạn…) — hiện lâu hơn (7 s) cho kịp bấm; nut = [[mã, chữ]…] */
-function baoNut(m,nut){const el=$('#toast');el.innerHTML=`<span>${esc(m)}</span>`+(nut||[]).map(([a,t])=>`<button type="button" data-tn="${a}">${esc(t)}</button>`).join('');
-  el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},7000)}
-$('#toast').addEventListener('click',e=>{const b=e.target.closest('[data-tn]');if(!b)return;
+function baoNut(m,nut,ms){const el=$('#toast');el.innerHTML=`<span>${esc(m)}</span>`+(nut||[]).map(([a,t])=>`<button type="button" data-tn="${a}">${esc(t)}</button>`).join('');
+  el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},ms||7000)}
+/* bản 81 (Anti L08: dòng báo che các nút cạnh phải tới 7 s): chạm vào CHỮ của dòng báo là tắt ngay — chạm trượt lề quanh nút (↶ Hoàn tác…) thì không */
+$('#toast').addEventListener('click',e=>{const b=e.target.closest('[data-tn]');if(!b){if(e.target.closest('#toast>span')||!$('#toast').querySelector('[data-tn]')){clearTimeout(toastT);$('#toast').hidden=true}return}
   if(b.dataset.tn==='doan')doanDoi();else if(b.dataset.tn==='lui'){$('#toast').hidden=true;$('#b-undo').click()}
   else if(b.dataset.tn==='tong'){$('#toast').hidden=true;tongMo()}
   else if(b.dataset.tn==='cap'){$('#toast').hidden=true;const p=byId(capCho);capCho=null;if(p)capDoi(p)}   /* bản 79 */
