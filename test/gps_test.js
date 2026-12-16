@@ -829,7 +829,7 @@ console.log('27. Bản 56: nút Xà + Ghi chú nhanh, cột H tự vuông / LT t
    ok(parse(C.code).cotHT[0]==='H7,5'&&C.shape==='vuong','chọn sẵn H7,5 ở thanh phải rồi chấm: cột mới vuông');
    C.shape='tron';D.active=C.id;cotNhanh(90,0,null,'LT8,5');ok(D.poles[3].shape==='tron','chọn sẵn LT8,5: cột mới tròn');
    dongDen();D.active=C.id;C.shape='vuong';C.doi=false;render();
-   nh('[data-nh="xa"]').click();ok(!panel.hidden&&/Xà — cột/.test(panel.textContent)&&/Hợp cột vuông đơn/.test(panel.textContent),'ấn Xà: hiện bảng các loại xà, nhóm hợp cột vuông đơn');
+   nh('[data-nh="xa"]').click();ok(!panel.hidden&&/Xà( · cổ dề · gông)? — cột/.test(panel.textContent)&&/Hợp cột vuông đơn/.test(panel.textContent),'ấn Xà: hiện bảng các loại xà, nhóm hợp cột vuông đơn');
    const xb=[...panel.querySelectorAll('[data-a="xa-chon"]')].find(b=>b.dataset.t==='XĐ4-1V');xb.click();
    ok(panel.hidden&&parse(C.code).gc.includes('Xà XĐ4-1V')&&(DB.xaGan.ha||[])[0]==='XĐ4-1V','chạm xà: gắn «Xà XĐ4-1V» cho cột, đóng bảng, nhớ vừa dùng');
    render();ok(nh('[data-nh="xa"]').classList.contains('on')&&nh('[data-nh="xa"]').textContent.includes('× 1'),'nút Xà hiện × 1 cho cột đang chọn');
@@ -3191,11 +3191,107 @@ if(coBT&&typeof nhapLay==='function')CHO40=(CHO40||Promise.resolve()).then(async
    render();for(let i=0;i<4;i++){V.tx+=2;meK='';meVe()}
    ok($('#vetlop').innerHTML===''&&!/KS_VET_GPS/.test(buildDxf(false)),'có vết cũ trong máy nhưng Ghi vết tắt: không vẽ nét nào, DXF không có layer KS_VET_GPS');
    DB.vetGhi=true;ok(/KS_VET_GPS/.test(buildDxf(false)),'bật Ghi vết: DXF lại có layer vết');delete DB.vetGhi;
-   ok(BAN_APP==='kstuyen-79'&&/'kstuyen-79'/.test(require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8')),'số bản kstuyen-79 ở cả index.html và sw.js');
+   ok(new RegExp(`PHIEN = '${BAN_APP}'`).test(require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8')),'số bản ở index.html và sw.js trùng nhau');
   }catch(e){ok(false,'55. lỗi: '+(e&&e.stack||e))}
   finally{VET=null;NHAP={};nhapCho=null;capCho=null;for(const k of moi)delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;if(cb0===undefined)delete DB.cotBut;else DB.cotBut=cb0;
    if(gg0===undefined)delete DB.gcGan;else DB.gcGan=gg0;if(xg0===undefined)delete DB.xaGan;else DB.xaGan=xg0;if(vg0===undefined)delete DB.vetGhi;else DB.vetGhi=vg0;
    editId=null;denId=null;datChe(che0||'ha',true);boTriDat(bt55||'ba',true);closePanel();$('#toast').hidden=true;title();saveNow();draw()}});
+/* 56. kstuyen-80 (Truong 16/12 «thêm các mã trong dmvt… phần xà ít mã quá… chưa có chỗ tìm kiếm ở mỗi phần»; «làm xong hết»):
+   ma/dmvt.json · bảng Xà có ô tìm + cả danh mục DMVT + ⭐ ghim · 4 bảng nhỏ (đổi nút, mã khác, tên mốc, sửa mốc) Bỏ / Đóng xuống đáy + ô lọc ·
+   Ghi chú lọc gợi ý + «＋ Vật tư khác» (ghi «VT <mã DMVT>») · Excel thêm sheet «Vat tu DMVT» */
+if(coBT&&typeof vtNap==='function')CHO40=(CHO40||Promise.resolve()).then(async()=>{console.log('\n56. kstuyen-80: mã DMVT, ô tìm, ⭐ ghim, Vật tư khác, sheet Vat tu DMVT');
+  const D0=D,V0=V,cur0=DB.cur,che0=DB.che,bt56=DB.boTri,gh0=DB.ghim?JSON.parse(JSON.stringify(DB.ghim)):undefined,xg0=DB.xaGan,moi=[];
+  const go=(sel,v)=>{const i=$(sel);i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))},giu=()=>[...panel.querySelectorAll('[data-locds] [data-t]')].filter(b=>!b.hidden).map(b=>b.dataset.t);
+  try{const v=await vtNap();
+   ok(!!v&&v.ds.length>900&&v.ds.every(r=>r.ma&&r.ten&&r.k)&&v.phan.length===6,`ma/dmvt.json nạp được: ${v?v.ds.length:0} mã, 6 phần`);
+   {const raw=JSON.parse(require('fs').readFileSync(path.join(__dirname,'..','ma','dmvt.json'),'utf8'));
+    ok(raw.ds.every(r=>r.length===6&&r.slice(0,3).every(x=>typeof x==='string'))&&!/gi[aá]|đơn giá|thành tiền/i.test(Object.keys(raw).join()),'dmvt.json chỉ có mã, tên, ĐVT, phần, chủng loại, hạng mục — không có giá')}
+   ok(maNgan('HA-XNL-1T')==='XNL-1T'&&maNgan('TBA-XCC+CSV-2C')==='XCC+CSV-2C'&&maNgan('XNB22-2TD')==='XNB22-2TD','mã ngắn = bỏ tiền tố HA- / TA- / TBA- …');
+   boTriDat('ba',true);const d=newD('t56');d.geo={lat0:19.84701,lon0:105.77706,x0:0,y0:0};DB.ds[d.id]=d;moi.push(d.id);switchTo(d);datChe('ha');
+   addPole(0,0,null,null,false,true);addPole(30,0,null,null,false,true);const p1=D.poles[0],p2=D.poles[1];closePanel();
+   /* bảng Xà */
+   xaCot=p2.id;xaVe();const i0=$('#xa-ten'),sum=[...panel.querySelectorAll('#xa-ds summary')].map(s=>s.textContent);
+   const nDm=sum.filter(s=>!/^Thu hồi/.test(s)).reduce((a,s)=>a+(+s.split('·').pop()||0),0);
+   ok(nDm>=40&&sum.some(s=>/^Xà néo/.test(s))&&sum.some(s=>/^Cổ dề/.test(s))&&!sum.some(s=>/^Thu hồi/.test(s)),`bảng Xà cột hạ thế: cả danh mục DMVT hạ thế ${nDm} mã theo nhóm (Xà néo, Cổ dề…), cột không nhổ bỏ thì không có nhóm Thu hồi — trước chỉ 24 mã`);
+   {const c0=byId(p2.id).code,f=parse(c0);f.cotHT[0]='LT8,5';f.cotTT[0]='Nhổ bỏ';byId(p2.id).code=chuanHoa(codeOf(f));xaDsVe();
+    const s2=[...panel.querySelectorAll('#xa-ds summary')].map(s=>s.textContent);byId(p2.id).code=c0;xaDsVe();
+    ok(s2.some(s=>/^Thu hồi/.test(s)),'cột nhổ bỏ: bảng Xà có nhóm «Thu hồi» (mã TH-…)')}
+   ok(vtTok('VT 5 nhà ông Ba')===null&&vtTok('VT HA-RC-2 x2').n===2&&vtTok('VT HA-RC-2').ma==='HA-RC-2','«VT 5 nhà ông Ba» là ghi chú; «VT HA-RC-2 x2» là vật tư × 2 (cùng luật _VT của dich_ks.py)');
+   {const r=c=>v.ds.find(x=>x.ma===c);ok(r('TBA-THANG').n==='TBA-THANG'&&r('TA-THANG').n==='TA-THANG'&&r('TA-RC-4').n==='TA-RC-4'&&r('HA-XNL4-1T').n==='XNL4-1T'&&r('TH-THANG').n==='THANG',
+     'mã ngắn trùng trong cùng phần (TBA-THANG / TA-THANG, TA-RC-4 / MC-RC-4) giữ mã đủ; mã không trùng vẫn ngắn')}
+   go('#xa-ten','neo lech doi');const kq=[...panel.querySelectorAll('#xa-ds .vtd [data-a="xa-chon"]')].map(b=>b.dataset.t);
+   ok($('#xa-ten')===i0&&kq.includes('XNL4-2TD')&&kq.includes('XNL4-2TN')&&!kq.includes('XNL4-1T'),`tìm không dấu nhiều chữ «neo lech doi» → ${kq.length} mã (có XNL4-2TD), ô gõ không dựng lại`);
+   go('#xa-ten','xnl41t');ok([...panel.querySelectorAll('#xa-ds [data-a="xa-chon"]')].some(b=>b.dataset.t==='XNL4-1T'),'gõ liền không gạch «xnl41t» vẫn ra XNL4-1T');
+   ok(xaGoChon('xnl4-2td')==='XNL4-2TD'&&xaGoChon('XYZ-9')==='XYZ-9'&&xaGoChon('neo lech')==='','＋ Thêm: trùng mã → đúng mã danh mục; mã lạ → ghi như gõ; chữ tìm khớp nhiều mã → nhắc chạm dòng');
+   goLan='';ok(xaGoChon('xnl4')===''&&xaGoChon('xnl4')==='xnl4','gõ «xnl4» (không dấu cách, khớp nhiều mã): lần 1 nhắc chạm dòng — trước ghi luôn «xnl4»; bấm ＋ Thêm lần 2 mới ghi đúng chữ');goLan='';
+   go('#xa-ten','co de cdvx 1t');{const b=panel.querySelector('#xa-ds .vtd [data-a="xa-chon"]');const m=b&&b.dataset.t;if(b)b.click();
+    ok(!!m&&/^CDVX-1T/.test(m)&&parse(byId(p2.id).code).gc.includes('Xà '+m)&&panel.hidden,`chạm dòng kết quả «${m}»: gắn «Xà ${m}» vào cột, đóng bảng`)}
+   xaCot=p2.id;nhapGhi('xa',p2.id,'');xaVe();
+   {const m=parse(byId(p2.id).code).gc.filter(laXa).map(xaMa)[0],dt=[...panel.querySelectorAll('#xa-ds details.vtn')].find(d=>d.querySelector(`.btn.on[data-t="${m}"]`));
+    ok(!!dt&&/✓/.test(dt.querySelector('summary').textContent)&&/đang có/.test(dt.querySelector(`.btn.on[data-t="${m}"]`).textContent),`nhóm DMVT: mã đang có «${m}» hiện ✓ «đang có — chạm để bỏ», tên nhóm có ✓`);
+    const nx=[...panel.querySelectorAll('#xa-ds details.vtn')].find(d=>/^Xà néo/.test(d.querySelector('summary').textContent));if(nx)nx.open=true;
+    {const s=nx&&nx.querySelector('[data-a="vt-sao"]');if(s){s.click();s.dataset&&ghimDoi('xa',s.dataset.t)}}
+    const nx2=[...panel.querySelectorAll('#xa-ds details.vtn')].find(d=>/^Xà néo/.test(d.querySelector('summary').textContent));
+    ok(!!nx2&&nx2.open&&nx2!==nx,'☆ ghim trong nhóm đang mở: danh sách dựng lại, nhóm «Xà néo» vẫn mở (trước gập hết)')}
+   {const s=panel.querySelector('#xa-ds [data-a="vt-sao"][data-t="XNL4-2TD"]');if(s)s.click()}
+   ok(ghimDs('xa').includes('XNL4-2TD')&&[...panel.querySelectorAll('#xa-ds p.note')].some(p=>/Ghim/.test(p.textContent))&&!!panel.querySelector('#xa-ds .mtw [data-t="XNL4-2TD"]'),'☆ ghim XNL4-2TD: lên nhóm «⭐ Ghim cho bản vẽ này» ở đầu bảng');
+   {const s=panel.querySelector('#xa-ds [data-a="vt-sao"][data-t="XNL4-2TD"]');if(s)s.click()}ok(!ghimDs('xa').includes('XNL4-2TD'),'★ lần nữa: bỏ ghim');closePanel();
+   /* 4 bảng nhỏ */
+   nutMaMo('cot',0);{const rb=panel.querySelector('.pday [data-a="close"]'),rd=panel.querySelector('[data-a="nm-dat"]');
+    ok(!!rb&&rb.getBoundingClientRect().top-rd.getBoundingClientRect().bottom>=120,'Đổi nút: «Bỏ» ở đáy bảng, cách nút Đặt ≥ 120 px')}
+   go('#nm-ten','2h');ok(giu().length>0&&giu().every(t=>/^2H/i.test(t)),`Đổi nút: gõ «2h» lọc còn ${giu().join(', ')}`);
+   go('#nm-ten','zzz');ok(!$('#loc-trong').hidden,'không khớp: dòng nhắc bấm Đặt để dùng đúng chữ đã gõ');closePanel();
+   denId=p2.id;maHoi('cotTT');ok(!!panel.querySelector('.pday [data-a="close"]')&&panel.querySelector('#mh-ten').dataset.loc==='mh','bảng «Khác…» (thay cột / dây): ô lọc ở đầu, Đóng ở đáy');closePanel();
+   mocTen(5,5);ok(!!panel.querySelector('.pday [data-a="mt-huy"]'),'Tên mốc: «Bỏ» xuống đáy');go('#mt-ten','cong');ok(giu().length>0&&giu().every(t=>/c[oô]ng/i.test(boDau(t))||/cong/.test(boDau(t))),'Tên mốc: gõ lọc gợi ý');mocHuy();
+   D.mocs.push({id:uid(),x:1,y:1,ten:'M1'});mocSua(D.mocs[D.mocs.length-1]);ok(!!panel.querySelector('.pday [data-a="close"]'),'Sửa mốc: «Đóng» xuống đáy');closePanel();D.mocs.pop();
+   /* Ghi chú + Vật tư khác */
+   gcMoCot(p1.id);go('#gc-ten','nghien');ok(giu().length===1&&giu()[0]==='Nghiêng','Ghi chú: gõ «nghien» lọc gợi ý còn Nghiêng');go('#gc-ten','');
+   {const b=panel.querySelector('[data-a="vtk-mo"]');ok(!!b,'Ghi chú có nút «＋ Vật tư khác (DMVT)»');if(b)b.click()}
+   ok(!!$('#vtk-ten')&&!!panel.querySelector('.pday [data-a="vtk-xong"]')&&panel.querySelectorAll('#vtk-ds summary').length>=8,'bảng Vật tư khác: ô tìm ở đầu, Xong ở đáy, danh mục theo chủng loại');
+   go('#vtk-ten','tiep dia rc2');{const b=panel.querySelector('#vtk-ds [data-a="vtk-chon"][data-t="HA-RC-2"]');ok(!!b,'tìm «tiep dia rc2» (cột hạ thế) → HA-RC-2');if(b){b.click();panel.querySelector('#vtk-ds [data-a="vtk-chon"][data-t="HA-RC-2"]').click()}}
+   ok(parse(byId(p1.id).code).gc.includes('VT HA-RC-2 x2'),'chạm 2 lần: cột có «VT HA-RC-2 x2»');
+   ok(kindOf('VT HA-RC-2 x2')==='gc'&&gcTach(parse(byId(p1.id).code),true).vang.includes('VT HA-RC-2 x2'),'«VT …» là ghi chú (hiện trên thẻ vàng), không lẫn với cột / dây / hòm');
+   {const b=panel.querySelector('#vtk-ds .vtd .btn.on'),m=panel.querySelector('#vtk-ds [data-a="vtk-bot"]');
+    ok(!!b&&b.dataset.a==='vtk-chon'&&!!m&&m.textContent.trim()==='−','dòng «Đang có»: nút to = thêm 1, nút nhỏ «−» = bớt 1')}
+   panel.querySelector('#vtk-ds [data-a="vtk-bot"]').click();ok(parse(byId(p1.id).code).gc.includes('VT HA-RC-2'),'− : bớt 1 → «VT HA-RC-2»');
+   $('#b-undo').click();ok(parse(byId(p1.id).code).gc.includes('VT HA-RC-2 x2'),'↶ Hoàn tác trả lại × 2');
+   vtkCot=p1.id;vtkDsVe();
+   {const bo=VTK_BO.map(t=>v.loai.indexOf(t)),hien=()=>[...panel.querySelectorAll('#vtk-ds [data-a="vtk-chon"]')].map(b=>vtTra(b.dataset.t)).filter(Boolean);
+    go('#vtk-ten','');const a=hien();go('#vtk-ten','cap ngam');const c=hien();go('#vtk-ten','');
+    ok(a.length>50&&a.every(r=>!bo.includes(r.il)&&!/^k?m$/i.test(r.dvt))&&c.every(r=>!/^k?m$/i.test(r.dvt)),
+      `bảng Vật tư khác: ${a.length} mã, không có cột / móng / xà / dây / cáp ngầm / rãnh / ống / mã tính theo m (vật tư theo tuyến)`)}
+   {const pa=panel.querySelector('#vtk-ds details.vtn');if(pa){pa.open=true;const g=pa.dataset.g;go('#vtk-ten','x');go('#vtk-ten','');
+    ok([...panel.querySelectorAll('#vtk-ds details.vtn')].some(d=>d.dataset.g===g&&d.open),`Vật tư khác: tìm rồi xoá chữ, nhóm «${g}» đang mở vẫn mở`)}}
+   ok(vtkPhan({shape:'tba',code:'T1;'})===0,'cột TBA: bảng Vật tư khác mở danh mục TRUNG THẾ VÀ TBA');
+   /* cột trung thế → DMVT trung thế đứng trước */
+   byId(p2.id).cap='tt';vtkCot=p2.id;vtkVe();go('#vtk-ten','rc2');{const a=[...panel.querySelectorAll('#vtk-ds [data-a="vtk-chon"]')].map(b=>b.dataset.t);
+    const ips=a.map(m=>vtTra(m).ip);ok(ips[0]===0&&ips.every((x,j)=>!j||!(x===0&&ips[j-1]!==0)),`cột trung thế: mã phần TRUNG THẾ VÀ TBA đứng đầu, phần khác xếp sau — ${a.slice(0,3).join(', ')}`)}
+   panel.querySelector('[data-a="vtk-xong"]').click();ok(panel.hidden,'Xong: đóng bảng');byId(p2.id).cap='ha';
+   /* tổng hợp + Excel */
+   const t=vtTongHop(),rc=t.find(o=>o.ma==='HA-RC-2'),xa=t.find(o=>/^HA-CDVX-1T/.test(o.ma));
+   ok(!!rc&&rc.n===2&&rc.dvt==='bộ'&&!!xa&&xa.loai==='Xà, cổ dề, gông','tổng hợp theo mã DMVT: HA-RC-2 × 2 (bộ), xà cổ dề dò ra mã đủ HA-CDVX-1T…');
+   {const g0=giao;let bl=null;giao=b=>{bl=b};try{await xuatXlsx()}finally{giao=g0}
+    let ok5=false,dong='';if(bl){const wb=XLSX.read(new Uint8Array(await bl.arrayBuffer()),{type:'array'}),ws=wb.Sheets['Vat tu DMVT'];
+      if(ws){const a=XLSX.utils.sheet_to_json(ws,{header:1});dong=JSON.stringify(a.find(r=>r[1]==='HA-RC-2')||'');ok5=wb.SheetNames.includes('Khoi luong')&&/"HA-RC-2","VT HA-RC-2|"HA-RC-2","HA-RC-2"/.test(dong)&&/,2,/.test(dong)}}
+    ok(ok5,`Excel có sheet «Vat tu DMVT»: ${dong}`)}
+   /* TBA: vật tư khác vẫn tính, xà không */
+   D.poles.push({id:'tba56',x:60,y:0,shape:'tba',code:'T1;VT HA-RC-2;Xà CDVX-1T;'});
+   {const t2=vtTongHop(),rc2=t2.find(o=>o.ma==='HA-RC-2'),xa2=t2.find(o=>/^HA-CDVX-1T/.test(o.ma));D.poles.pop();
+    ok(!!rc2&&rc2.n===3&&!!xa2&&xa2.n===xa.n,`TBA: «VT HA-RC-2» vẫn vào tổng hợp (${rc2&&rc2.n}), xà của TBA thì không`)}
+   /* Xoá hết ghi chú giữ «VT …» */
+   gcMoCot(p1.id);gcChon('Nghiêng');{const b=document.createElement('button');gcHet(b);gcHet(b)}
+   {const f=parse(byId(p1.id).code);ok(f.gc.includes('VT HA-RC-2 x2')&&!f.dd.includes('Nghiêng')&&!f.gc.includes('Nghiêng'),'«Xoá hết ghi chú»: xoá Nghiêng, giữ «VT HA-RC-2 x2» (vật tư, bỏ ở bảng Vật tư khác)')}
+   closePanel();
+   /* Đặt ở bảng đổi nút: đúng 1 nút còn hiện → nút đó; nhiều → nhắc (Đặt lần 2 = đúng chữ); 0 → đúng chữ */
+   nutMaMo('cot',0);go('#nm-ten','2h');{const g=giu();goLan='';const r1=locChon('2h');
+    ok(g.length&&(g.length===1?r1===g[0]:(r1===''&&locChon('2h')==='2h'))&&locChon(g[0].toLowerCase())===g[0]&&locChon('zzz')==='zzz',
+      `Đặt (đổi nút): gõ «2h» còn ${g.length} nút → ${g.length===1?'lấy nút đó':'nhắc chạm, Đặt lần 2 mới dùng đúng chữ'}; trùng mã → mã đúng hoa thường; không khớp → đúng chữ`)}
+   goLan='';closePanel();
+   ok(BAN_APP==='kstuyen-80'&&/'\.\/ma\/dmvt\.json'/.test(require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8')),'kstuyen-80; sw.js cất sẵn ma/dmvt.json (dùng không mạng)');
+  }catch(e){ok(false,'56. lỗi: '+(e&&e.stack||e))}
+  finally{NHAP={};vtkCot=null;for(const k of moi)delete DB.ds[k];if(DB.ghim)for(const k of moi)delete DB.ghim[k];if(gh0===undefined&&DB.ghim&&!Object.keys(DB.ghim).length)delete DB.ghim;
+   if(xg0===undefined)delete DB.xaGan;else DB.xaGan=xg0;D=D0;V=V0;DB.cur=cur0;
+   editId=null;denId=null;datChe(che0||'ha',true);boTriDat(bt56||'ba',true);closePanel();$('#toast').hidden=true;title();saveNow();draw()}});
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 const xongHet=()=>{if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0)};

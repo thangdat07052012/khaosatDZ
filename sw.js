@@ -1,6 +1,7 @@
 // Đổi PHIEN mỗi lần cập nhật app để máy tải bản mới.
-const PHIEN = 'kstuyen-79';
-const FILES = ['./', './index.html', './xlsx.full.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './xa/38.json'];
+const PHIEN = 'kstuyen-80';
+// Bản 80: ma/dmvt.json = mã + tên vật tư theo Danh_muc_vat_tu_chung.xlsx (không giá) cho bảng Xà, Vật tư khác — cất sẵn để dùng không mạng.
+const FILES = ['./', './index.html', './xlsx.full.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './xa/38.json', './ma/dmvt.json'];
 
 // Bản 48: cất TỪNG file (một file phụ lỗi không làm hỏng cả lần cập nhật), hỏi thẳng máy chủ (không lấy bản HTTP cache cũ).
 // Trang chính không cất được thì báo lỗi để máy giữ bản app cũ đang chạy tốt.

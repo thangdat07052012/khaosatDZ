@@ -6,7 +6,7 @@
 (async()=>{
   const goc=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
   const lay=async u=>{const r=await fetch(goc+u,{cache:'no-store'});if(!r.ok)throw new Error(u+': '+r.status);return r.text()};
-  const tep={'index.html':await lay('index.html'),'sw.js':await lay('sw.js')},ma=await lay('test/gps_test.js');
+  const tep={'index.html':await lay('index.html'),'sw.js':await lay('sw.js'),'dmvt.json':await lay('ma/dmvt.json')},ma=await lay('test/gps_test.js');
   const dong=[];let thoat=null;
   const require=m=>m==='fs'?{readFileSync:p=>{const t=tep[String(p).split('/').pop()];if(t==null)throw new Error('thiếu '+p);return t}}:{join:(...a)=>a.join('/')};
   const process={hrtime:{bigint:()=>BigInt(Math.round(performance.now()*1e6))},exit:c=>{thoat=c}};
