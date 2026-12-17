@@ -592,7 +592,7 @@ console.log('19. Bản 48: xoá nhầm cột, mét dây «Không dây», lưu tr
  }else console.log('   bỏ qua phần chạy trong trang (openSheet, D) — chạy bằng test/chay_trinh_duyet.js')
 }
 console.log('20. Bản 49: đổi Hạ ↔ Trung ngắt nối, ảnh Google 512 px, chọn cột không xếp lại nhãn, câu sai, nút 🛰');
-{ok(/cu!==c&&cu!=='cs'&&c!=='cs'&&D\.active\)\{D\.active=null;D\.doanMoi=1/.test(html),'đổi phần Hạ áp ↔ Trung thế: ngắt nối dây, cột tiếp đánh số từ 1');
+{ok(/if\(cu!==c&&!TONG\)\{p=cheNho\(cu,c\)/.test(html),'đổi phần Hạ áp ↔ Trung thế: cột tiếp KHÔNG nối từ cột phần kia (bản 82: vẽ tiếp tuyến của phần mới, xem mục 58)');
  ok(/N\.zMax\+dz\)-dz/.test(html)&&/const T=N\.ti\|\|256/.test(html),'ảnh Google ô 512 px: chọn mức thấp hơn 1 (nét như cũ, ít ô hơn 4 lần), tấm ghép theo cỡ ô thật');
  ok(/const sig=o\.print\?null:\[s,k,kk,D\.id,D\.poles/.test(html)&&!/\(editId\|\|''\)\+\(denId\|\|''\)/.test(html)&&/function nhanChon\(L,k\)/.test(html),'xếp nhãn không tính cột đang chọn (chạm chọn cột không xếp lại cả bản vẽ)');
  const sai=['Kiểm ở ☰ Xuất','giữ lâu 🛰 → Dời cho khớp','mở 🛰 bấm «Coi là','thường mới hơn (cần khoá)','vòng lặp ·','gửi Claude chuyển'].filter(t=>html.includes(t));
@@ -874,7 +874,7 @@ console.log('28. Bản 58: cột phải dùng chung cố định, Mới / HT / T
    q('[data-nh="tt"][data-v="moi"]').click();addPole(60,0,null,null,false,true);const C=D.poles[2];
    ok(C.moi===true&&parse(C.code).cotTT[0]!=='Nhổ bỏ'&&moiBut()===true&&DB.moiBut.ha===true,'bấm Mới: cột chấm tiếp làm mới, không nhổ bỏ');
    moCot(B);q('[data-nh="tt"][data-v="ht"]').click();ok(parse(B.code).cotTT[0]!=='Nhổ bỏ'&&!B.moi&&ttBut()==='ht','bấm HT khi mở cột thu hồi: về hiện trạng');dongDen();
-   datChe('tt');moCot(C);hinhNhanh('csv');ok(coTok(C,'Chống sét van')&&q('[data-nh="hinh"][data-v="csv"]').classList.contains('on'),`Trung thế: ⚡ CSV gắn chống sét van («${C.code}»)`);
+   datChe('tt');moCot(C);ok(DB.che==='ha','bản 82: đang Trung thế chạm cột hạ → thanh phần sang Hạ áp');document.querySelector('#toast [data-tn="giuche"]').click();ok(DB.che==='tt'&&denId===C.id,'«Giữ Trung thế (đi chung cột)»: về Trung thế, cột vẫn đang chọn');hinhNhanh('csv');ok(coTok(C,'Chống sét van')&&q('[data-nh="hinh"][data-v="csv"]').classList.contains('on'),`Trung thế: ⚡ CSV gắn chống sét van («${C.code}»)`);
    hinhNhanh('csv');ok(!coTok(C,'Chống sét van'),'bấm lại CSV: bỏ');hinhNhanh('cd');ok(coTok(C,'Cầu dao')&&parse(C.code).dd.some(x=>norm(x)==='CẦUDAO'),'Cầu dao vẫn vào đặc điểm');dongDen();
    datChe('cs');addPole(90,0,null,null,false,false);ok(!!editId&&!sheet.hidden,'Chiếu sáng: chấm cột mới vẫn mở ô nhập');finishSheet();
   }finally{dongDen();if(editId)finishSheet();delete DB.ds.thu58;D=D0;V=V0;
@@ -2380,7 +2380,7 @@ console.log('\n49. Bản 75: Bàn dựng tuyến (Maps tổng, máy tính)');
  const l5=B.khoLui(K5,K5[0],20);
  ok(l5&&K5.length===1&&K5[0].ds.length===2&&l5.ids.includes(r5.b.id)&&K5[0].so==='7'&&!B.khoTachLan(K5,{ds:[K5[0].ds[0]]},['x1'],1,u9),'↶ Lùi tách = gộp lại một cột (cột tách ra bị xoá khỏi kho); cột chỉ một lần đo không tách được');
 }
-ok(/function snap\(\)\{if\(TONG\)return;/.test(html)&&/function save\(\)\{if\(TONG&&D\)DB\.tongCad=D\.cad\|\|\[\];/.test(html)&&/cad:DB\.tongCad\|\|\(DB\.tongCad=\[\]\)/.test(html),
+ok(/function snap\(x?\)\{if\(TONG\)return;/.test(html)&&/function save\(\)\{if\(TONG&&D\)DB\.tongCad=D\.cad\|\|\[\];/.test(html)&&/cad:DB\.tongCad\|\|\(DB\.tongCad=\[\]\)/.test(html),
   'nền CAD Maps tổng ở DB.tongCad (lưu cùng thiết lập); ↶ ở khảo sát không trả khung Maps tổng vào bản vẽ thật (snap bỏ qua ở Maps tổng)');
 ok(/i\.accept='\.json,\.dxf,application\/json'/.test(html)&&/if\(\/\\\.dxf\$\/i\.test\(f\.name\)\)\{await banNapDxfF\(f\);continue\}/.test(html),'⇧ Nạp Maps tổng nhận nhiều file .json + .dxf (DXF của app → cột; DXF khác → nền CAD)');
 if(typeof banVe==='function'&&typeof document!=='undefined'&&typeof tongMo==='function'&&window.indexedDB){
@@ -3176,7 +3176,7 @@ if(coBT&&typeof nhapLay==='function')CHO40=(CHO40||Promise.resolve()).then(async
    $('#b-undo').click();ok(byId(p2.id).cap==='ha','Hoàn tác trả lại hạ thế');
    $('#toast').hidden=true;cotNhanh(60,0,null,'LT12');const p3=activeP();
    ok(p3.cap==='ha'&&/LT12: HẠ THẾ/.test($('#toast').textContent)&&!!$('#toast [data-tn="cap"]'),'chấm cột LT12 (mã có ở cả Hạ áp và Trung thế): dòng báo ghi rõ HẠ THẾ + nút «Đổi sang trung thế»');
-   {const b=$('#toast [data-tn="cap"]');if(b)b.click()}ok(byId(p3.id).cap==='tt','bấm nút trên dòng báo: cột đó thành trung thế');byId(p3.id).cap='ha';
+   {const b=$('#toast [data-tn="cap"]');if(b)b.click()}ok(byId(p3.id).cap==='tt'&&DB.che==='tt','bấm nút trên dòng báo: cột đó thành trung thế, thanh phần theo sang Trung thế (bản 82)');byId(p3.id).cap='ha';datChe('ha',true);
    $('#toast').hidden=true;cotNhanh(90,0,null,'LT12');ok(!$('#toast [data-tn="cap"]'),'cột LT12 kế tiếp cùng cấp: không nhắc lại');
    cotNhanh(120,0,null,'LT10');ok(!$('#toast [data-tn="cap"]'),'LT10 (chỉ có ở Hạ áp): không nhắc');
    closePanel();finishSheet();datChe('tt');const nc=$('#nhanh [data-nh="cot"]');
@@ -3336,10 +3336,71 @@ if(coBT&&typeof byIdDung==='function')CHO40=(CHO40||Promise.resolve()).then(asyn
    toast('thử 57 thường');$('#toast').click();ok($('#toast').hidden,'dòng báo thường (không nút): chạm đâu cũng tắt');
    {const r=$('#rs-del');rsheet.hidden=false;const w=r.getBoundingClientRect().width,W=rsheet.getBoundingClientRect().width;rsheet.hidden=true;ok(w>0&&w<W*0.6,`«Xoá đường» nút gọn (${Math.round(w)} / ${Math.round(W)} px), không kéo hết bề ngang`)}
    ok(/,4500\)/.test(capNhac.toString()),'dòng nhắc trung / hạ thế hiện 4,5 s (trước 7 s)');
-   ok(BAN_APP==='kstuyen-81'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-81, sw.js cùng số phiên');
+   ok(/^kstuyen-\d+$/.test(BAN_APP)&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'số bản app (từ 81), sw.js cùng số phiên');
   }catch(e){ok(false,'57. lỗi: '+(e&&e.stack||e))}
   finally{NHAP={};gtPre=null;if(gt0===undefined)delete DB.giongTu;else DB.giongTu=gt0;for(const k of moi)delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;
    editId=null;denId=null;datChe(che0||'ha',true);boTriDat(bt57||'ba',true);closePanel();$('#toast').hidden=true;title();saveNow();draw()}});
+/* 58. kstuyen-82 (Truong 17/12 «cần cải thiện thêm về sự linh hoạt khi chuyển đổi giữa trung áp và hạ áp cs vì cùng 1 tuyến thường phải tích luân phiên thường xuyên các vị trí»):
+   mỗi phần nhớ tuyến đang vẽ · chạm cột phần kia → thanh phần theo cột (nút Giữ … cho cột đi chung) · đổi cấp cột đang vẽ → thanh phần theo */
+if(coBT&&typeof cheNho==='function')CHO40=(CHO40||Promise.resolve()).then(async()=>{console.log('\n58. kstuyen-82: đổi Trung / Hạ / Chiếu sáng luân phiên trên một tuyến');
+  const D0=D,V0=V,cur0=DB.cur,che0=DB.che,bt58=DB.boTri,cb0=DB.cotBut,db0=DB.dayBut,tt0=DB.ttBut,mb0=DB.moiBut,moi=[];
+  const so=p=>parse(p.code).so,noi=(a,b)=>D.edges.some(([x,y])=>(x===a.id&&y===b.id)||(x===b.id&&y===a.id)),the=()=>$('#toast').textContent;
+  const cham=(x)=>{addPole(x,0,null,null,false,true);closePanel();return D.poles[D.poles.length-1]};
+  try{boTriDat('ba',true);DB.cotBut={};DB.dayBut={};DB.ttBut={};DB.moiBut={};
+   const d=newD('t58');d.geo={lat0:19.84701,lon0:105.77706,x0:0,y0:0};DB.ds[d.id]=d;moi.push(d.id);switchTo(d);datChe('ha',true);datChe('ha');
+   const h1=cham(0),h2=cham(30),h3=cham(60);
+   datChe('tt');ok(D.active===null&&/Trung thế: chưa có cột — cột tiếp đánh số từ 1/.test(the()),`sang Trung thế lần đầu: chưa có cột trung thế → số 1, không nối cột hạ (${the()})`);
+   const t1=cham(5),t2=cham(35);ok(so(t1)==='1'&&so(t2)==='2'&&t1.cap==='tt'&&!noi(h3,t1)&&noi(t1,t2),'Trung thế: cột 1, 2 nối nhau, không nối cột hạ 3');
+   datChe('ha');ok(D.active===h3.id&&/Hạ áp: vẽ tiếp từ cột 3/.test(the())&&!!$('#toast [data-tn="doanmoi"]'),`quay lại Hạ áp: vẽ tiếp từ cột hạ 3 (trước: cắt tuyến, số lại từ 1) — ${the()}`);
+   const h4=cham(90);ok(so(h4)==='4'&&noi(h3,h4)&&h4.cap==='ha','chấm tiếp ở Hạ áp: cột 4 nối từ cột 3');
+   datChe('tt');const t3=cham(65);ok(D.actBy.ha.a===h4.id&&so(t3)==='3'&&noi(t2,t3)&&!noi(h4,t3),'lại sang Trung thế: cột 3 nối từ trung 2 — mỗi phần nhớ tuyến riêng');
+   /* Chiếu sáng xen giữa */
+   datChe('cs');datChe('ha');ok(D.active===h4.id,'Hạ → Chiếu sáng → Hạ: vẫn vẽ tiếp từ cột hạ 4');
+   /* nút Đoạn mới trên dòng báo */
+   $('#toast [data-tn="doanmoi"]').click();ok(D.active===null&&D.doanMoi===1,'dòng báo «Đoạn mới»: cột sau đánh lại từ 1, không nối');
+   datChe('tt');datChe('ha');ok(D.active===null&&D.doanMoi===1,'đoạn mới đang chờ ở Hạ áp vẫn giữ khi đổi phần qua lại');
+   D.active=h4.id;D.doanMoi=0;
+   /* chạm cột phần kia */
+   moCot(t2);ok(DB.che==='tt'&&D.active===t2.id&&/Sang Trung thế theo cột 2/.test(the())&&document.body.dataset.che==='tt'&&D.actBy.ha.a===h4.id,`đang Hạ áp chạm cột trung 2: thanh phần sang Trung thế, tuyến Hạ nhớ cột 4 — ${the()}`);
+   ok(!!$('[data-che="tt"].on')&&!$('[data-che="ha"].on')&&nutDs('cot').join()===((((DB.nutMa||{}).tt||{}).cot||[]).length?DB.nutMa.tt.cot:NHANH.tt.cot).slice(0,NUT_SO.tt.cot).join(),'nút phần Trung sáng, nút cột ra danh sách trung thế');
+   $('#toast [data-tn="giuche"]').click();ok(DB.che==='ha'&&D.active===t2.id,'«Giữ Hạ áp (đi chung cột)»: về Hạ áp, vẽ hạ tiếp từ cột trung 2');
+   datChe('tt');datChe('ha');moCot(h2);ok(DB.che==='ha','chạm cột cùng phần: không đổi phần');
+   /* Chiếu sáng không tự đổi theo cột */
+   datChe('cs');moDen(h2);ok(DB.che==='cs','đang Chiếu sáng chạm cột hạ (để lắp đèn): KHÔNG đổi phần');dongDen();datChe('ha');
+   /* đổi cấp cột đang vẽ */
+   D.active=h4.id;const h5=cham(120);ok(DB.che==='ha'&&h5.cap==='ha','chấm cột 5 hạ');
+   denId=h5.id;capDoi(h5);ok(h5.cap==='tt'&&DB.che==='tt'&&D.actBy.ha.a===h4.id&&/thanh phần sang Trung thế/.test(the()),`đổi cột đang vẽ sang TRUNG THẾ: thanh phần theo, tuyến Hạ nhớ cột trước nó (4) — ${the()}`);
+   $('#b-undo').click();ok(byId(h5.id).cap==='ha'&&DB.che==='ha'&&!!$('[data-che="ha"].on')&&D.active===h5.id,'Hoàn tác đổi cấp: cột về hạ, thanh phần về Hạ áp (cột chấm tiếp không thành trung thế)');
+   capDoi(byId(h5.id));ok(DB.che==='tt','đổi lại: Trung thế');denId=null;
+   /* bản vẽ cũ chưa nhớ */
+   delete D.actBy;D.active=h4.id;datChe('ha',true);datChe('tt');ok(D.active===h5.id,'bản vẽ cũ chưa nhớ: sang Trung thế lấy cột trung chấm sau cùng');
+   /* soát độc lập 17/12 (5 PHẢI SỬA + nên sửa) */
+   datChe('ha');D.active=h4.id;D.doanMoi=0;$('#toast').hidden=true;
+   moCot(t2);$('#toast [data-tn="giuche"]').click();
+   moCot(t2);ok(DB.che==='ha'&&D.active===t2.id,'sau «Giữ Hạ áp»: chạm lại đúng cột đi chung không lật sang Trung thế');
+   datChe('tt');datChe('ha');ok(D.active===t2.id,'cột đang «Giữ» vẫn nhớ khi đổi phần qua lại');
+   byId(t2.id).code='2;LT14;AC70;';const g1=cham(150);
+   ok(g1.cap==='ha'&&!/LT14|AC70/.test(g1.code)&&noi(t2,g1),`cột hạ vẽ tiếp từ cột đi chung: nối dây, không chép LT14 / AC70 của trung thế («${g1.code}»)`);
+   D.active=h4.id;moCot(t1);ok(DB.che==='tt','chạm cột trung 1: sang Trung thế');moCot(t3);
+   $('#toast [data-tn="giuche"]').click();ok(DB.che==='tt'&&D.active===t3.id&&/Đã chọn cột khác/.test(the()),'nút «Giữ» cũ sau khi đã chạm cột khác: không kéo cột vẽ tiếp về cột cũ, báo chạm lại');
+   const t4=cham(95);ok(noi(t3,t4)&&DB.che==='tt','chấm cột trung 4 nối từ trung 3');
+   moCot(h3);ok(DB.che==='ha','chạm cột hạ 3: sang Hạ áp');
+   $('#b-undo').click();{const a=activeP();ok(!byId(t4.id)&&DB.che==='ha'&&!!a&&phanCua(a)==='ha','↶ sau khi chạm cột hạ: bỏ trung 4, cột vẽ tiếp là cột hạ (trước: còn trung 3 → cột hạ sau nối chéo, chép AC70)')}
+   D.active=h4.id;const h6=cham(180);capDoi(byId(h6.id));ok(DB.che==='tt','đổi cấp cột 6 sang trung: thanh Trung thế');
+   datChe('cs');$('#b-undo').click();
+   ok(byId(h6.id).cap==='ha'&&DB.che==='cs'&&document.body.dataset.che==='cs'&&tool==='den','đổi cấp → bấm Chiếu sáng → ↶: cột về hạ, thanh vẫn Chiếu sáng + công cụ đèn (không nửa vời)');
+   datChe('tt');(D.actBy||(D.actBy={})).ha={a:h4.id,dm:0,m:null};D.giu=null;openSheet(byId(t2.id));
+   apGiong('sang hạ áp');ok(DB.che==='ha'&&D.active===h4.id,'nói «sang hạ áp» khi đang sửa cột trung: cột vẽ tiếp lấy cột hạ đã nhớ (trước: giữ cột trung → nối chéo)');finishSheet();
+   moCot(byId(h1.id));$('#toast').innerHTML='';$('#toast').hidden=true;{let lt=true,n=0;
+    for(let i=0;i<8;i++){denSang(1,()=>true,veCot);const q=byId(denId),c=q&&phanCua(q);if(c==='tt')n++;lt=lt&&!$('#toast [data-tn="giuche"]')&&(!(c==='tt'||c==='ha')||c===DB.che)}
+    ok(lt&&n>0,`lướt ◂▸ qua cột hai phần (${n} cột trung): thanh phần theo cột đang xem, không bật dòng báo «Giữ» mỗi bước`)}
+   dongDen();{const d2=newD('t58b');d2.poles=[{id:'k58',x:0,y:0,shape:'tron',code:'1;',cap:'ha',from:null,t:1}];d2.active='k58';DB.ds[d2.id]=d2;moi.push(d2.id);
+    datChe('tt',true);switchTo(d2);ok(D.active===null,'mở bản vẽ có cột vẽ tiếp là cột hạ khi thanh đang Trung thế: cột trung sau không nối từ cột hạ')}
+   ok(BAN_APP==='kstuyen-82'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-82, sw.js cùng số phiên');
+  }catch(e){ok(false,'58. lỗi: '+(e&&e.stack||e))}
+  finally{for(const k of moi)delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;cheGiu=null;
+   for(const [k,v] of [['cotBut',cb0],['dayBut',db0],['ttBut',tt0],['moiBut',mb0]])if(v===undefined)delete DB[k];else DB[k]=v;
+   editId=null;denId=null;datChe(che0||'ha',true);boTriDat(bt58||'ba',true);closePanel();dongDen();$('#toast').hidden=true;title();saveNow();draw()}});
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 const xongHet=()=>{if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0)};

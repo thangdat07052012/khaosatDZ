@@ -1,5 +1,5 @@
 // Đổi PHIEN mỗi lần cập nhật app để máy tải bản mới.
-const PHIEN = 'kstuyen-81';
+const PHIEN = 'kstuyen-82';
 // Bản 80: ma/dmvt.json = mã + tên vật tư theo Danh_muc_vat_tu_chung.xlsx (không giá) cho bảng Xà, Vật tư khác — cất sẵn để dùng không mạng.
 const FILES = ['./', './index.html', './xlsx.full.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './xa/38.json', './ma/dmvt.json'];
 
