@@ -637,7 +637,7 @@ function doiVX(code){
 function napPoles(ps){let n=0;for(const p of ps||[]){const c=doiVX(p.code);if(c!==p.code){p.code=c;n++}for(const k of ['X_VN2000','Y_VN2000','X_VN2000_goc','Y_VN2000_goc','hieuChinhTheoMoc','chatLuongGPS'])delete p[k]}return n}
 let saveT=null;
 /* lưu không được (bộ nhớ đầy): băng đỏ đứng yên trên màn + tự tải bản sao lưu MỘT lần; lần lưu sau được thì băng tự tắt */
-let luuLoi=false;
+let luuLoi=false,luuLoiN=0,luuLoiId=null;   /* bản 83 (S1-13): số lần sửa từ lần tự tải bản sao gần nhất, bản vẽ của lần đó */
 function baoLuuLoi(bat){let el=document.getElementById('luu-loi');
   if(!bat){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='luu-loi';
@@ -654,7 +654,10 @@ function saveNow(){clearTimeout(saveT);saveT=null;clearTimeout(luuDayT);luuDayT=
   hoaCuaSo();   /* bản 83: cửa sổ khác đã ghi thì hoà vào trước, không ghi đè */
   const rv=DB.revs,lt=DB.luuT;
   try{DB.revs=[...hoaRevs(DB),uid()].slice(-40);DB.luuT=Date.now();const s=JSON.stringify(DB);localStorage.setItem(LSK,s);GOC=KHO_DA=s;luuCho=false;try{localStorage.removeItem(LSN);NK_DA=null}catch(_){}if(luuLoi){luuLoi=false;baoLuuLoi(false)}}
-  catch(e){if(rv===undefined)delete DB.revs;else DB.revs=rv;if(lt===undefined)delete DB.luuT;else DB.luuT=lt;if(!luuLoi){luuLoi=true;try{baoLuuLoi(true);saoLuuHet()}catch(_){}}return}
+  catch(e){if(rv===undefined)delete DB.revs;else DB.revs=rv;if(lt===undefined)delete DB.luuT;else DB.luuT=lt;const dd=TONG?TONG.D0:D,id=dd?dd.id:null;
+    if(!luuLoi||++luuLoiN>=10||id!==luuLoiId){const dau=!luuLoi;luuLoi=true;luuLoiN=0;luuLoiId=id;try{if(dau)baoLuuLoi(true);saoLuuHet()}catch(_){}}   /* lặp lại sau mỗi 10 lần sửa hoặc khi đổi bản vẽ, trước chỉ tải đúng một lần */
+    if(dd)try{const cf={};for(const k in DB)if(k!=='ds')cf[k]=DB[k];const n=JSON.stringify({t:Date.now(),id:dd.id,d:dd,cf});localStorage.setItem(LSN,n);NK_DA=n}catch(_){}   /* cả kho không ghi được thì bản vẽ đang mở vẫn vào nhật ký nhỏ */
+    return}
 }   /* bản 77: lưu bản vẽ KHÔNG còn tự lấy cột vào Maps tổng (khoá Maps tổng) */
 function luuNhanh(){clearTimeout(saveT);saveT=null;if(chanGhi)return;
   if(!D||luuLoi){saveNow();return}
@@ -5621,17 +5624,20 @@ async function xuatXlsx(){
     [],['Ghi chú: dX = X thật − X GPS, dY = Y thật − Y GPS. Cột GPS dùng mốc trong 1 km và 60 phút quanh giờ đo; nhiều mốc thì nội suy nghịch đảo bình phương khoảng cách gộp (1 km ≈ 60 phút).']]);
   ws3['!cols']=[10,18,12,12,10,14,14,14,14,9,9,9,8].map(w=>({wch:w}));
   /* tổng hợp khối lượng dễ đọc (22/11): cột theo loại × hiện trạng / nhổ bỏ; dây theo loại × mét hiện trạng / thu hồi (mét = khoảng cột ghi ở cột phía sau) */
+  const kTrong=[];   /* bản 83 (S1-04): khoảng có dây mà không ghi số: hai cột có GPS thì lấy theo toạ độ (cột riêng), không thì nêu tên cột, không im lặng bỏ */
   const KC={},KD={},cong=(T,k,i,v)=>{(T[k]=T[k]||[0,0,0])[i]+=v};
   for(const p of D.poles){const r=parse(p.code);if(p.shape==='tba'||p.le)continue;cong(KC,(r.cotHT[0]||'(chưa ghi loại)')+(isDoi(p,r)?' (đôi)':''),p.moi?2:r.cotTT[0]==='Nhổ bỏ'?1:0,1);
-    const m=+String(r.kc).replace(',','.')||0;for(const w of dayNet(r))if(m&&p.from&&byId(p.from)&&hasEdge(p.id,p.from))cong(KD,w.dy||'(chưa ghi loại)',w.th?1:0,m)}   /* bản 83 (R1-08): cột nhiều dây tính ĐỦ từng dây, trước chỉ dây đầu */
+    let m=+String(r.kc).replace(',','.')||0,ks=false;const q=p.from&&byId(p.from);
+    if(!m&&q&&hasEdge(p.id,p.from)&&r.dayHT.length){if(p.lat!=null&&q.lat!=null){m=Math.hypot(p.x-q.x,p.y-q.y);ks=true}else kTrong.push(r.so||'?')}
+    for(const w of dayNet(r))if(m&&p.from&&byId(p.from)&&hasEdge(p.id,p.from)){cong(KD,w.dy||'(chưa ghi loại)',w.th?1:0,m);if(ks)cong(KD,w.dy||'(chưa ghi loại)',2,m)}}   /* bản 83 (R1-08): cột nhiều dây tính ĐỦ từng dây, trước chỉ dây đầu */
   const xs=T=>Object.entries(T).sort((a,b)=>a[0].localeCompare(b[0],'vi'));
   const wsK=XLSX.utils.aoa_to_sheet([[`TỔNG HỢP KHỐI LƯỢNG KHẢO SÁT: ${D.ten}`],[],['CỘT','Loại cột','Hiện trạng giữ lại','Nhổ bỏ','Làm mới','Tổng'],
     ...xs(KC).map(([k,[g,b,m]],i)=>[i+1,k,g-0||'',b||'',m||'',g+b+m]),['','Cộng',...[0,1,2].map(j=>xs(KC).reduce((s,x)=>s+x[1][j],0)),D.poles.filter(p=>p.shape!=='tba'&&!p.le).length],
     ...(D.poles.some(p=>p.le)?[['','Cột HT ngoài tuyến (lưu ý, không tính khối lượng): '+sorted().filter(p=>p.le).map(p=>parse(p.code).so).join(', ')]]:[]),[],
-    ['DÂY','Loại dây','Hiện trạng giữ lại (m)','Thu hồi (m)','Tổng (m)'],
-    ...xs(KD).map(([k,[g,b]],i)=>[i+1,k,+g.toFixed(1)||'',+b.toFixed(1)||'',+(g+b).toFixed(1)]),
-    [],['','TBA',D.poles.filter(p=>p.shape==='tba').length],[],
-    ['','Ghi chú','Mét dây = khoảng cột ghi ở cột phía sau, chỉ tính khoảng có dây nối (cột đầu đoạn và đoạn "Không dây" không tính). Cột đôi tách dòng riêng. Bản vẽ DXF cùng lần xuất có layer chuẩn LispcadZP: KEDUONGDAY đối chiếu được số này.'+(D.poles.some(p=>parse(p.code).dayHT.length>1)?' Cột nhiều dây: bảng này tính mét từng dây; DXF gộp các dây cùng trạng thái vào một nét nên KEDUONGDAY ra ít hơn.':'')]]);
+    ['DÂY','Loại dây','Hiện trạng giữ lại (m)','Thu hồi (m)','Tổng (m)','Trong đó theo GPS (m)'],
+    ...xs(KD).map(([k,[g,b,t]],i)=>[i+1,k,+g.toFixed(1)||'',+b.toFixed(1)||'',+(g+b).toFixed(1),+t.toFixed(1)||'']),
+    [],...(kTrong.length?[['',`⚑ ${kTrong.length} khoảng có dây CHƯA CÓ SỐ, chưa cộng vào trên: khoảng trước cột ${kTrong.join(', ')} — ghi khoảng cột rồi xuất lại`]]:[]),['','TBA',D.poles.filter(p=>p.shape==='tba').length],[],
+    ['','Ghi chú','Mét dây = khoảng cột ghi ở cột phía sau, chỉ tính khoảng có dây nối (cột đầu đoạn và đoạn "Không dây" không tính). Khoảng không ghi số mà hai cột có GPS thì lấy theo toạ độ, nêu ở cột «Trong đó theo GPS». Cột đôi tách dòng riêng. Bản vẽ DXF cùng lần xuất có layer chuẩn LispcadZP: KEDUONGDAY đối chiếu được số này.'+(D.poles.some(p=>parse(p.code).dayHT.length>1)?' Cột nhiều dây: bảng này tính mét từng dây; DXF gộp các dây cùng trạng thái vào một nét nên KEDUONGDAY ra ít hơn.':'')]]);
   wsK['!cols']=[6,22,18,12,10,10].map(w=>({wch:w}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,wsK,'Khoi luong');XLSX.utils.book_append_sheet(wb,ws,'Bang ke');XLSX.utils.book_append_sheet(wb,ws2,'Toa do');if((D.mocDo||[]).length)XLSX.utils.book_append_sheet(wb,ws3,'Moc hieu chinh');
   /* bản 81: xà + vật tư khác theo MÃ DMVT (chỉ khi bản vẽ có) — nạp thẳng bảng kê, không nhập lại */
@@ -7191,6 +7197,7 @@ $('#toast').addEventListener('click',e=>{const b=e.target.closest('[data-tn]');i
     if(!p||D.active!==p.id){toast('Đã chọn cột khác — chạm lại cột đi chung rồi bấm Giữ');return}cheNhe(g.c);D.giu=p.id;save();draw();
     toast(`${pTen(g.c)}: vẽ tiếp từ cột ${p?parse(p.code).so||'đang chọn':'đang chọn'} (đi chung cột)`)}   /* bản 82 */
   else if(b.dataset.tn==='doanmoi'){$('#toast').hidden=true;if(DB.che==='cs')return;dongDen();finishSheet();D.active=null;D.doanMoi=1;save();draw();toast(doanBao())}
+  else if(b.dataset.tn==='banmoi'){$('#toast').hidden=true;saveNow();if(luuLoi)toast('Bộ nhớ máy đang đầy — tải lại sẽ mất cột vừa chấm. Xoá bớt bản vẽ cũ trước');else taiLai()}   /* bản 83 */
   else if(b.dataset.tn==='nhap'){$('#toast').hidden=true;nhapThem()}
   else if(/^anh-(esri|ggt)$/.test(b.dataset.tn)){$('#toast').hidden=true;const m=b.dataset.tn.slice(4);anhDoi(m);toast('Ảnh nền: '+(m==='esri'?'Esri':'Google'))}});   /* bản 73 */   /* bản 69.1: «🗺 Maps tổng» trong lời báo máy không có GPS */
 async function keepAwake(){try{if('wakeLock' in navigator&&!document.hidden)await navigator.wakeLock.request('screen')}catch(e){}}
@@ -7207,12 +7214,15 @@ moTheoLink();
 var banMoi=false,swDk=null;
 /* BAN_APP phải trùng PHIEN trong sw.js (test mục 15 canh). Lần đầu mở bản mới → báo một lần để biết máy đã lên bản mới ⚑ */
 try{const cu=localStorage.getItem('kstuyen_ban');if(cu!==BAN_APP){localStorage.setItem('kstuyen_ban',BAN_APP);setTimeout(()=>toast('⟳ App đã lên bản '+BAN_APP),800)}}catch(e){}
-function rong(){return !editId&&!gpsM&&rsheet.hidden&&panel.hidden}
+/* bản 83 (S1-14): rỗi = không bảng nào mở, không chữ nháp, bộ nhớ không đầy và 60 giây không chạm; trước chỉ xét 4 điều nên đang chấm cột cũng tải lại */
+var chamCuoi=Date.now();for(const k of ['pointerdown','keydown','input'])document.addEventListener(k,()=>{chamCuoi=Date.now()},{capture:true,passive:true});
+function rong(){return !editId&&!gpsM&&!luuLoi&&!Object.keys(NHAP).length&&Date.now()-chamCuoi>=6e4&&[...document.querySelectorAll('.sheet,#panel,#tn')].every(e=>e.hidden)}
 function taiLai(){try{saveNow()}catch(e){}location.reload()}
 if('serviceWorker' in navigator&&location.protocol==='https:'){const coSan=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(r=>{swDk=r}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!coSan||banMoi)return;banMoi=true;
-    if(rong())taiLai();else toast('⟳ Có bản app mới — xong việc đang làm là app tự tải lại')});
+    if(rong())taiLai();else baoNut('⟳ Có bản app mới — để yên máy 1 phút là app tự tải lại',[['banmoi','Tải lại ngay']])});
+  setInterval(()=>{if(banMoi&&!document.hidden&&rong())taiLai()},15000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(swDk)swDk.update().catch(()=>{});if(banMoi&&rong())taiLai()})}
 /* bản 48: xin trình duyệt giữ dữ liệu lâu dài (không tự xoá khi máy thiếu chỗ); dữ liệu cũ hỏng thì báo đã cất ở đâu */
 try{const S=navigator.storage;if(S&&S.persist)S.persisted().then(p=>p||S.persist()).catch(()=>{})}catch(e){}

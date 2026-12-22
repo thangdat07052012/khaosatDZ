@@ -562,7 +562,7 @@ console.log('19. Bản 48: xoá nhầm cột, mét dây «Không dây», lưu tr
  ok(!/addAll\(FILES\)/.test(sw)&&/FILES\.map\(/.test(sw)&&/cache: 'reload'/.test(sw),'sw.js cất TỪNG file (không addAll tất-cả-hoặc-không), hỏi thẳng máy chủ');
  ok(/f === '\.\/index\.html'\) throw err/.test(sw),'sw.js: trang chính không tải được thì cài hỏng → máy giữ bản cũ; file phụ lỗi chỉ bỏ qua');
  ok(/text\/html/.test(sw)&&/t\.includes\('const BAN_APP='\)/.test(sw)&&!/if \(r\.ok\) \{ const copy/.test(sw),'sw.js chỉ cất trang chính khi đúng trang app (có BAN_APP), không cất trang đăng nhập wifi');
- ok(/cong\(KD,/.test(html)&&/p\.from&&byId\(p\.from\)&&hasEdge\(p\.id,p\.from\)\)cong\(KD,/.test(html),'Excel «Khoi luong»: mét dây chỉ cộng khoảng CÓ dây nối (đoạn «Không dây» không tính)');
+ ok(/cong\(KD,/.test(html)&&/p\.from&&byId\(p\.from\)&&hasEdge\(p\.id,p\.from\)\)\{?cong\(KD,/.test(html),'Excel «Khoi luong»: mét dây chỉ cộng khoảng CÓ dây nối (đoạn «Không dây» không tính)');
  ok(/function persistView\(\)\{[^\n]*setTimeout\(luuView/.test(html)&&!/function persistView\(\)\{[^\n]*save\(\)/.test(html),'kéo / phóng: cất khung nhìn ở khoá riêng, không ghi lại cả kho, không đổi giờ sửa');
  ok(/_hong_/.test(html)&&/chanGhi=true/.test(html)&&/function saveNow\(\)\{[^\n]*if\(chanGhi\)return/.test(html),'dữ liệu hỏng: cất bản hỏng trước, cất không được thì chặn ghi tới khi đã tải bản hỏng về máy');
  ok(/storage[^\n]*persist\(\)/.test(html),'xin trình duyệt giữ dữ liệu lâu dài (navigator.storage.persist)');
@@ -3571,6 +3571,62 @@ if(coBT&&typeof gop==='function')CHO40=(CHO40||Promise.resolve()).then(async()=>
   }finally{for(const k of Object.keys(DB.ds))if(!co.has(k))delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;if(cb0===undefined)delete DB.cotBut;else DB.cotBut=cb0;
    editId=null;denId=null;datChe(che0||'ha',true);boTriDat(bt59||'ba',true);closePanel();dongDen();$('#toast').hidden=true;title();
    localStorage.removeItem(LSK);localStorage.removeItem(LSK+'_nhanh');saveNow();draw()}});   /* bỏ kho trước khi ghi: khối này tự giả lập cửa sổ kia, không để lại gì */
+/* 60. kstuyen-83, đợt 2 (soát toàn chuỗi 22/12: S1-04, S1-13, S1-14, S1-15, S1-21) */
+if(coBT&&typeof document!=='undefined')CHO40=(CHO40||Promise.resolve()).then(async()=>{console.log('\n60. kstuyen-83: mét dây khoảng không ghi số, bộ nhớ đầy, tự tải lại, cập nhật lúc sóng yếu');
+  const D0=D,V0=V,cur0=DB.cur,che0=DB.che,co=new Set(Object.keys(DB.ds)),LA=19.8,LO=105.7,KX=111320*Math.cos(LA*Math.PI/180);
+  const khoi=async(t,f)=>{try{await f()}catch(e){ok(false,t+': lỗi '+(e&&e.message||e))}};
+  const cot=(i,code,gps)=>({id:'k60'+i,x:35*i,y:0,shape:'tron',code,from:i?'k60'+(i-1):null,t:1,...(gps===false?{}:{lat:LA,lon:LO+35*i/KX,acc:3})});
+  const ve=(id,poles)=>({id,ten:id,ngay:'22/12/2026',poles,edges:poles.slice(1).map((p,i)=>[poles[i].id,p.id]),roads:[],mocs:[],mocDo:[],geo:{lat0:LA,lon0:LO,x0:0,y0:0},active:null,view:null,capNhat:1000});
+  const mo=d=>{DB.ds[d.id]=d;D=d;DB.cur=d.id};
+  try{
+  await khoi('S1-04',async()=>{const bang=async()=>{const g0=giao;let bl=null;giao=b=>{bl=b};try{await xuatXlsx()}finally{giao=g0}
+      const a=XLSX.utils.sheet_to_json(XLSX.read(new Uint8Array(await bl.arrayBuffer()),{type:'array'}).Sheets['Khoi luong'],{header:1}),i=a.findIndex(r=>r[0]==='DÂY'),o=[];
+      for(let j=i+1;a[j]&&a[j].length;j++)o.push([1,2,3,4,5].map(c=>a[j][c]||0).join('/'));return o.join(' ')+(a.map(r=>String(r[1]||'')).find(x=>/CHƯA CÓ SỐ/.test(x))||'')};
+    /* 4 cột cách 35 m. Tay: 4x95 = 35 ghi + 35 theo GPS + 35 ghi = 105 (35 theo GPS); 4x50 chỉ khoảng cuối 35 */
+    mo(ve('t60a',[cot(0,'1;LT8,5;'),cot(1,'2;LT8,5;ABC4x95;35m;'),cot(2,'3;LT8,5;ABC4x95;'),cot(3,'4;LT8,5;ABC4x95;ABC4x50;35m;')]));
+    const a=await bang();ok(a==='ABC4x50/35/0/35/0 ABC4x95/105/0/105/35','Excel: khoảng không ghi số lấy theo GPS, nêu riêng 35 m ('+a+')');
+    mo(ve('t60b',[cot(0,'1;LT8,5;'),cot(1,'2;LT8,5;ABC4x95;35m;'),cot(2,'3;LT8,5;ABC4x95;',false),cot(3,'4;LT8,5;ABC4x95;35m;')]));
+    const b=await bang();ok(/^ABC4x95\/70\/0\/70\/0⚑ 1 khoảng có dây CHƯA CÓ SỐ.*khoảng trước cột 3 /.test(b),'Excel: cột vẽ tay không ghi khoảng → nêu tên cột, không im lặng ('+b+')')});
+  await khoi('S1-13',async()=>{const st0=Storage.prototype.setItem,sl0=saoLuuHet,tk=ve('t60c',[cot(0,'1;LT8,5;')]);let n=0;mo(tk);saveNow();
+    try{saoLuuHet=()=>{n++};Storage.prototype.setItem=function(k,v){if(k===LSK)throw new Error('QuotaExceededError');return st0.call(this,k,v)};
+      D.poles.push(cot(1,'2;LT8,5;ABC4x95;35m;'));D.capNhat=Date.now()+1;saveNow();const j=()=>{const x=JSON.parse(localStorage.getItem(LSK+'_nhanh')||'null');return x&&x.id==='t60c'?x.d.poles.length:0};
+      ok(luuLoi&&n===1&&j()===2,`bộ nhớ đầy: cột vừa chấm vẫn vào nhật ký nhỏ (${j()} / 2 cột, tải bản sao ${n} lần)`);
+      D.poles.push(cot(2,'3;LT8,5;ABC4x95;35m;'));D.capNhat=Date.now()+2;for(let i=0;i<10;i++)luuNhanh();ok(n===2&&j()===3,`sửa tiếp 10 lần: tải bản sao lần nữa (${n} lần), nhật ký đủ 3 cột (${j()})`);
+      const db2=JSON.parse(localStorage.getItem(LSK)),r=nhatKyAp(db2,JSON.parse(localStorage.getItem(LSK+'_nhanh')));ok(r.ve&&db2.ds.t60c.poles.length===3,'mở lại app: áp nhật ký, đủ 3 cột');
+      chamCuoi=Date.now()-61e3;ok(rong()===false,'bộ nhớ đầy thì không tự tải lại (tải lại là mất cột)')
+    }finally{Storage.prototype.setItem=st0;saoLuuHet=sl0}
+    saveNow();ok(!luuLoi&&localStorage.getItem(LSK+'_nhanh')===null&&JSON.parse(localStorage.getItem(LSK)).ds.t60c.poles.length===3&&!document.getElementById('luu-loi'),'hết đầy: ghi cả kho, bỏ nhật ký, tắt băng đỏ')});
+  await khoi('S1-14',async()=>{const lau=()=>{chamCuoi=Date.now()-61e3};closePanel();dongDen();editId=null;for(const e of document.querySelectorAll('.sheet,#panel,#tn'))e.hidden=true;for(const k in NHAP)delete NHAP[k];
+    lau();ok(rong()===true,'rỗi: không bảng nào mở, 60 giây không chạm');
+    document.dispatchEvent(new Event('pointerdown'));ok(rong()===false,'vừa chạm màn hình: chưa rỗi');
+    lau();qsheet.hidden=false;const a=rong();qsheet.hidden=true;dsheet.hidden=false;const b=rong();dsheet.hidden=true;$('#tn').hidden=false;const c=rong();$('#tn').hidden=true;
+    ok(!a&&!b&&!c,'đang mở bảng cột vừa chấm / bảng đèn / ô tên cột: chưa rỗi');
+    nhapGhi('gc','k600','đang gõ dở');const d=rong();nhapGhi('gc','k600','');ok(!d&&rong(),'còn chữ nháp: chưa rỗi')});
+  await khoi('S1-15',async()=>{const ma=require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),kho=new Map(),ch=r=>typeof r==='string'?new URL(r,document.baseURI).href:r.url;
+    const mk=t=>{if(!kho.has(t))kho.set(t,new Map());const m=kho.get(t);return {put:async(k,r)=>{m.set(ch(k),r)},match:async k=>{const r=m.get(ch(k));return r&&r.clone()}}};
+    const caches={open:async t=>mk(t),keys:async()=>[...kho.keys()],delete:async t=>kho.delete(t),match:async k=>{for(const t of [...kho.keys()]){const r=await mk(t).match(k);if(r)return r}}};
+    const nghe={},self={addEventListener:(k,f)=>{nghe[k]=f},skipWaiting(){},clients:{claim(){}}};let mang=async()=>{throw new Error('mất mạng')};
+    const cho=(ms,v)=>new Promise(r=>window.setTimeout(r,ms,v));
+    new Function('self','caches','fetch','console','setTimeout',ma)(self,caches,(...a)=>mang(...a),{warn(){}},(f,ms,...a)=>window.setTimeout(f,ms/100,...a));
+    const goi=async(k,e)=>{const w=[];let tra;nghe[k]({waitUntil:p=>w.push(p),respondWith:p=>{tra=p},...e});const r=tra&&await Promise.race([tra.catch(()=>null),cho(600,'TREO')]);await Promise.race([Promise.all(w).catch(()=>null),cho(600)]);return r};
+    const goc=new URL(document.baseURI).pathname.replace(/[^/]*$/,''),ten=r=>'./'+new URL(ch(r)).pathname.slice(goc.length);
+    const PH=ma.match(/const PHIEN = '([^']+)'/)[1],tl=(f,b)=>new Response(b+' '+f,{headers:{'content-type':/html$|\/$/.test(f)?'text/html':/json/.test(f)?'application/json':'text/plain'}});
+    const doc=async f=>{const r=await mk(PH).match(f);return r?await r.text():'THIẾU'};
+    /* máy đang có bản 82 đủ file; cập nhật lúc sóng yếu: dmvt.json lỗi, xlsx trả trang đăng nhập wifi */
+    for(const f of ['./index.html','./xlsx.full.min.js','./ma/dmvt.json','./xa/38.json'])await mk('kstuyen-82').put(f,tl(f,'cũ'));
+    mang=async q=>{const f=ten(q);if(/dmvt/.test(f))throw new Error('đứt');if(/xlsx/.test(f))return new Response('<html>đăng nhập',{headers:{'content-type':'text/html'}});return tl(f,'mới')};
+    await goi('install',{});await goi('activate',{});
+    const a=[await doc('./index.html'),await doc('./ma/dmvt.json'),await doc('./xlsx.full.min.js'),await doc('./xa/38.json')];
+    ok(!kho.has('kstuyen-82')&&/^mới/.test(a[0])&&/^cũ/.test(a[1])&&/^cũ/.test(a[2])&&/^mới/.test(a[3]),'cập nhật lúc sóng yếu: hai file tải hỏng giữ bản cũ, không để thiếu ('+a.join(' | ').slice(0,120)+')');
+    /* mở lại khi có mạng: tải bù đúng hai file ấy */
+    const xin=[];mang=async q=>{const f=ten(q);xin.push(f);return f==='./'?new Response("const BAN_APP='x' mới",{headers:{'content-type':'text/html'}}):tl(f,'mới')};
+    const nav={method:'GET',mode:'navigate',url:new URL('./',document.baseURI).href};await goi('fetch',{request:nav});
+    const b=[await doc('./ma/dmvt.json'),await doc('./xlsx.full.min.js')];ok(b.every(x=>/^mới/.test(x))&&xin.length===3,'có mạng lại: mở app là tải bù đúng hai file ('+xin.join(' ')+')');
+    /* sóng yếu: mạng không trả lời */
+    mang=()=>new Promise(()=>{});const r=await goi('fetch',{request:nav});ok(r&&r!=='TREO'&&/mới/.test(await r.text()),'mạng treo: quá 3 giây thì mở bằng bản đã lưu');
+    mang=async()=>{throw new Error('mất mạng')};const r2=await goi('fetch',{request:nav});ok(r2&&r2!=='TREO'&&/mới/.test(await r2.text()),'mất mạng hẳn: vẫn mở bằng bản đã lưu')});
+  }finally{for(const k of Object.keys(DB.ds))if(!co.has(k))delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;editId=null;denId=null;datChe(che0||'ha',true);closePanel();dongDen();$('#toast').hidden=true;title();
+   localStorage.removeItem(LSK);localStorage.removeItem(LSK+'_nhanh');saveNow();draw()}});
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 const xongHet=()=>{if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0)};
