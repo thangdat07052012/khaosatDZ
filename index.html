@@ -5675,10 +5675,10 @@ function dayNet(r){const H=r.dayHT,T=r.dayTT;if(H.length<2)return [{dy:H[0]||'',
 const dayHaiNet=p=>{const w=dayNet(parse(p.code));return w.some(x=>x.th)&&w.some(x=>!x.th)};
 /* khoảng dây (cạnh) → cấp + trạng thái theo cột phía sau (cột có «from» là cột kia). Bản 83 (sổ S1-05, S1-06 + soát R1-02): cột ĐÃ ghi cấp (p.cap) thì theo cấp —
    dây AC trên cột Hạ = 0,4 kV; cột Trung chưa ghi dây = 22 kV; ABC / AV / VX luôn 0,4 kV; cột trước khác cấp (đi chung cột) thì không mượn dây của nó.
-   Cột chưa ghi cấp thì như cũ: ⚑ dây AC… = 22 kV; cột có đèn / cột CS mà dây không phải ABC = chiếu sáng;
+   Cột chưa ghi cấp: ⚑ dây AC… = 22 kV, riêng cột đèn / cột CS dưới LT14 = dây trần 0,4 kV (Đông Quang: 25 / 33 cột AC70 có đèn; cùng ý edc:ht-cap-ma phía CAD); cột có đèn / cột CS mà dây khác, không phải ABC = chiếu sáng;
    còn lại 0,4 kV. Dây «Thu hồi» ở cột sau = _Thu_hoi; cột sau vừa giữ vừa thu hồi (dayHaiNet) = HAI nét trùng chỗ, mỗi nét lấy cấp theo dây đầu của trạng thái đó. Gom các cạnh liền nhau cùng layer thành chuỗi (mỗi chuỗi một polyline) */
 function zpDay(d=D){const byId=id=>d.poles.find(p=>p.id===id),lop=e=>{const A=byId(e[0]),B=byId(e[1]);if(!A||!B)return [];const c=B.from===A.id?B:A.from===B.id?A:B,k=c===B?A:B,
-    rc=parse(c.code),rk=parse(k.code),den=x=>{const d=denDoc(x.code);return d.loai||d.hong||x.shape==='cs'},ca=(dy,x)=>x.cap==='tt'&&!/^\d*(ABC|AV|VX)/i.test(dy)?'22':x.cap==='ha'&&/^\d*AC/i.test(dy)?'04':x.cap!=='tt'&&/^AC/i.test(dy)?'22':!/^ABC/i.test(dy)&&den(x)&&x.cap!=='tt'?'CS':'04',
+    rc=parse(c.code),rk=parse(k.code),den=x=>{const d=denDoc(x.code);return d.loai||d.hong||x.shape==='cs'},ca=(dy,x)=>x.cap==='tt'&&!/^\d*(ABC|AV|VX)/i.test(dy)?'22':x.cap==='ha'&&/^\d*AC/i.test(dy)?'04':x.cap!=='tt'&&/^AC/i.test(dy)?(den(x)&&!/^\d*LT(14|16|18|20)/i.test(norm(parse(x.code).cotHT[0]||''))?'04':'22'):!/^ABC/i.test(dy)&&den(x)&&x.cap!=='tt'?'CS':'04',
       muon=c.cap&&k.cap&&c.cap!==k.cap?'':rk.dayHT[0]||'';
     const W=dayNet(rc);return [W.find(w=>!w.th),W.find(w=>w.th)].filter(Boolean).map(w=>{
       const cap=w.dy?ca(w.dy,c):den(c)&&c.cap!=='tt'?'CS':ca(muon,c.cap?c:k);   /* cột sau không ghi dây: cột đèn = CS, không thì theo dây cột trước */return `0_ZP_0-DZ_${cap}_${w.th?'Thu_hoi':'Hien_trang'}`})};
@@ -5947,7 +5947,7 @@ function showList(){
     <button class="big pri" data-a="tg-mo"><b>🗺 Maps tổng — mọi cột GPS trên máy</b><span>Một kho cột chung cả tỉnh: lọc theo xã / lượt, xuất / nạp theo vùng cho điện thoại sắp đi.</span></button>
     <div class="row"><button class="btn" data-a="saoluu">Sao lưu tất cả (bản vẽ + kho Maps tổng)</button></div>
     ${anhOHtml('sl')}
-    <label class="big pri"><b>Gộp file .json vào “${esc(D.ten)}”</b><span>Ghép đoạn người khác vẽ vào bản vẽ đang mở. Cột trùng số được coi là một cột và nối liền; có GPS thì đặt đúng vị trí. Chọn được nhiều file một lúc.</span>
+    <label class="big pri"><b>Gộp file .json vào “${esc(D.ten)}”</b><span>Ghép đoạn người khác vẽ vào bản vẽ đang mở. Có GPS thì đặt đúng chỗ, cột đo lại cùng chỗ tính là một. Không GPS thì đặt riêng bên phải, anh tự nối. Trùng số mà khác chỗ: giữ cả hai, có dấu ⚑ để đổi số. Chọn được nhiều file một lúc.</span>
       <input id="gop" type="file" accept=".json,application/json" multiple hidden></label>
     ${ds.map(d=>`<div class="card${d.id===D.id?' cur':''}"><button class="tx" data-a="open" data-id="${d.id}"><b>${esc(d.ten)}</b>
       <span>${esc(d.ngay||'')} · ${d.poles.length} cột</span></button><button class="btn danger" data-a="del" data-id="${d.id}">Xoá</button></div>`).join('')}

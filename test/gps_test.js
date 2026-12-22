@@ -2740,20 +2740,20 @@ if(typeof dxfVtCot==='function'&&typeof document!=='undefined'&&typeof switchTo=
   const cap=s=>{const l=s.split('\r\n'),o=[];for(let i=0;i+1<l.length;i+=2)o.push([l[i].trim(),l[i+1]]);return o};
   const xd=(s,ap)=>{const o=[];let ent='',cur=null;for(const [c,v] of cap(s)){if(c==='0'){ent=v;cur=null}else if(c==='1001'){cur=v===ap?{ent,ds:[]}:null;if(cur)o.push(cur)}else if(c==='1000'&&cur)cur.ds.push(v)}return o};
   try{
-   /* 1. bản vẽ cũ (5 mẫu mục 37) — bỏ XDATA mới + 2 dòng APPID mới thì giống từng byte bản 70 (9e243a2) */
+   /* 1. bản vẽ cũ (5 mẫu mục 37) — bỏ XDATA mới + 2 dòng APPID mới thì giống từng byte bản 70 (9e243a2). Bản 83: mẫu 5 đổi mốc — 3 / 57 khoảng dây AC70 trên cột đèn / CS dưới LT14 sang 0,4 kV (S1-06), còn lại y nguyên */
    const tt=await (await fetch('test/gps_test.js',{cache:'no-store'})).text();
    const i0=tt.indexOf('const mauDxf=()=>{'),i1=tt.indexOf('return [d1,d2,d3,d4,d5]};',i0)+'return [d1,d2,d3,d4,d5]};'.length;
    const mauDxf=(0,eval)('('+tt.slice(i0+'const mauDxf='.length,i1-1)+')');
    const cyrb=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
      h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
-   const GOC='wl5asb5oa0:36354 ilj24kgp9f:38814 ak0n7o1by0:30049 1vmnunzg524:33304 18zsilg8wn0:33630 svb5oseze8:35984 s5pw8a5mck:15811 1sgsyryhlin:16270 1bq5gxh2tdf:69860 15wpuvtv1:79285';
+   const GOC='wl5asb5oa0:36354 ilj24kgp9f:38814 ak0n7o1by0:30049 1vmnunzg524:33304 18zsilg8wn0:33630 svb5oseze8:35984 s5pw8a5mck:15811 1sgsyryhlin:16270 v6us2ki3zi:69472 23g63v7omq0:78881';
    const AP3='70\r\n3\r\n0\r\nAPPID\r\n2\r\nZP_KS_MA\r\n70\r\n0\r\n0\r\nAPPID\r\n2\r\nZP_KS_VT\r\n70\r\n0\r\n0\r\nAPPID\r\n2\r\nZP_KS_MOC\r\n70\r\n0\r\n',AP1='70\r\n1\r\n0\r\nAPPID\r\n2\r\nZP_KS_MA\r\n70\r\n0\r\n';
    DB.ktt=105.5;const hs=[];let ve=true,dem=true,moc=true,ap=true;
    for(const m of mauDxf())for(const th of [false,true]){const s=buildDxfTu(m,th,dxfPhu());ap=ap&&s.split(AP3).length===2;
      const goc=s.replace(/1001\r\nZP_KS_(VT|MOC)\r\n(?:1000\r\n[^\r\n]*\r\n)*/g,'').replace(AP3,AP1);hs.push(cyrb(goc)+':'+goc.length);
      const v=xd(s,'ZP_KS_VT'),mc=xd(s,'ZP_KS_MOC');ve=ve&&v.length===m.poles.length&&v.every(x=>x.ent==='INSERT'&&/^NGUON=/.test(x.ds[0]));
      dem=dem&&mc.length===m.mocs.length+(th?(m.mocDo||[]).length:0);moc=moc&&mc.every(x=>x.ent==='CIRCLE'||x.ent==='TEXT')}
-   ok(hs.join(' ')===GOC,'5 bản vẽ mẫu × 2 kiểu DXF: bỏ XDATA nguồn + 2 dòng APPID mới → giống TỪNG BYTE bản 70');
+   ok(hs.join(' ')===GOC,'5 bản vẽ mẫu × 2 kiểu DXF: bỏ XDATA nguồn + 2 dòng APPID mới → giống TỪNG BYTE bản 70 (mẫu 5: trừ 3 khoảng AC70 cột đèn, S1-06)');
    ok(ap&&ve&&dem&&moc,'mỗi cột một nhóm ZP_KS_VT trên INSERT cột, mỗi mốc một nhóm ZP_KS_MOC (CIRCLE mốc chạm / TEXT mốc đo GPS), APPID khai đủ 3');
    /* 2. bản vẽ thật: cột GPS / kéo tay / đặt theo ảnh / vẽ tay; mốc chạm trên ảnh */
    const d=newD('Thử 72');d.geo={lat0:19.84701,lon0:105.77706,x0:0,y0:0};DB.ds[d.id]=d;moi.push(d.id);switchTo(d);
@@ -3512,6 +3512,8 @@ if(coBT&&typeof gop==='function')CHO40=(CHO40||Promise.resolve()).then(async()=>
    ok(k.join('|')==='04|22|22|04|04|04',`cột đã ghi cấp: AC70 cột đèn Hạ → 04; Trung chưa ghi dây → 22; Trung AC95 → 22; Hạ ABC → 04; Hạ sau cột Trung AC70 → 04; Hạ AC70 → 04 (đo ${k.join(' ')})`);
    const c=[lop({code:'1;LT8,5;AC70;'},{code:'2;LT8,5;AC70;'}),lop({code:'1;LT8,5;'},{code:'2;LT8,5;'}),lop({code:'1;LT8,5;'},{code:'2;LT8,5;Đèn LED 100W;'})];
    ok(c.join('|')==='22|04|CS',`cột cũ chưa ghi cấp: đoán y như bản 82 (${c.join(' ')})`);
+   const n=[lop({code:'1;H7,5;AC70;Đèn LED 100W;'},{code:'2;H7,5;AC70;Đèn LED 100W;'}),lop({shape:'cs',code:'1;LT10;AC70;'},{shape:'cs',code:'2;LT10;AC70;'}),lop({code:'1;LT14;AC70;Đèn LED 100W;'},{code:'2;LT14;AC70;Đèn LED 100W;'}),lop({shape:'cs',code:'1;LT10;ABC4x25;'},{shape:'cs',code:'2;LT10;ABC4x25;'})];
+   ok(n.join('|')==='04|04|22|04',`dây AC trên cột đèn / cột CS chưa ghi cấp là dây trần 0,4 kV; cột LT14 có đèn vẫn 22 kV; ABC không đổi (đo ${n.join(' ')})`);
    const v=(o)=>dxfVtCot(cot('p','1',0,o),null),a=v({cap:'tt'}),b=v({cap:'ha'}),z=v({}),t=v({cap:'tt',shape:'tba'}),e=v({shape:'cs'}),cuoi=x=>x[x.length-1];
    ok(cuoi(a)==='CAP=TT'&&cuoi(b)==='CAP=HA'&&cuoi(e)==='CAP=CS'&&!/CAP=/.test(z.join()+t.join())&&[a,b,z,t,e].every(x=>/^NGUON=/.test(x[0])),'ZP_KS_VT: CAP ở cuối, NGUON vẫn đứng đầu; cột chưa ghi cấp và TBA không có CAP');
    ok(khoVtDoc(a).cap==='tt'&&khoVtDoc(b).cap==='ha'&&khoVtDoc(z).cap===undefined&&JSON.stringify(khoVtDoc(a.filter(x=>!/^CAP=/.test(x))))===JSON.stringify(khoVtDoc(z)),'app đọc lại CAP; DXF cũ thiếu dòng này đọc y như trước')});
