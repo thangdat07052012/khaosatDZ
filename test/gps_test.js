@@ -3534,6 +3534,38 @@ if(coBT&&typeof gop==='function')CHO40=(CHO40||Promise.resolve()).then(async()=>
    const r=parse(L[0]);ok(pair(r.dayHT,r.dayTT)==='ABC4x95 + ABC4x50 → — + Thu hồi'&&khoMaCot({so:'5',loai:'LT8,5',day:pair(r.dayHT,r.dayTT)},dxfPhu())===L[0],'bảng ghi rõ mã thay thuộc dây nào; Maps tổng dựng lại đúng mã cột');
    openSheet(byId('y1'));goSlot('day');$('#opts [data-o="ABC4x95"]').click();const c1=byId('y1').code;$('#opts [data-o="ABC4x95"]').click();finishSheet();
    ok(c1==='5;LT8,5;ABC4x50>Thu hồi;H2:1;',`Ô nhập: bỏ dây 4x95 → 4x50 vẫn là dây thu hồi («${c1}»)`)});
+  /* ---------- R1-08: cột nhiều dây khác trạng thái → mỗi trạng thái một nét ---------- */
+  await khoi('hai dây hai nét',async()=>{
+   /* tuyến 4 cột x = 0, 35, 75, 120; ma = mã dây của từng cột */
+   const X=[0,35,75,120],tuyen=(ma,o)=>ve('t59n',ma.map((m,i)=>cot('n'+(i+1),String(i+1),X[i],{code:`${i+1};LT8,5;${i?X[i]-X[i-1]+'m;':''}${m}`,cap:'ha',...o}))),
+    net=(ma,o)=>zpDay(tuyen(ma,o)).map(z=>z.ly.replace('0_ZP_0-DZ_','')+':'+z.ids.map(x=>x.slice(1)).join('-')).join(' | '),D1='ABC4x95;',GT='ABC4x95;ABC4x50>Thu hồi;',H='04_Hien_trang:',T='04_Thu_hoi:';
+   const so1=(ma,dung,ten,o)=>{const k=net(ma,o);ok(k===dung,`${ten}: ${k}${k===dung?'':' — đúng phải là '+dung}`)};
+   so1([D1,GT,GT,D1],H+'1-2-3-4 | '+T+'1-2-3','«ABC4x95;ABC4x50>Thu hồi» ở cột 2, 3: nét hiện trạng liền cả tuyến + nét thu hồi 1-2-3');
+   so1([D1,'ABC4x95>Thu hồi;ABC4x50;',D1,D1],H+'1-2-3-4 | '+T+'1-2','nút Thu hồi ghi vào dây đầu «ABC4x95>Thu hồi;ABC4x50»: vẫn đủ hai nét');
+   so1([D1,'ABC4x95;ABC4x50>ABC4x120;',D1,D1],H+'1-2-3-4 | '+T+'1-2','thay một trong hai dây: dây cũ thành nét thu hồi');
+   so1([D1,'ABC4x95>ABC4x120;ABC4x50>Thu hồi;',D1,D1],T+'1-2 | '+H+'2-3-4','một dây thay, một dây thu hồi: cả hai dây cũ cùng tháo → một nét thu hồi');
+   so1([D1,'ABC4x95>Thu hồi;ABC4x50>Thu hồi;',D1,D1],T+'1-2 | '+H+'2-3-4','cả hai dây cùng thu hồi: một nét thu hồi, y như bản 82');
+   so1([D1,'ABC4x95;ABC4x50;',D1,D1],H+'1-2-3-4','hai dây cùng giữ: một nét, y như bản 82');
+   so1([D1,'ABC4x50>ABC4x95;','ABC4x70>ABC4x95;ABC4x50>ABC4x95;',D1],H+'1-2-3-4','thay hết dây (một hoặc hai dây): vẫn nét hiện trạng, y như bản 82');
+   so1([D1,'ABC4x95>Thu hồi;ABC4x70;ABC4x50>Thu hồi;',D1,D1],H+'1-2-3-4 | '+T+'1-2','ba dây, hai dây thu hồi: hai nét, không phải ba');
+   so1([D1,'ABC4x95>Thu hồi;',GT,D1],H+'2-3-4 | '+T+'1-2-3','khoảng chỉ có dây thu hồi đứng trước: nét hiện trạng vẫn ghi trước trong file');
+   so1(['AC70;','AC70;ABC4x50>Thu hồi;','AC70;','AC70;'],'22_Hien_trang:1-2-3-4 | 04_Thu_hoi:1-2','cột Trung: AC70 giữ ở 22 kV, ABC4x50 thu hồi ở 0,4 kV',{cap:'tt'});
+   so1(['AC70;','AC70;AC50>Thu hồi;','AC70;','AC70;'],H+'1-2-3-4 | '+T+'1-2','cột Hạ dây trần: cả hai nét 0,4 kV');
+   /* file DXF: đúng 2 POLYLINE dây, đỉnh nét thu hồi trùng đỉnh nét hiện trạng, có layer thu hồi */
+   mo(tuyen([D1,GT,GT,D1]));const s=buildDxf(true),pl=s.split('\r\n0\r\nPOLYLINE\r\n').slice(1).map(x=>x.split('\r\n0\r\nSEQEND')[0]).filter(x=>/^8\r\n0_ZP_0-DZ_/.test(x)).map(x=>({ly:x.split('\r\n')[1],v:[...x.matchAll(/VERTEX\r\n8\r\n[^\r]+\r\n10\r\n([^\r]+)\r\n20\r\n([^\r]+)/g)].map(m=>m[1]+','+m[2])}));
+   ok(pl.length===2&&pl[0].ly==='0_ZP_0-DZ_04_Hien_trang'&&pl[0].v.length===4&&pl[1].ly==='0_ZP_0-DZ_04_Thu_hoi'&&pl[1].v.length===3&&pl[1].v.join(' ')===pl[0].v.slice(0,3).join(' ')&&/LAYER\r\n2\r\n0_ZP_0-DZ_04_Thu_hoi\r\n70\r\n0\r\n62\r\n30/.test(s),
+    `file DXF: ${pl.map(p=>p.ly.replace('0_ZP_0-','')+' '+p.v.length+' đỉnh').join(', ')}; ba đỉnh nét thu hồi trùng tâm cột 1, 2, 3`);
+   const ins=[...s.matchAll(/0\r\nINSERT\r\n8\r\n0_ZP_0-COT_/g)].length;ok(ins===4,`cột không bị vẽ hai lần (${ins} ký hiệu cho 4 cột)`);
+   /* tin báo khi xuất */
+   {const g0=giao,t0=toast,st=window.setTimeout,L=[];try{giao=()=>{};toast=m=>{L.push(m)};window.setTimeout=f=>{f();return 0};xuatDxf(true)}finally{giao=g0;toast=t0;window.setTimeout=st}
+    ok(L.some(m=>/^⚑ Cột 2, 3: /.test(m)&&/HAI nét/.test(m)),'xuất DXF: báo tên cột 2, 3 có hai nét trùng chỗ')}
+   /* Excel «Khoi luong»: tính đủ từng dây. Tay: 4x95 giữ 35 + 40 + 45 = 120; 4x50 thu hồi 35 + 40 = 75 */
+   const bangDay=async ma=>{mo(tuyen(ma));const g0=giao;let bl=null;giao=b=>{bl=b};try{await xuatXlsx()}finally{giao=g0}
+    const a=XLSX.utils.sheet_to_json(XLSX.read(new Uint8Array(await bl.arrayBuffer()),{type:'array'}).Sheets['Khoi luong'],{header:1}),i=a.findIndex(r=>r[0]==='DÂY'),o=[];
+    for(let j=i+1;a[j]&&a[j].length;j++)o.push([a[j][1],a[j][2]||0,a[j][3]||0,a[j][4]].join('/'));return o.join(' ')+(a.some(r=>/Cột nhiều dây: bảng này tính mét từng dây/.test(String(r[2])))?' +ghi chú':'')};
+   const x1=await bangDay([D1,GT,GT,D1]);ok(x1==='ABC4x50/0/75/75 ABC4x95/120/0/120 +ghi chú','Excel: ABC4x95 giữ 120 m, ABC4x50 thu hồi 75 m ('+x1+')');
+   const x2=await bangDay([D1,'ABC4x95;ABC4x50;','ABC4x95>Thu hồi;ABC4x50>Thu hồi;',D1]);ok(x2==='ABC4x50/35/40/75 ABC4x95/80/40/120 +ghi chú','Excel: hai dây cùng trạng thái cũng tính từng dây ('+x2+')');
+   const x3=await bangDay([D1,D1,'ABC4x95>Thu hồi;',D1]);ok(x3==='ABC4x95/80/40/120','Excel: tuyến một dây như bản 82, không thêm ghi chú ('+x3+')')});
   }finally{for(const k of Object.keys(DB.ds))if(!co.has(k))delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;if(cb0===undefined)delete DB.cotBut;else DB.cotBut=cb0;
    editId=null;denId=null;datChe(che0||'ha',true);boTriDat(bt59||'ba',true);closePanel();dongDen();$('#toast').hidden=true;title();
    localStorage.removeItem(LSK);localStorage.removeItem(LSK+'_nhanh');saveNow();draw()}});   /* bỏ kho trước khi ghi: khối này tự giả lập cửa sổ kia, không để lại gì */

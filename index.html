@@ -5623,7 +5623,7 @@ async function xuatXlsx(){
   /* tổng hợp khối lượng dễ đọc (22/11): cột theo loại × hiện trạng / nhổ bỏ; dây theo loại × mét hiện trạng / thu hồi (mét = khoảng cột ghi ở cột phía sau) */
   const KC={},KD={},cong=(T,k,i,v)=>{(T[k]=T[k]||[0,0,0])[i]+=v};
   for(const p of D.poles){const r=parse(p.code);if(p.shape==='tba'||p.le)continue;cong(KC,(r.cotHT[0]||'(chưa ghi loại)')+(isDoi(p,r)?' (đôi)':''),p.moi?2:r.cotTT[0]==='Nhổ bỏ'?1:0,1);
-    const m=+String(r.kc).replace(',','.')||0,dy=r.dayHT[0];if(m&&p.from&&byId(p.from)&&hasEdge(p.id,p.from))cong(KD,dy||'(chưa ghi loại)',r.dayTT[0]==='Thu hồi'?1:0,m)}
+    const m=+String(r.kc).replace(',','.')||0;for(const w of dayNet(r))if(m&&p.from&&byId(p.from)&&hasEdge(p.id,p.from))cong(KD,w.dy||'(chưa ghi loại)',w.th?1:0,m)}   /* bản 83 (R1-08): cột nhiều dây tính ĐỦ từng dây, trước chỉ dây đầu */
   const xs=T=>Object.entries(T).sort((a,b)=>a[0].localeCompare(b[0],'vi'));
   const wsK=XLSX.utils.aoa_to_sheet([[`TỔNG HỢP KHỐI LƯỢNG KHẢO SÁT: ${D.ten}`],[],['CỘT','Loại cột','Hiện trạng giữ lại','Nhổ bỏ','Làm mới','Tổng'],
     ...xs(KC).map(([k,[g,b,m]],i)=>[i+1,k,g-0||'',b||'',m||'',g+b+m]),['','Cộng',...[0,1,2].map(j=>xs(KC).reduce((s,x)=>s+x[1][j],0)),D.poles.filter(p=>p.shape!=='tba'&&!p.le).length],
@@ -5631,7 +5631,7 @@ async function xuatXlsx(){
     ['DÂY','Loại dây','Hiện trạng giữ lại (m)','Thu hồi (m)','Tổng (m)'],
     ...xs(KD).map(([k,[g,b]],i)=>[i+1,k,+g.toFixed(1)||'',+b.toFixed(1)||'',+(g+b).toFixed(1)]),
     [],['','TBA',D.poles.filter(p=>p.shape==='tba').length],[],
-    ['','Ghi chú','Mét dây = khoảng cột ghi ở cột phía sau, chỉ tính khoảng có dây nối (cột đầu đoạn và đoạn "Không dây" không tính). Cột đôi tách dòng riêng. Bản vẽ DXF cùng lần xuất có layer chuẩn LispcadZP: KEDUONGDAY đối chiếu được số này.']]);
+    ['','Ghi chú','Mét dây = khoảng cột ghi ở cột phía sau, chỉ tính khoảng có dây nối (cột đầu đoạn và đoạn "Không dây" không tính). Cột đôi tách dòng riêng. Bản vẽ DXF cùng lần xuất có layer chuẩn LispcadZP: KEDUONGDAY đối chiếu được số này.'+(D.poles.some(p=>parse(p.code).dayHT.length>1)?' Cột nhiều dây: bảng này tính mét từng dây; DXF gộp các dây cùng trạng thái vào một nét nên KEDUONGDAY ra ít hơn.':'')]]);
   wsK['!cols']=[6,22,18,12,10,10].map(w=>({wch:w}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,wsK,'Khoi luong');XLSX.utils.book_append_sheet(wb,ws,'Bang ke');XLSX.utils.book_append_sheet(wb,ws2,'Toa do');if((D.mocDo||[]).length)XLSX.utils.book_append_sheet(wb,ws3,'Moc hieu chinh');
   /* bản 81: xà + vật tư khác theo MÃ DMVT (chỉ khi bản vẽ có) — nạp thẳng bảng kê, không nhập lại */
@@ -5668,21 +5668,28 @@ function zpCot(d=D){const o={};for(const p of d.poles){const r=parse(p.code),doi
   const bl=p.shape==='vuong'?(doi?(m?'ZP_COT_VUONG_DOI_MOI':'ZP_COT_VUONG_DOI_HT'):(m?'ZP_COT_VUONG_MOI':'ZP_COT_VUONG_HT'))
     :cs?(m?'ZP_COT_BT_CS_MOI':'ZP_COT_BT_HT_DEN_MOI'):doi?(m?'ZP_COT_DOI':'ZP_COT_TRON_DOI_HT'):(m?'ZP_COT_BTLT_MOI':'ZP_COT_TRON_HT');
   o[p.id]={bl,ly:m?(cs?'0_ZP_0-COT_CS_Moi':'0_ZP_0-COT_Moi'):'0_ZP_0-COT_Hien_trang'}}return o}
+/* bản 83 (soát R1-08): từng dây ghi ở cột → [{dy, th}] (th = ra nét / ô mét Thu hồi). Một dây, hoặc các dây CÙNG trạng thái: như bản 82 (chỉ «Thu hồi» là thu hồi; dây thay ghi hiện trạng).
+   Các dây KHÁC trạng thái (một giữ, một thu hồi / thay): dây có mã thay cũng là dây cũ phải tháo → th — dich_ks.py phía bảng kê hiểu y vậy. Dây MỚI không vẽ, như cũ */
+function dayNet(r){const H=r.dayHT,T=r.dayTT;if(H.length<2)return [{dy:H[0]||'',th:T[0]==='Thu hồi'}];
+  const tt=H.map((x,i)=>T[i]||''),khac=new Set(tt.map(t=>t==='Thu hồi'?2:t?1:0)).size>1;return H.map((dy,i)=>({dy,th:tt[i]==='Thu hồi'||khac&&!!tt[i]}))}
+const dayHaiNet=p=>{const w=dayNet(parse(p.code));return w.some(x=>x.th)&&w.some(x=>!x.th)};
 /* khoảng dây (cạnh) → cấp + trạng thái theo cột phía sau (cột có «from» là cột kia). Bản 83 (sổ S1-05, S1-06 + soát R1-02): cột ĐÃ ghi cấp (p.cap) thì theo cấp —
    dây AC trên cột Hạ = 0,4 kV; cột Trung chưa ghi dây = 22 kV; ABC / AV / VX luôn 0,4 kV; cột trước khác cấp (đi chung cột) thì không mượn dây của nó.
    Cột chưa ghi cấp thì như cũ: ⚑ dây AC… = 22 kV; cột có đèn / cột CS mà dây không phải ABC = chiếu sáng;
-   còn lại 0,4 kV. Dây «Thu hồi» ở cột sau = _Thu_hoi. Gom các cạnh liền nhau cùng layer thành chuỗi (mỗi chuỗi một polyline) */
-function zpDay(d=D){const byId=id=>d.poles.find(p=>p.id===id),lop=e=>{const A=byId(e[0]),B=byId(e[1]);if(!A||!B)return '';const c=B.from===A.id?B:A.from===B.id?A:B,k=c===B?A:B,
+   còn lại 0,4 kV. Dây «Thu hồi» ở cột sau = _Thu_hoi; cột sau vừa giữ vừa thu hồi (dayHaiNet) = HAI nét trùng chỗ, mỗi nét lấy cấp theo dây đầu của trạng thái đó. Gom các cạnh liền nhau cùng layer thành chuỗi (mỗi chuỗi một polyline) */
+function zpDay(d=D){const byId=id=>d.poles.find(p=>p.id===id),lop=e=>{const A=byId(e[0]),B=byId(e[1]);if(!A||!B)return [];const c=B.from===A.id?B:A.from===B.id?A:B,k=c===B?A:B,
     rc=parse(c.code),rk=parse(k.code),den=x=>{const d=denDoc(x.code);return d.loai||d.hong||x.shape==='cs'},ca=(dy,x)=>x.cap==='tt'&&!/^\d*(ABC|AV|VX)/i.test(dy)?'22':x.cap==='ha'&&/^\d*AC/i.test(dy)?'04':x.cap!=='tt'&&/^AC/i.test(dy)?'22':!/^ABC/i.test(dy)&&den(x)&&x.cap!=='tt'?'CS':'04',
       muon=c.cap&&k.cap&&c.cap!==k.cap?'':rk.dayHT[0]||'';
-    const cap=rc.dayHT[0]?ca(rc.dayHT[0],c):den(c)&&c.cap!=='tt'?'CS':ca(muon,c.cap?c:k);   /* cột sau không ghi dây: cột đèn = CS, không thì theo dây cột trước */return `0_ZP_0-DZ_${cap}_${rc.dayTT[0]==='Thu hồi'?'Thu_hoi':'Hien_trang'}`};
-  const E=d.edges.map(e=>({e,ly:lop(e),xong:false})).filter(x=>x.ly),ke={};
+    const W=dayNet(rc);return [W.find(w=>!w.th),W.find(w=>w.th)].filter(Boolean).map(w=>{
+      const cap=w.dy?ca(w.dy,c):den(c)&&c.cap!=='tt'?'CS':ca(muon,c.cap?c:k);   /* cột sau không ghi dây: cột đèn = CS, không thì theo dây cột trước */return `0_ZP_0-DZ_${cap}_${w.th?'Thu_hoi':'Hien_trang'}`})};
+  const E=d.edges.flatMap(e=>lop(e).map(ly=>({e,ly,xong:false}))),ke={};
   for(const x of E)for(const id of x.e)(ke[id]=ke[id]||[]).push(x);
   const bac=(id,ly)=>(ke[id]||[]).filter(x=>x.ly===ly).length,out=[];
   const di=(x,tu)=>{const ids=[tu];let cur=x,dau=tu;while(cur){cur.xong=true;const toi=cur.e[0]===dau?cur.e[1]:cur.e[0];ids.push(toi);dau=toi;
       cur=bac(toi,x.ly)===2?(ke[toi]||[]).find(y=>!y.xong&&y.ly===x.ly):null}return {ly:x.ly,ids}};
   for(const x of E)if(!x.xong){const dau=x.e.find(id=>bac(id,x.ly)!==2);if(dau)out.push(di(x,dau))}
   for(const x of E)if(!x.xong)out.push(di(x,x.e[0]));   /* vòng kín còn lại */
+  if(d.poles.some(dayHaiNet))out.sort((a,b)=>/Thu_hoi$/.test(a.ly)-/Thu_hoi$/.test(b.ly));   /* có nét trùng chỗ: nét hiện trạng ghi trước (kiem_hien_trang.py gán DIM cho nét gặp trước) */
   return out}
 /* cột ngoài đoạn cáp (bỏ TBA: không có POINT KS_DIEM) — xem capNgoai */
 function cotNgoaiCap(d=D){const r=capNgoai(d.poles.map(p=>({id:p.id,code:p.code})),d.edges),tba=new Set(d.poles.filter(p=>p.shape==='tba').map(p=>p.id));
@@ -5696,8 +5703,8 @@ function xuatDxf(that){
   else{giao(new Blob([buildDxf()],{type:'application/dxf'}),fname('_SoDoPhac.dxf'));
     if(D.geo&&D.poles.some(p=>p.lat!=null))tin.push('⚑ Đây là SƠ ĐỒ PHÁC — toạ độ tự do, mở chồng bản đồ CAD sẽ lệch. Cần khớp bản đồ: chọn «toạ độ thật VN-2000»')}
   {const T=trungSoTap(),L=sorted().filter(p=>T.has(p.id)).map(p=>p.id);if(L.length)tin.push(`⚑ ${L.length} cột còn trùng số sau khi ghép (${L.slice(0,8).map(so).join(', ')}${L.length>8?'…':''}) — DXF khoanh layer KS_CAN_KIEM; nên đổi số rồi xuất lại`)}
-  {const L=D.poles.filter(p=>{const r=parse(p.code),th=r.dayHT.map((x,i)=>r.dayTT[i]==='Thu hồi');return th.includes(true)&&th.includes(false)}).map(p=>p.id);
-    if(L.length)tin.push(`⚑ Cột ${L.slice(0,8).map(so).join(', ')}${L.length>8?'…':''}: nhiều dây, dây giữ dây thu hồi — DXF chỉ vẽ nét của dây ĐẦU; dây còn lại xem mã cột`)}
+  {const L=D.poles.filter(dayHaiNet).map(p=>p.id);
+    if(L.length)tin.push(`⚑ Cột ${L.slice(0,8).map(so).join(', ')}${L.length>8?'…':''}: nhiều dây, dây giữ dây thu hồi — DXF vẽ HAI nét trùng chỗ (hiện trạng + thu hồi); loại từng dây xem mã cột`)}
   if(nc.ngoai.length)tin.push(`⚑ Cột ${nc.ngoai.map(so).join(', ')} ngoài đoạn cáp — DXF ghi layer KS_NGOAI_CAP để bỏ khỏi tuyến. Sai thì sửa ghi chú cột («ngoài cáp», «cáp dừng»)`);
   if(nc.mo.length)tin.push(`⚑ Cột ${nc.mo.map(so).join(', ')} ghi «cáp dừng» nhưng hai phía bằng nhau — chưa đánh dấu; ghi «ngoài cáp» vào đúng cột cần bỏ`);
   tin.forEach((m,i)=>setTimeout(()=>toast(m),3300+i*3400))}
