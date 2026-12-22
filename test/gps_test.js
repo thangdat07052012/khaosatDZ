@@ -1837,7 +1837,7 @@ if(typeof khoVeTam==='function'&&typeof dxfPhu==='function'&&typeof document!=='
    an=(await tat()).filter(a=>a.cot==='p40a');ok(an.length===1&&!/ảnh cột/.test($('#toast').textContent),'nạp lần hai: ảnh không nhân đôi (khoá id ảnh)');
    D=DB.ds.thu40;DB.cur='thu40';
    /* gộp file kèm ảnh: cột trùng số gộp vào cột có sẵn → ảnh gắn cột có sẵn */
-   const fg=new File([JSON.stringify({app:'khao-sat-tuyen',ten:'G40',poles:[{id:'q1',x:0,y:0,code:'1;LT8,5;',t:T0}],edges:[],anh:[{...a1,id:'t40q',cot:'q1'}]})],'g40.json');
+   const fg=new File([JSON.stringify({app:'khao-sat-tuyen',ten:'G40',poles:[{id:'q1',x:0,y:0,code:'1;LT8,5;',t:T0,lat:LA,lon:LO,acc:2}]   /* bản 83: cùng số phải cùng chỗ mới là một cột */,edges:[],anh:[{...a1,id:'t40q',cot:'q1'}]})],'g40.json');
    $('#toast').textContent='';await moFile('gop',fg);await cho(()=>/g40\.json/.test($('#toast').textContent||''));
    an=(await tat()).filter(a=>a.id==='t40q@p40a');
    ok(an.length===1&&an[0].cot==='p40a'&&an[0].ds==='thu40'&&/1 ảnh cột/.test($('#toast').textContent),'gộp file kèm ảnh: cột trùng số gộp vào cột 1 có sẵn → ảnh gắn cột 1 (id ảnh + @cột)');
@@ -3396,11 +3396,147 @@ if(coBT&&typeof cheNho==='function')CHO40=(CHO40||Promise.resolve()).then(async(
     ok(lt&&n>0,`lướt ◂▸ qua cột hai phần (${n} cột trung): thanh phần theo cột đang xem, không bật dòng báo «Giữ» mỗi bước`)}
    dongDen();{const d2=newD('t58b');d2.poles=[{id:'k58',x:0,y:0,shape:'tron',code:'1;',cap:'ha',from:null,t:1}];d2.active='k58';DB.ds[d2.id]=d2;moi.push(d2.id);
     datChe('tt',true);switchTo(d2);ok(D.active===null,'mở bản vẽ có cột vẽ tiếp là cột hạ khi thanh đang Trung thế: cột trung sau không nối từ cột hạ')}
-   ok(BAN_APP==='kstuyen-82'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-82, sw.js cùng số phiên');
+   ok(BAN_APP==='kstuyen-83'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-83, sw.js cùng số phiên');
   }catch(e){ok(false,'58. lỗi: '+(e&&e.stack||e))}
   finally{for(const k of moi)delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;cheGiu=null;
    for(const [k,v] of [['cotBut',cb0],['dayBut',db0],['ttBut',tt0],['moiBut',mb0]])if(v===undefined)delete DB[k];else DB[k]=v;
    editId=null;denId=null;datChe(che0||'ha',true);boTriDat(bt58||'ba',true);closePanel();dongDen();$('#toast').hidden=true;title();saveNow();draw()}});
+/* 59. kstuyen-83 (soát toàn chuỗi 22/12: S1-02, S1-03, S1-05, S1-06, S1-10 + soát độc lập R1-01, R1-02, R1-06, R1-10, R1-18). Đáp số tính tay ghi ngay ở từng phép.
+   Mỗi việc một khối try riêng để chạy được trên bản 82 (bản 82 phải SAI ở mỗi khối) */
+if(coBT&&typeof gop==='function')CHO40=(CHO40||Promise.resolve()).then(async()=>{console.log('\n59. kstuyen-83: ghép file hai máy, hai cửa sổ cùng mở, cấp / thiết bị / ghi chú ra DXF, cặp dây giữ thẳng hàng');
+  const D0=D,V0=V,cur0=DB.cur,che0=DB.che,bt59=DB.boTri,cb0=DB.cotBut,moi=[],co=new Set(Object.keys(DB.ds)),LA=19.8,LO=105.7,KX=111320*Math.cos(LA*Math.PI/180);
+  const chep=x=>JSON.parse(JSON.stringify(x)),nghi=ms=>new Promise(r=>setTimeout(r,ms)),so=p=>parse(p.code).so;
+  /* cột ở x mét về phía đông gốc: toạ độ sơ đồ và GPS khớp nhau, GPS ± acc */
+  const cot=(id,s,x,o)=>({id,x,y:0,shape:'tron',code:s?s+';LT8,5;ABC4x95;':'',from:null,t:1,lat:LA,lon:LO+x/KX,acc:3,...o});
+  const ve=(id,poles,o)=>{const d={id,ten:id,ngay:'22/12/2026',poles,edges:[],roads:[],mocs:[],mocDo:[],geo:{lat0:LA,lon0:LO,x0:0,y0:0},active:null,view:null,capNhat:1000,...o};
+    for(let i=1;i<poles.length;i++){poles[i].from=poles[i-1].id;d.edges.push([poles[i-1].id,poles[i].id])}return d};
+  const mo=d=>{DB.ds[d.id]=d;moi.push(d.id);D=d;DB.cur=d.id;return d},daiMax=()=>Math.max(0,...D.edges.map(([a,b])=>{const p=byId(a),q=byId(b);return Math.hypot(p.x-q.x,p.y-q.y)}));
+  const khoi=async(ten,f)=>{try{await f()}catch(e){ok(false,`59 ${ten}: lỗi `+(e&&e.stack||e))}};
+  boTriDat('ba',true);datChe('ha',true);DB.cotBut={};
+  try{
+  /* ---------- S1-02, R1-01, R1-10: ghép file ---------- */
+  await khoi('ghép: hai máy cùng một bản',()=>{
+   const muoi=()=>Array.from({length:10},(_,i)=>cot('a'+(i+1),String(i+1),i*40));
+   mo(ve('t59a',muoi()));
+   /* máy B: cùng bản đó, dời tay cột 4 đi 12 m, cột 8 đi 15 m (GPS giữ nguyên), thêm cột 11 → 10 + 1 = 11 cột, 9 + 1 = 10 đoạn dây */
+   const b=ve('t59a',[...muoi(),cot('b11','11',400)]);b.poles[3].x+=12;b.poles[7].x+=15;
+   const r=gop(chep(b));
+   ok(r.them===1&&r.trung===10&&D.poles.length===11&&D.edges.length===10,`hai máy cùng một bản 10 cột, máy B dời 2 cột + thêm 1: ${D.poles.length} cột (đúng 11), ${D.edges.length} đoạn dây (đúng 10)`);
+   ok(byId('b11')&&byId('a4').x===120&&(r.lech||[]).join()==='4,8'&&!(r.khac||[]).length,`cột thêm giữ mã gốc b11; cột 4, 8 giữ chỗ của máy này và được báo lệch (${(r.lech||[]).join(', ')})`);
+   const r2=gop(chep(b));ok(r2.them===0&&D.poles.length===11&&D.edges.length===10,'ghép CÙNG file lần hai: không thêm cột, không thêm dây');
+   /* máy B đánh lại số cột 5 → 5A: vẫn là một cột */
+   const c=chep(b);c.poles[4].code='5A;LT8,5;';const r3=gop(c);ok(r3.them===0&&D.poles.length===11,'máy B đổi số cột 5 thành 5A: cùng mã nội bộ nên vẫn một cột')});
+  await khoi('ghép: hai đầu tuyến cùng đánh từ 1',()=>{
+   mo(ve('t59b',[1,2,3].map(i=>cot('m'+i,String(i),(i-1)*40))));
+   /* máy B đo đầu kia, cách 500 m, cũng đánh 1, 2, 3 → 6 cột, 2 + 2 = 4 đoạn dây, đoạn dài nhất 40 m */
+   const b=ve('x',[1,2,3].map(i=>cot('n'+i,String(i),500+(i-1)*40))),r=gop(chep(b));
+   ok(r.them===3&&r.trung===0&&D.poles.length===6&&D.edges.length===4&&Math.abs(daiMax()-40)<.5,`trùng số, cách 500 m: giữ đủ ${D.poles.length} cột (đúng 6), dây dài nhất ${daiMax().toFixed(1)} m (đúng 40)`);
+   ok((r.khac||[]).join()==='1,2,3'&&trungSoTap().size===3,'3 cột ghép vào mang dấu ⚑ trùng số');
+   V={s:.55,tx:15,ty:300};render();ok([...document.querySelectorAll('#cv text.lb.so')].filter(t=>/⚑/.test(t.textContent)).length===3,'bản đồ: 3 nhãn số có ⚑');
+   const s=buildDxf(true);ok((s.match(/TRUNG SO KHI GHEP FILE/g)||[]).length===3&&/KS_CAN_KIEM/.test(s),'DXF: khoanh 3 cột ở layer KS_CAN_KIEM');
+   const p=D.poles.find(q=>q.trungSo&&so(q)==='2');p.code='12;LT8,5;';ok(trungSoTap().size===2,'đổi số một cột: còn 2 cột ⚑');
+   const r2=gop(chep(b));ok(r2.them===0&&D.poles.length===6,'ghép lại file đó sau khi đã đổi số: không nhân đôi')});
+  await khoi('ghép: ngưỡng khoảng cách',()=>{
+   const thu=(x,o)=>{mo(ve('t59c'+moi.length,[cot('u','7',0,o)]));const b=ve('x',[cot('v','7',x,o)]);b.poles[0].from=null;gop(b);return D.poles.length};
+   const k=[thu(8,{acc:3}),thu(14,{acc:3}),thu(14,{acc:10}),thu(16,{acc:30})];
+   ok(k.join()==='1,2,1,2',`cùng số, mã khác: 8 m → 1 cột; 14 m GPS ± 3 → 2; 14 m GPS ± 10 → 1; 16 m dù GPS ± 30 → 2 (đo: ${k.join(', ')})`);
+   ok(thu(3,{lat:null,lon:null})===2,'thiếu toạ độ: giữ cả hai');
+   mo(ve('t59d',[cot('h1','1',0,{cap:'ha'})]));const r=gop(ve('x',[cot('t1','1',2,{cap:'tt',code:'1;LT14;AC70;'})]));
+   ok(D.poles.length===2&&!(r.khac||[]).length&&trungSoTap().size===0,'Hạ 1 và Trung 1 đi sát nhau: hai cột, không coi là trùng số')});
+  await khoi('ghép: cột chưa đánh số',()=>{
+   mo(ve('t59e',[cot('e1','1',0)]));const b=ve('x',[cot('g1','',40),cot('g2','',80)]);gop(chep(b));gop(chep(b));
+   ok(D.poles.length===3,`file 2 cột chưa số, ghép hai lần: ${D.poles.length} cột (đúng 1 + 2 = 3)`)});
+  await khoi('ghép: câu báo',async()=>{
+   mo(ve('t59f',[1,2].map(i=>cot('m'+i,String(i),(i-1)*40))));const b=ve('x',[1,2].map(i=>cot('n'+i,String(i),500+i*40)));b.app='khao-sat-tuyen';b.kieu='';
+   showList();const inp=panel.querySelector('#gop'),dt=new DataTransfer();dt.items.add(new File([JSON.stringify(b)],'mayB.json'));inp.files=dt.files;$('#toast').textContent='';
+   inp.dispatchEvent(new Event('change',{bubbles:true}));for(let i=0;i<60&&!/mayB/.test($('#toast').textContent);i++)await nghi(50);
+   ok(/2 cột TRÙNG SỐ/.test($('#toast').textContent)&&!!$('#toast [data-tn="trungso"]'),`câu báo sau ghép: ${$('#toast').textContent.slice(0,150)}`);
+   $('#toast [data-tn="trungso"]').click();ok(!!denId&&byId(denId).trungSo===1,'nút «Tới cột ⚑»: chọn đúng một cột trùng số');dongDen();closePanel()});
+  /* ---------- S1-03, R1-18: hai cửa sổ ---------- */
+  const doc=()=>JSON.parse(localStorage.getItem(LSK)),
+   /* cửa sổ kia: đọc kho như lúc nó mở, sửa, ghi. moiHon = cửa sổ bản 83 (có dấu lần ghi) */
+   kia=(f,moiHon,tu)=>{const k=tu||doc();f(k);k.luuT=Date.now()+1;if(moiHon)k.revs=[...(k.revs||[]),'kia'+Math.random()].slice(-40);localStorage.setItem(LSK,JSON.stringify(k))};
+  const bon=id=>mo(ve(id,[1,2,3].map(i=>cot(id+i,String(i),(i-1)*40))));
+  await khoi('hai cửa sổ: cột + bản vẽ mới',()=>{
+   bon('w1');saveNow();
+   kia(k=>{k.ds.w1.poles.push(cot('kia4','4',600));k.ds.w1n=ve('w1n',[cot('kn1','1',0)])},true);moi.push('w1n');
+   D.poles.push(cot('ta4','4',120));saveNow();
+   const k=doc(),ids=k.ds.w1.poles.map(p=>p.id).sort().join();
+   ok(ids==='kia4,ta4,w11,w12,w13'&&!!k.ds.w1n,`cửa sổ kia thêm cột 4 + một bản vẽ, bên này thêm cột 4 khác rồi lưu: kho có ${k.ds.w1.poles.length} cột (đúng 5) + bản vẽ mới`);
+   ok(D===DB.ds.w1&&D.poles.length===5&&!!byId('kia4')&&byId('kia4').trungSo===1&&!byId('ta4').trungSo,'bản vẽ đang mở nhận luôn cột của cửa sổ kia, trùng số 4 thì đánh dấu ⚑');
+   ok(undoSt.length===0,'các bước Hoàn tác trước lúc hoà bị bỏ (không xoá nhầm cột vừa nhận)')});
+  await khoi('hai cửa sổ: chỉ đổi thiết lập',()=>{
+   bon('w2');saveNow();kia(k=>{for(const i of [4,5,6])k.ds.w2.poles.push(cot('z'+i,String(i),i*40))},true);
+   DB.cotBut={ha:'LT10'};saveNow();const k=doc();ok(k.ds.w2.poles.length===6&&k.cotBut.ha==='LT10','bên này chỉ đổi nút chọn sẵn: 3 cột của cửa sổ kia vẫn còn (đúng 6), thiết lập vừa đổi được lưu')});
+  await khoi('hai cửa sổ: xoá cột',()=>{
+   bon('w3');saveNow();kia(k=>{k.ds.w3.poles=k.ds.w3.poles.filter(p=>p.id!=='w32');k.ds.w3.edges=[]},true);DB.cotBut={ha:'LT12'};saveNow();
+   ok(doc().ds.w3.poles.map(p=>p.id).join()==='w31,w33','cửa sổ kia xoá cột 2 (bên này không sửa cột đó): xoá thật, không hiện lại');
+   bon('w4');saveNow();const cu=doc();D.poles.push(cot('w44','4',120));saveNow();   /* cửa sổ bản ≤ 82 còn giữ kho CŨ, ghi đè */
+   kia(k=>{k.ds.w4.poles.push(cot('cu9','9',360))},false,cu);DB.cotBut={ha:'LT8,5'};saveNow();
+   ok(doc().ds.w4.poles.map(p=>p.id).sort().join()==='cu9,w41,w42,w43,w44','cửa sổ còn chạy bản 82 ghi đè từ kho cũ: cột 4 của bên này không mất, cột 9 của bên kia cũng giữ (đúng 5)')});
+  await khoi('hai cửa sổ: sửa cùng một cột',()=>{
+   bon('w5');saveNow();const n0=Object.keys(DB.ds).length;kia(k=>{k.ds.w5.poles[1].code='2;LT12;'},true);D.poles[1].code='2;LT10;';D.capNhat=Date.now();saveNow();
+   const k=doc(),r=Object.values(k.ds).filter(d=>/bản cửa sổ kia/.test(d.ten));for(const d of r)moi.push(d.id);
+   ok(k.ds.w5.poles[1].code==='2;LT10;'&&r.length===1&&r[0].poles[1].code==='2;LT12;'&&Object.keys(DB.ds).length===n0+1,'cùng cột 2: bên này LT10, bên kia LT12 → giữ LT10, bản LT12 cất thành bản vẽ riêng');
+   kia(k=>{k.ds.w5.poles[1].code='2;LT12;'},true);D.poles[1].code='2;LT9;';saveNow();ok(doc().ds.w5.poles[1].code==='2;LT9;'&&Object.keys(DB.ds).length===n0+1,'cửa sổ kia ghi lại đúng nội dung đã cất: không đẻ thêm bản vẽ riêng');
+   /* sửa hai cột khác nhau: trộn thẳng, không đẻ bản vẽ */
+   bon('w6');saveNow();const n1=Object.keys(DB.ds).length;kia(k=>{k.ds.w6.poles[0].code='1;LT12;'},true);D.poles[2].code='3;LT10;';saveNow();const q=doc().ds.w6.poles.map(p=>p.code).join('|');
+   ok(q==='1;LT12;|2;LT8,5;ABC4x95;|3;LT10;'&&Object.keys(DB.ds).length===n1,`hai bên sửa hai cột khác nhau: nhận cả hai (${q})`)});
+  await khoi('hai cửa sổ: nhật ký',()=>{
+   bon('w7');saveNow();const k=doc(),cf={...k};delete cf.ds;const d=chep(k.ds.w7);d.poles.push(cot('nk4','4',120));d.capNhat=Date.now()+5;
+   localStorage.setItem(LSK+'_nhanh',JSON.stringify({t:Date.now()+5,id:'w7',d,cf}));   /* cửa sổ kia mới chỉ ghi nhật ký */
+   D.poles.push(cot('ta5','5',160));luuNhanh();
+   ok(doc().ds.w7.poles.map(p=>p.id).sort().join()==='nk4,ta5,w71,w72,w73','cửa sổ kia mới ghi nhật ký, bên này lưu nhanh: đủ cột của cả hai (đúng 5)');
+   /* lần lượt sửa CÙNG một cột ở hai cửa sổ (nối tiếp, không cùng lúc): không đẻ bản vẽ thừa */
+   const n0=Object.keys(DB.ds).length;kia(k=>{k.ds.w7.poles[0].code='1;LT10;'},true);document.dispatchEvent(new Event('visibilitychange'));
+   const a=D.poles[0].code;D.poles[0].code='1;LT12;';saveNow();ok(a==='1;LT10;'&&doc().ds.w7.poles[0].code==='1;LT12;'&&Object.keys(DB.ds).length===n0,'quay lại cửa sổ này thấy ngay LT10 vừa sửa bên kia; sửa tiếp thành LT12 không tạo bản vẽ thừa')});
+  await khoi('hai cửa sổ: kho hỏng, đầy bộ nhớ',()=>{
+   bon('w8');saveNow();localStorage.setItem(LSK,'{hỏng');saveNow();const hk=Object.keys(localStorage).filter(k=>k.startsWith(LSK+'_hong_')&&localStorage.getItem(k)==='{hỏng');
+   ok(doc().ds.w8.poles.length===3&&hk.length===1,'kho trên máy đọc không được: cất bản đó lại rồi mới ghi');hk.forEach(k=>localStorage.removeItem(k));
+   const s0=localStorage.getItem(LSK),r0=JSON.stringify(DB.revs),set0=Storage.prototype.setItem,sl0=window.saoLuuHet;window.saoLuuHet=()=>{};
+   try{Storage.prototype.setItem=function(k,v){if(k===LSK){const e=new Error('đầy');e.name='QuotaExceededError';throw e}return set0.call(this,k,v)};saveNow()}finally{Storage.prototype.setItem=set0;window.saoLuuHet=sl0}
+   ok(localStorage.getItem(LSK)===s0&&!!r0&&JSON.stringify(DB.revs)===r0,'máy đầy: kho cũ còn nguyên, dấu lần ghi không đổi');saveNow()});
+  await khoi('nâng cấp từ bản 82',()=>{
+   /* kho + nhật ký bản 82: không có revs; nhật ký rời từ đúng lần ghi cuối → áp như cũ */
+   const d=ve('n82',[cot('n1','1',0),cot('n2','2',40)]),db={ds:{n82:d},cur:'n82',luuT:5000,che:'ha',cotBut:{ha:'LT8,5'}},d2=chep(d);d2.poles.push(cot('n3','3',80));d2.capNhat=6000;
+   const r=nhatKyAp(db,{t:6001,id:'n82',d:d2,cf:{cur:'n82',luuT:5000,che:'ha',cotBut:{ha:'LT10'}}});
+   ok(r.ve&&r.cf&&db.ds.n82.poles.length===3&&db.cotBut.ha==='LT10'&&Object.keys(db.ds).length===1,'kho + nhật ký bản 82: mở ra đủ 3 cột, thiết lập mới nhất, không bản vẽ thừa');
+   /* nhật ký rời từ lần ghi CŨ hơn kho (hai cửa sổ bản 82): trước bản nào sửa sau thắng, mất cột kia */
+   const db2={ds:{n82:ve('n82',[cot('n1','1',0),cot('n2','2',40),cot('k3','3',90)],{capNhat:5500})},cur:'n82',luuT:5600};nhatKyAp(db2,{t:6001,id:'n82',d:chep(d2),cf:{luuT:5000}});
+   ok(db2.ds.n82.poles.map(p=>p.id).sort().join()==='k3,n1,n2,n3','nhật ký rời kho từ lần ghi cũ hơn: giữ cột của cả hai (đúng 4)')});
+  /* ---------- S1-05, S1-06, R1-02: cấp ra DXF ---------- */
+  await khoi('cấp ra DXF',()=>{
+   const lop=(a,b)=>{const d=ve('x',[cot('p','1',0,a),cot('q','2',40,b)]);return zpDay(d).map(z=>(typeof z==='string'?z:z.layer||z.ly||z.lop||JSON.stringify(z)).match(/DZ_(\w\w)_/)[1]).join()};
+   const k=[lop({cap:'ha',code:'1;H7,5;AC70;Đèn LED 100W;'},{cap:'ha',code:'2;H7,5;AC70;Đèn LED 100W;'}),lop({cap:'tt',code:'1;LT14;'},{cap:'tt',code:'2;LT14;'}),lop({cap:'tt',code:'1;LT14;AC70;'},{cap:'tt',code:'2;LT14;AC95;'}),
+    lop({cap:'ha',code:'1;LT8,5;ABC4x95;'},{cap:'ha',code:'2;LT8,5;ABC4x95;'}),lop({cap:'tt',code:'1;LT14;AC70;'},{cap:'ha',code:'2;LT14;'}),lop({cap:'ha',code:'1;LT8,5;AC70;'},{cap:'ha',code:'2;LT8,5;AC70;'})];
+   ok(k.join('|')==='04|22|22|04|04|04',`cột đã ghi cấp: AC70 cột đèn Hạ → 04; Trung chưa ghi dây → 22; Trung AC95 → 22; Hạ ABC → 04; Hạ sau cột Trung AC70 → 04; Hạ AC70 → 04 (đo ${k.join(' ')})`);
+   const c=[lop({code:'1;LT8,5;AC70;'},{code:'2;LT8,5;AC70;'}),lop({code:'1;LT8,5;'},{code:'2;LT8,5;'}),lop({code:'1;LT8,5;'},{code:'2;LT8,5;Đèn LED 100W;'})];
+   ok(c.join('|')==='22|04|CS',`cột cũ chưa ghi cấp: đoán y như bản 82 (${c.join(' ')})`);
+   const v=(o)=>dxfVtCot(cot('p','1',0,o),null),a=v({cap:'tt'}),b=v({cap:'ha'}),z=v({}),t=v({cap:'tt',shape:'tba'}),e=v({shape:'cs'}),cuoi=x=>x[x.length-1];
+   ok(cuoi(a)==='CAP=TT'&&cuoi(b)==='CAP=HA'&&cuoi(e)==='CAP=CS'&&!/CAP=/.test(z.join()+t.join())&&[a,b,z,t,e].every(x=>/^NGUON=/.test(x[0])),'ZP_KS_VT: CAP ở cuối, NGUON vẫn đứng đầu; cột chưa ghi cấp và TBA không có CAP');
+   ok(khoVtDoc(a).cap==='tt'&&khoVtDoc(b).cap==='ha'&&khoVtDoc(z).cap===undefined&&JSON.stringify(khoVtDoc(a.filter(x=>!/^CAP=/.test(x))))===JSON.stringify(khoVtDoc(z)),'app đọc lại CAP; DXF cũ thiếu dòng này đọc y như trước')});
+  /* ---------- S1-10: thiết bị, ghi chú ra DXF ---------- */
+  await khoi('thiết bị + ghi chú ra DXF',()=>{
+   const gm=s=>s.replace(/\\U\+([0-9A-F]{4})/gi,(m,h)=>String.fromCharCode(parseInt(h,16)));
+   mo(ve('t59x',[cot('p','1',0,{cap:'tt',code:'1;LT14;AC70;Cầu dao;Chống sét van;Đèn LED 100W;Nghiêng;trước nhà ông Bình;'}),cot('q','2',40,{code:'2;LT8,5;ABC4x95;Đèn LED 100W;'})]));
+   const v=dxfVtCot(D.poles[0],D),t=v.find(x=>/^THIET_BI=/.test(x)),g=v.find(x=>/^GHI_CHU=/.test(x));
+   ok(t==='THIET_BI=CAU_DAO,CHONG_SET_VAN','THIET_BI: '+t);ok(gm(g||'')==='GHI_CHU=Cầu dao; Nghiêng; Chống sét van; trước nhà ông Bình'&&/^[\x20-\x7e]*$/.test(g),'GHI_CHU mã hoá chữ Việt, đọc lại đủ (đặc điểm trước, ghi chú gõ sau — thứ tự codeOf của app): '+gm(g||''));
+   ok(!dxfVtCot(D.poles[1],D).some(x=>/^(THIET_BI|GHI_CHU)/.test(x)),'cột chỉ có đèn: không ghi thừa');
+   const dai=dxfVtCot(cot('z','3',0,{code:'3;LT8,5;'+'Ghi chú rất dài về mặt bằng thi công '.repeat(12).trim()+';'}),null).filter(x=>/^GHI_CHU/.test(x));
+   ok(dai.length>1&&dai.every(x=>x.length<=250)&&dai.map(x=>gm(x.replace(/^GHI_CHU(_\d+)?=/,''))).join('')==='Ghi chú rất dài về mặt bằng thi công '.repeat(12).trim(),`ghi chú dài: ${dai.length} dòng ≤ 250 ký tự, ghép lại nguyên văn`);
+   const s=buildDxf(true);ok(s.includes('THIET_BI=CAU_DAO,CHONG_SET_VAN')&&s.includes('CAP=TT')&&/1001\r\nZP_KS_MA/.test(s),'có trong file DXF, nhóm mã cột ZP_KS_MA vẫn như cũ')});
+  /* ---------- R1-06: cặp dây ---------- */
+  await khoi('cặp dây giữ thẳng hàng',()=>{
+   const L=['5;LT8,5;ABC4x95;ABC4x50>Thu hồi;','5;LT8,5;ABC4x95;ABC4x50>ABC4x120;','5;LT8,5;ABC4x95>Thu hồi;ABC4x50;','5;LT8,5;ABC4x95>ABC4x120;ABC4x70;ABC4x50>Thu hồi;','5;LT8,5>LT10;ABC4x95>Thu hồi;ABC4x50>Thu hồi;','5;LT8,5;ABC4x95;ABC4x50;','5;LT8,5;ABC4x95>ABC4x120;'],sai=L.filter(c=>codeOf(parse(c))!==c);
+   ok(!sai.length,`đọc rồi ghi lại không đổi: ${L.length} mã một / hai / ba dây${sai.length?' — SAI: '+sai.map(c=>c+' → '+codeOf(parse(c))).join(' | '):''}`);
+   mo(ve('t59y',[cot('y1','5',0,{code:L[0],cap:'ha'})]));moCot(byId('y1'));cotSua(f=>{f.h2=(f.h2||0)+1},'thử');
+   ok(byId('y1').code==='5;LT8,5;ABC4x95;ABC4x50>Thu hồi;H2:1;',`thêm một hòm H2: dây 4x95 vẫn giữ, 4x50 vẫn thu hồi («${byId('y1').code}»)`);dongDen();
+   const r=parse(L[0]);ok(pair(r.dayHT,r.dayTT)==='ABC4x95 + ABC4x50 → — + Thu hồi'&&khoMaCot({so:'5',loai:'LT8,5',day:pair(r.dayHT,r.dayTT)},dxfPhu())===L[0],'bảng ghi rõ mã thay thuộc dây nào; Maps tổng dựng lại đúng mã cột');
+   openSheet(byId('y1'));goSlot('day');$('#opts [data-o="ABC4x95"]').click();const c1=byId('y1').code;$('#opts [data-o="ABC4x95"]').click();finishSheet();
+   ok(c1==='5;LT8,5;ABC4x50>Thu hồi;H2:1;',`Ô nhập: bỏ dây 4x95 → 4x50 vẫn là dây thu hồi («${c1}»)`)});
+  }finally{for(const k of Object.keys(DB.ds))if(!co.has(k))delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;if(cb0===undefined)delete DB.cotBut;else DB.cotBut=cb0;
+   editId=null;denId=null;datChe(che0||'ha',true);boTriDat(bt59||'ba',true);closePanel();dongDen();$('#toast').hidden=true;title();
+   localStorage.removeItem(LSK);localStorage.removeItem(LSK+'_nhanh');saveNow();draw()}});   /* bỏ kho trước khi ghi: khối này tự giả lập cửa sổ kia, không để lại gì */
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 const xongHet=()=>{if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0)};
