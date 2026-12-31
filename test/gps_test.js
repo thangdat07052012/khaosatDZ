@@ -3396,7 +3396,7 @@ if(coBT&&typeof cheNho==='function')CHO40=(CHO40||Promise.resolve()).then(async(
     ok(lt&&n>0,`lướt ◂▸ qua cột hai phần (${n} cột trung): thanh phần theo cột đang xem, không bật dòng báo «Giữ» mỗi bước`)}
    dongDen();{const d2=newD('t58b');d2.poles=[{id:'k58',x:0,y:0,shape:'tron',code:'1;',cap:'ha',from:null,t:1}];d2.active='k58';DB.ds[d2.id]=d2;moi.push(d2.id);
     datChe('tt',true);switchTo(d2);ok(D.active===null,'mở bản vẽ có cột vẽ tiếp là cột hạ khi thanh đang Trung thế: cột trung sau không nối từ cột hạ')}
-   ok(BAN_APP==='kstuyen-83'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-83, sw.js cùng số phiên');
+   ok(+BAN_APP.slice(8)>=83&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'số bản app (từ 83), sw.js cùng số phiên');
   }catch(e){ok(false,'58. lỗi: '+(e&&e.stack||e))}
   finally{for(const k of moi)delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;cheGiu=null;
    for(const [k,v] of [['cotBut',cb0],['dayBut',db0],['ttBut',tt0],['moiBut',mb0]])if(v===undefined)delete DB[k];else DB[k]=v;
@@ -3627,6 +3627,42 @@ if(coBT&&typeof document!=='undefined')CHO40=(CHO40||Promise.resolve()).then(asy
     mang=async()=>{throw new Error('mất mạng')};const r2=await goi('fetch',{request:nav});ok(r2&&r2!=='TREO'&&/mới/.test(await r2.text()),'mất mạng hẳn: vẫn mở bằng bản đã lưu')});
   }finally{for(const k of Object.keys(DB.ds))if(!co.has(k))delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;editId=null;denId=null;datChe(che0||'ha',true);closePanel();dongDen();$('#toast').hidden=true;title();
    localStorage.removeItem(LSK);localStorage.removeItem(LSK+'_nhanh');saveNow();draw()}});
+/* 61. kstuyen-84 (Truong 31/12): chọn vật tư bằng hình 3D — ghi mã cột, góc tuyến, mở khung → Nhận → hoàn tác → mở lại, đủ file hình */
+if(coBT&&typeof d3Ghi==='function'&&typeof document!=='undefined')CHO40=(CHO40||Promise.resolve()).then(async()=>{console.log('\n61. kstuyen-84: chọn vật tư bằng hình 3D');
+  const D0=D,V0=V,cur0=DB.cur,che0=DB.che,kv0=DB.d3Kv,tr0=d3Truoc,moi=[];
+  const cho=async(f,ms=25000)=>{const t=Date.now();while(Date.now()-t<ms){try{const r=f();if(r)return r}catch(e){}await new Promise(r=>window.setTimeout(r,60))}return null};
+  try{
+   const o={kieu:'TT22-NG-2LT16-230',cot:'2LT16',xa:['GCB-16-18','XNB22-2TN'],vt:[['TA-RC-4',1],['CN-24',6]]};
+   const a=d3Ghi('A3;LT12;AC95;45m;Nghiêng;Xà XĐ-CU;VT TA-BTC x2;Ruộng;gần nhà ông Ba;',o);
+   ok(BAN_APP==='kstuyen-84'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-84, sw.js cùng số phiên');
+   ok(a==='A3;2LT16;AC95;45m;Nghiêng;Ruộng;gần nhà ông Ba;Xà GCB-16-18;Xà XNB22-2TN;VT TA-RC-4;VT CN-24 x6;Kiểu TT22-NG-2LT16-230;','ghi bộ 3D: thay xà + vật tư cũ, giữ dây, khoảng cột, đặc điểm, ghi chú tay ('+a+')');
+   ok(d3Ghi(a,o)===a,'nhận lại cùng bộ: mã không đổi');
+   ok(/^A;LT12>2LT16;/.test(d3Ghi('A;LT12>LT14;',o))&&/^A;2LT16>Nhổ bỏ;/.test(d3Ghi('A;LT12>Nhổ bỏ;',o)),'cột thay: đổi loại cột mới, giữ cột cũ; cột nhổ bỏ vẫn là nhổ bỏ');
+   ok(d3Ghi('A;LT12;',{...o,cot:'x;y',xa:['A;B'],vt:[['không gạch',1]],kieu:''})==='A;LT12;Xà A B;','chữ lạ không phá mã cột');
+   ok(d3KieuCua(parse(a))==='TT22-NG-2LT16-230'&&JSON.stringify(d3Ton(parse(a)))==='[{"k":"xa","ma":"GCB-16-18","n":1},{"k":"xa","ma":"XNB22-2TN","n":1},{"k":"vt","ma":"TA-RC-4","n":1},{"k":"vt","ma":"CN-24","n":6}]','đọc lại kiểu cột và vật tư từ mã cột');
+   const g={poles:[{id:'a',x:0,y:0},{id:'b',x:50,y:0},{id:'c',x:100,y:0},{id:'d',x:100,y:50},{id:'e',x:150,y:0}],edges:[['a','b'],['b','c'],['c','d']]};
+   const q=i=>d3Goi(g.poles[i],g);ok(q(0).vai==='cuoi'&&q(1).vai==='thang'&&q(1).goc===0&&q(2).vai==='goc'&&q(2).goc===90,'góc tuyến: đầu đoạn, đi thẳng, rẽ 90°');
+   g.edges.push(['c','e']);ok(q(2).vai==='re'&&q(2).n===3&&d3Goi({id:'z',x:0,y:0},g).vai==='','3 hướng dây = rẽ nhánh; cột chưa nối = không gợi ý');
+   const thieu=[];for(const f of D3_TEP){const r=await window.fetch(f,{cache:'no-store'});if(!r.ok)thieu.push(f)}ok(D3_TEP[0]==='chon3d/'&&!D3_TEP.some(f=>/index\.html/.test(f)),'cất trang 3D theo tên chon3d/ (tên có index.html bị máy chủ chuyển hướng, không cất được)');ok(!thieu.length,`đủ ${D3_TEP.length} file hình 3D trên máy chủ`+(thieu.length?' — thiếu '+thieu.join(', '):''));
+   const sw=require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8');ok(/startsWith\('kstuyen-3d-'\)/.test(sw)&&sw.indexOf("includes('/chon3d/')")<sw.indexOf("e.request.mode === 'navigate'"),'sw.js: giữ kho hình 3D khi lên bản mới; khung 3D không bị trả nhầm trang chính');
+   const d=newD('t61');d.geo={lat0:19.8,lon0:105.7,x0:0,y0:0};DB.ds[d.id]=d;moi.push(d.id);switchTo(d);datChe('tt');
+   addPole(0,0,null,null,false,true);addPole(50,0,null,null,false,true);addPole(85,35,null,null,false,true);const p=D.poles[1];p.code='B2;LT12;AC95;Xà XĐCD-1LT;';d3Truoc=null;
+   xaCot=p.id;xaVe();ok(!!panel.querySelector('[data-a="d3-mo"]')&&!panel.querySelector('[data-a="d3-nhu"]'),'bảng Xà cột trung thế có nút Chọn bằng hình 3D');
+   const mo=async()=>{panel.querySelector('[data-a="d3-mo"]').click();return cho(()=>{const w=$('#d3-khung').contentWindow;return w.__t&&w.__t.d&&w.document.getElementById('so').textContent.includes('B2')&&w.__xong&&w})};
+   let w=await mo();ok(!!w,'mở khung 3D');
+   if(w){const chu=w.document.body.textContent;ok(/rẽ 45°/.test(chu)&&w.document.querySelector('.ty.on').dataset.m==='TT22-NG-2LT16-230','gợi ý theo góc tuyến 45°: chọn sẵn kiểu néo góc');
+    ok(/Cột đang có 1 vật tư/.test(chu),'vật tư ghi tay có sẵn được báo, mặc định giữ');
+    {const T=w.__t,dem=async(k,c)=>{await T.open(k);await T.doi(T.L.find(l=>l.k==='xa'),T.DM.find(r=>r[1]===c));return T.L.filter(l=>l.k==='chuoi').reduce((n,l)=>n+l.q,0)};
+     const r=[await dem('TT22-NG-2LT16-230','XNB22-2TD'),await dem('TT22-NG-2LT16-230','XNB22-2TD-MK(323)'),await dem('TT22-DT-1LT16-190','XNB22-1LT'),await dem('TT22-NC-2LT16-323','XNB22-2TN')];
+     ok(r.join()==='6,12,6,3','đổi xà: số chuỗi néo theo vai của cột (góc / thẳng 2 phía, cột cuối 1 phía) — '+r);await T.open('TT22-NG-2LT16-230')}
+    w.document.getElementById('cp').click();await cho(()=>!$('#d3-khung'),5000);ok(!$('#d3-khung')&&panel.hidden,'Nhận: gỡ hẳn khung 3D');
+    ok(/^B2;2LT16;AC95;/.test(p.code)&&/Xà XNB22-2TN;/.test(p.code)&&/XĐCD-1LT;/.test(p.code)&&/Kiểu TT22-NG-2LT16-230;/.test(p.code),'mã cột sau khi nhận: '+p.code);
+    const m1=p.code;$('#b-undo').click();ok(D.poles[1].code==='B2;LT12;AC95;Xà XĐCD-1LT;','↶ Hoàn tác một lần trả đủ mã cũ');
+    const p2=D.poles[1];p2.code=m1.replace('Xà XNB22-2TN','Xà XNB22-2TD-MK(323)').replace('VT TA-BTC;','');xaCot=p2.id;xaVe();w=await mo();
+    if(w){w.document.getElementById('cp').click();await cho(()=>!$('#d3-khung'),5000);const xs=c=>splitCode(c).map(norm).sort().join('|');ok(xs(p2.code)===xs(m1.replace('Xà XNB22-2TN','Xà XNB22-2TD-MK(323)').replace('VT TA-BTC;','')),'mở lại cột đã chọn 3D rồi Nhận: không thêm bớt mã nào ('+p2.code+')')}else ok(false,'mở lại khung 3D');
+    const p3=D.poles[2];xaCot=p3.id;xaVe();const b=panel.querySelector('[data-a="d3-nhu"]');ok(!!b,'cột kế có nút Như cột B2');if(b){b.click();ok(d3KieuCua(parse(p3.code))==='TT22-NG-2LT16-230','Như cột trước: ghi cả bộ một lần chạm')}}
+   DB.che='ha';const h={id:'h61',x:0,y:0,shape:'tron',code:'1;LT8,5;',cap:'ha',from:null,t:1};D.poles.push(h);xaCot='h61';xaVe();ok(!panel.querySelector('[data-a="d3-mo"]'),'cột hạ thế chưa có nút 3D (thư viện hình mới có trung thế)');
+  }finally{d3Truoc=tr0;for(const k of moi)delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;if(kv0===undefined)delete DB.d3Kv;else DB.d3Kv=kv0;editId=null;denId=null;datChe(che0||'ha',true);closePanel();$('#toast').hidden=true;title();saveNow();draw()}});
 /* trả mẫu bố trí nút đang dùng trước khi chạy test */
 const xongHet=()=>{if(coBT){if(bt0===undefined){boTriDat('ba',true);delete DB.boTri}else boTriDat(bt0,true);saveNow()}
 console.log(`\n${nOk} đạt, ${nSai} sai`);process.exit(nSai?1:0)};

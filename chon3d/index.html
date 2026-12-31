@@ -1,0 +1,267 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><title>Chọn vật tư bằng hình 3D</title>
+<!-- Trang này mở trong khung của khaosatdz (nút «Chọn bằng hình 3D» ở bảng Xà). Tự chứa, chạy khi mất mạng; đổi file trong thư mục này thì tăng D3_BAN ở index.html của app. -->
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<style>
+:root{--bg:#F4F6F5;--sf:#fff;--ln:#CDD7D2;--fg:#15201C;--mu:#56655F;--ink:#12443B;--inkfg:#fff;--hi:#F2B01E;--hifg:#241A00;--soft:#FBEFCB;--warn:#B4361F;--sky:#DCE6E8;--ui:system-ui,-apple-system,"Segoe UI",sans-serif;--mo:ui-monospace,"Roboto Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F1513;--sf:#18211E;--ln:#2E3B36;--fg:#E5ECE8;--mu:#9AABA4;--ink:#17594C;--hi:#F5BD3A;--soft:#3A2F10;--warn:#F08A6E;--sky:#26343A;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0F1513;--sf:#18211E;--ln:#2E3B36;--fg:#E5ECE8;--mu:#9AABA4;--ink:#17594C;--hi:#F5BD3A;--soft:#3A2F10;--warn:#F08A6E;--sky:#26343A;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.top{background:var(--ink);color:var(--inkfg);display:flex;align-items:center;gap:10px;padding:8px 16px;min-height:54px}
+.top h1{font-size:17px;margin:0;flex:1;min-width:0}
+.top input{width:84px;min-height:40px;border-radius:8px;border:1px solid #ffffff59;background:transparent;color:inherit;padding:0 10px;font:700 16px var(--mo)}
+.seg{display:flex;border:1px solid #ffffff59;border-radius:8px;overflow:hidden}.seg button{border:0;background:none;color:inherit;min-height:40px;padding:0 12px;font-weight:600;white-space:nowrap}.seg .on{background:var(--hi);color:var(--hifg)}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 16px 32px}
+.types{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.ty{flex:0 0 124px;display:flex;flex-direction:column;border:2px solid var(--ln);border-radius:12px;background:var(--sf);padding:6px;text-align:left;font-size:12.5px;line-height:1.3;font-weight:600}
+.ty img{display:block;width:100%;height:104px;object-fit:contain;background:var(--sky);border-radius:7px;margin-bottom:6px}.ty.on{border-color:var(--hi);background:var(--soft)}
+#st{position:relative;height:min(56vh,470px);min-height:330px;background:var(--sky);border:1px solid var(--ln);border-radius:14px;overflow:hidden;touch-action:none}#st canvas{display:block;width:100%;height:100%}
+.vw{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px}.vw button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--ln);background:var(--sf);font-weight:600;font-size:13.5px}.vw .on{background:var(--ink);color:var(--inkfg);border-color:var(--ink)}
+#tip{position:absolute;left:8px;right:8px;top:8px;background:var(--sf);border-radius:10px;padding:8px 12px;font-size:13.5px;border:1px solid var(--ln)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;min-width:0}.card h2{font-size:15px;margin:0 0 8px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--ln);padding:4px 0}
+.r>button{border:0;background:none;text-align:left;min-height:44px;padding:4px 0;min-width:0;overflow-wrap:anywhere}.r b{font:700 13.5px var(--mo);display:block}.r small{color:var(--mu);font-size:12.5px;display:block}.r .no{color:var(--warn)}.r.on{background:var(--soft);margin:0 -14px;padding:4px 14px}
+.q{display:flex;align-items:center;gap:2px}.q button{width:40px;height:40px;border-radius:9px;border:1px solid var(--ln);background:var(--bg);font-size:18px;font-weight:700}.q span{min-width:30px;text-align:center;font:700 15px var(--mo)}
+#sw{border:2px solid var(--hi)}#sw .hd{display:flex;gap:8px;align-items:start}#sw .hd h2{flex:1}
+.x{min-height:40px;padding:0 14px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);font-weight:600;white-space:nowrap}
+.op{display:block;width:100%;text-align:left;border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:8px 12px;margin-top:6px;min-height:48px}.op b{font:700 13.5px var(--mo)}.op small{display:block;color:var(--mu);font-size:12.5px}.op.on{background:var(--hi);color:var(--hifg);border-color:var(--hi)}.op.on small{color:inherit}.op i{float:right;font:600 12px var(--ui);color:var(--mu);margin-left:8px}.op i.that{color:#1c7a4f}.op.on i{color:inherit!important}.hd2{display:flex;align-items:center;gap:8px;min-height:40px}.hd2 h2{flex:1;margin:0}@media(max-width:899px){#sw .op:last-of-type{margin-bottom:4px}.wrap:has(#sw:not([hidden])) #st{position:sticky;top:0;z-index:5;height:44vh;min-height:280px}#sw{scroll-margin-top:46vh}}
+.nt{color:var(--mu);font-size:13px;margin:8px 0 0}.inp{width:100%;min-height:44px;border:1.5px solid var(--ln);border-radius:10px;padding:0 12px;background:var(--sf)}
+#code{font:500 13px/1.6 var(--mo);background:var(--bg);border-radius:9px;padding:10px 12px;overflow-wrap:anywhere;user-select:all}
+.pri{margin-top:10px;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--ink);color:var(--inkfg);font-weight:700}
+.dong{width:44px;height:44px;border:0;background:none;color:inherit;font-size:20px;margin-left:-10px}.goi{margin:0;font-size:14px;font-weight:600}.ty .hop{display:inline-block;background:var(--hi);color:var(--hifg);border-radius:6px;padding:1px 6px;font-size:11.5px;margin-top:3px}
+.nhan{position:sticky;bottom:0;z-index:6;background:var(--sf);border-top:1px solid var(--ln);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}.nhan>*{max-width:1148px;margin-left:auto;margin-right:auto}.nhan p{color:var(--mu);font-size:12.5px;margin-top:4px;margin-bottom:0;text-align:center}.nhan .pri{display:block;margin-top:0}
+#nhac:not(:empty){font-size:13.5px;color:var(--warn);font-weight:600;padding-bottom:8px}#nhac p{margin:0 0 4px}#nhac div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#nhac button{min-height:44px;padding:0 12px;border:1.5px solid var(--warn);border-radius:10px;background:none;color:inherit;font:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hai{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.hai button{min-height:44px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);font-weight:600}.hai .on{background:var(--ink);color:var(--inkfg)}
+.side{display:grid;gap:12px;align-content:start;min-width:0}
+@media (prefers-color-scheme:dark){.op i.that{color:#6fd3a2}}@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.types{grid-column:1/-1}#st{height:640px;position:sticky;top:12px}}
+</style>
+<header class="top"><button class="dong" id="dong" aria-label="Đóng, không ghi">✕</button><h1 id="so">Vật tư cột</h1><div class="seg" id="kv"><button data-v="22">22 kV</button><button data-v="35">35 kV</button></div></header>
+<main class="wrap"><p id="goi" class="goi" hidden></p><div class="types" id="ty" aria-label="Kiểu cột"></div>
+<div id="st"><div id="tip" role="status">Đang nạp hình…</div><div class="vw" id="vw"><button data-v="top">Đầu cột</button><button data-v="all">Cả cột</button><button data-v="low">Chân cột</button><button id="fps">Đo độ mượt</button></div></div>
+<div class="side"><section class="card" id="sw" hidden></section>
+<section class="card"><div class="hd2"><h2 id="lh">Vật tư</h2><button class="x" id="ve" hidden>Về ban đầu</button></div><div id="ls"></div><input class="inp" id="fi" style="margin-top:10px" placeholder="Thêm vật tư: gõ chống sét, RC, giáp níu…" autocomplete="off"><div id="fr"></div></section>
+<section class="card" id="ton" hidden></section></div></main>
+<footer class="nhan"><div id="nhac"></div><button class="pri" id="cp">Nhận</button><p id="cn"></p></footer>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from './OrbitControls.js';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const LIB={"22": [["TT22-DT-1LT16-190", "Đỡ thẳng, cột đơn 16 m", "thang"], ["TT22-NT-1LT18-323", "Néo thẳng mạch kép, cột đơn 18 m", "thang"], ["TT22-NG-2LT16-230", "Néo góc, cột đôi 16 m", "goc"], ["TT22-NC-2LT16-323", "Néo cuối mạch kép, cột đôi 16 m", "cuoi"], ["TT22-TB-2LT16-b", "Cầu dao, đầu cáp ngầm, cột đôi 16 m", ""], ["TT22-TB-2LT16-c", "Cầu dao rẽ nhánh cáp ngầm, cột đôi 16 m", ""], ["TT22-TB-1LT16-a", "Recloser, cột đơn 16 m", ""], ["TT22-TB-2LT16-a", "Recloser, cột đôi 16 m", ""], ["TT22-TB-2LT14-a", "Recloser 2 nguồn, cột đôi 14 m", ""], ["TT22-TB-2LT18-a", "Recloser 2 mạch cáp ngầm, cột đôi 18 m", ""]], "35": [["TT35-DT-1LT18-190", "Đỡ thẳng, cột đơn 18 m", "thang"], ["TT35-NG-2LT18-230", "Néo góc, cột đôi 18 m", "goc"], ["TT35-NG-2LT20-230", "Néo góc xà 3 tầng, cột đôi 20 m", "goc"], ["TT35-NG-2LT20-323", "Néo góc mạch kép, cột đôi 20 m", "goc"], ["TT35-NC-2LT20-190", "Néo cuối, cột đôi 20 m", "cuoi"], ["TT35-TB-1LT16-a", "Recloser, cột đơn 16 m", ""], ["TT35-TB-2LT16-a", "Recloser đo đếm có dao cách ly, cột đôi 16 m", ""], ["TT35-TB-2LT18-b", "Recloser và đo đếm, cột đôi 18 m", ""]]};
+const nm=s=>String(s).normalize('NFC').replace(/\s+/g,'').toUpperCase(),bd=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+let kv=22,ma='TT22-NG-2LT16-230',DM=[],BY={},d=null,L=[],cur=-1,vw='top',tok=0;const cache={};
+const XA='Xà, gông, thang, cổ dề';
+// Dữ liệu hình là JSON nén gzip (đuôi .z3d để máy chủ khỏi tự giải nén)
+const get=u=>fetch(u.replace(/\.json$/,'.z3d')).then(r=>{if(!r.ok)throw Error(r.status);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()});
+const load=m=>cache[m]??=get('data/'+m+'.json').then(a=>build(a[0]));
+const guess=t=>{const u=bd(t);return /^mong/.test(u)?'Móng':/^cot/.test(u)?'Cột':/su dung|chuoi/.test(u)?'Cách điện':/cau chi|recloser|cau dao|chong set/.test(u)?'Thiết bị':/xa |gong/.test(u)?XA:/tiep dia/.test(u)?'Tiếp địa':''};
+const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});$('st').prepend(R.domElement);R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,300);cam.up.set(0,0,1);sc.add(new T.HemisphereLight(0xffffff,0x9aa7ae,1.9));const sun=new T.DirectionalLight(0xffffff,2.1);sun.position.set(-30,-60,80);sc.add(sun);
+const gd=new T.Mesh(new T.CircleGeometry(9,48),new T.MeshBasicMaterial({color:0x8fa08a,transparent:true,opacity:.3,side:2,depthWrite:false}));sc.add(gd);const root=new T.Group();sc.add(root);
+const ctl=new OrbitControls(cam,R.domElement);ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>lite(true));ctl.addEventListener('end',()=>mt=setTimeout(()=>{lite(false)},180));ctl.maxDistance=70;ctl.minDistance=1;
+const V=a=>new T.Vector3(a[0]/1e3,a[1]/1e3,a[2]/1e3);
+// Dựng từng khối của thư viện thành lưới tam giác
+function geo(k){
+  if(k.l==='tru'||k.l==='xoay'){let pr,o,w;
+    if(k.l==='tru'){o=V(k.tu);w=V(k.den).sub(o);const L=w.length();w.normalize();pr=[[0,0],[0,k.r1/1e3],[L,k.r2/1e3],[L,0]]}
+    else{o=V(k.goc);w=new T.Vector3(...k.truc).normalize();pr=k.bien_dang.map(p=>[p[0]/1e3,p[1]/1e3])}
+    const n=k.l==='tru'?(k.r1>60?28:10):Math.min(k.so_mat||14,18),u=Math.abs(w.z)<.9?new T.Vector3(0,0,1):new T.Vector3(1,0,0),a=u.clone().addScaledVector(w,-u.dot(w)).normalize(),b=w.clone().cross(a),P=[];
+    const q=(p,t)=>o.clone().addScaledVector(w,p[0]).addScaledVector(a,p[1]*Math.cos(t)).addScaledVector(b,p[1]*Math.sin(t));
+    for(let i=0;i<pr.length-1;i++)for(let j=0;j<n;j++){const t=j/n*2*Math.PI,s=(j+1)/n*2*Math.PI,A=q(pr[i],t),B=q(pr[i],s),C=q(pr[i+1],s),D=q(pr[i+1],t);if(pr[i][1])P.push(A,B,C);if(pr[i+1][1])P.push(A,C,D)}
+    return P}
+  if(k.l==='thanh'){const o=V(k.tu),e=V(k.den),w=e.clone().sub(o).normalize(),u=k.truc_a?new T.Vector3(...k.truc_a):Math.abs(w.z)<.9?new T.Vector3(0,0,1):new T.Vector3(1,0,0),a=u.addScaledVector(w,-u.dot(w)).normalize(),b=w.clone().cross(a);
+    const end=(c,cut)=>k.mat.map(m=>{const p=c.clone().addScaledVector(a,m[0]/1e3).addScaledVector(b,m[1]/1e3);if(cut){const N=new T.Vector3(...cut),d=N.dot(w);if(Math.abs(d)>.1)p.addScaledVector(w,c.clone().sub(p).dot(N)/d)}return p});
+    const A=end(o,k.cat_dau),B=end(e,k.cat_cuoi),m=k.mat.map(x=>new T.Vector2(x[0],x[1])),P=[],n=m.length;
+    for(const t of T.ShapeUtils.triangulateShape(m,[])){P.push(A[t[2]],A[t[1]],A[t[0]],B[t[0]],B[t[1]],B[t[2]])}
+    for(let i=0;i<n;i++){const j=(i+1)%n;P.push(A[i],A[j],B[j],A[i],B[j],B[i])}return P}
+  if(k.l==='hop'){const g=new T.BoxGeometry(...k.kich.map(x=>x/1e3)).toNonIndexed();g.rotateZ((k.xoay_z||0)*Math.PI/180);g.translate(...k.tam_hop.map(x=>x/1e3));return g}
+  return tube(k.diem.map(V),k.r/1e3)}
+function tube(pts,r,n=6){const P=[],R=[];let a=null;
+  pts.forEach((p,i)=>{const w=pts[Math.min(i+1,pts.length-1)].clone().sub(pts[Math.max(i-1,0)]).normalize();if(!a)a=Math.abs(w.z)<.9?new T.Vector3(0,0,1):new T.Vector3(1,0,0);a=a.clone().addScaledVector(w,-a.dot(w)).normalize();const b=w.clone().cross(a);R.push([...Array(n)].map((_,j)=>{const t=j/n*2*Math.PI;return p.clone().addScaledVector(a,r*Math.cos(t)).addScaledVector(b,r*Math.sin(t))}))});
+  for(let i=0;i<R.length-1;i++)for(let j=0;j<n;j++){const s=(j+1)%n;P.push(R[i][j],R[i][s],R[i+1][s],R[i][j],R[i+1][s],R[i+1][j])}return P}
+const buf=(pos,col)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));if(col)g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();return g};
+// Gộp khối theo dòng vật tư để bấm chọn được
+const pts=k=>k.diem||(k.goc?[k.goc]:k.tam_hop?[k.tam_hop]:[k.tu,k.den]);
+const byC=ks=>{const m=new Map();for(const k of ks){if(!m.has(k.c))m.set(k.c,[]);m.get(k.c).push(k)}return m};
+function build(d){d.cl=d.vt.map(()=>[]);for(const k of d.k)if(k.v>=0)d.cl[k.v].push(k);d.cl=d.cl.map(byC);d.g0={};d.H=d.dai-d.chon;return d}
+const mesh=(ks,bolt)=>{const P=[],C=[];for(const k of ks){if(!!k.b!==bolt)continue;const c=new T.Color(k.m),g=geo(k);let n;if(g.isBufferGeometry){const a=g.attributes.position.array;for(const x of a)P.push(x);n=a.length/3}else{for(const p of g)P.push(p.x,p.y,p.z);n=g.length}for(let i=0;i<n;i++)C.push(c.r,c.g,c.b)}return P.length?buf(P,C):null};
+// Biến đổi khối: dời điểm theo f, phóng quanh gốc theo z
+const mp=(k,f,z=1)=>{const o={...k};for(const a of['tu','den','goc','tam_hop'])if(k[a])o[a]=f(k[a]);if(k.diem)o.diem=k.diem.map(f);if(z!==1){for(const a of['r','r1','r2'])if(k[a])o[a]=k[a]*z;for(const a of['bien_dang','mat'])if(k[a])o[a]=k[a].map(p=>[p[0]*z,p[1]*z]);if(k.kich)o.kich=k.kich.map(x=>x*z)}return o};
+const up=dz=>p=>[p[0],p[1],p[2]+dz];
+
+// ---- Mã nào vẽ được hình gì ----
+const HX={'XDB22-1LT-SD':'XĐB22-1LT-SĐ','XDV35-1T':'XĐV35-1T','XNB22-1LT':'XNB22-1LT','XNB35-1LT':'XNB35-1LT','XNB22-1LT-MK':'XNB22-1LT-MK(323)','XNB22-2TD':'XNB22-2TD','XNB22-2TD-MK':'XNB22-2TD-MK(323)','XNB22-2TN':'XNB22-2TN','XNB35-2TD':'XNB35-2TD','XNB35-2TN':'XNB35-2TN','XNB35-2TN-MK':'XNB35-2TN-MK-ĐB','XNL35-2TN-3T':'XNL35-2TN-3T'};
+const HM={'MT-5':1500,'MT-8':2100,'MT-8B':2500,'MTK-8':2100,'MTK-8B-230':2300,'MTK-8B-323':2500};
+const cd=r=>nm(r[0]).replace(/^(TA|TBA|MC|TT)-/,'');
+const kC=r=>{const c=cd(r);return r[4]==='Cột'?'cot':r[4]==='Móng'?'mong':r[4]==='Tiếp địa'?'td':/^GCB?-/.test(c)?'gong':/^X/.test(c)?(/^X(N|ĐB|ĐV|R)/.test(c)?'xa':'xaphu'):/^THANG/.test(c)?'thang':/^GTT|^GCĐ/.test(c)?'ghe':/^COLIE|^CD|^CS|^BTĐ|^ĐC-/.test(c)?'code':/^C[NĐ]K?-/.test(c)?'chuoi':/^SĐ-/.test(c)?'su':/^SI/.test(c)?'fco':/^CSV/.test(c)?'csv':/^CDPT/.test(c)?'cd':/^TĐK/.test(c)?'tdk':'khac'};
+const kT=t=>{const u=bd(t);return /^(cot|cap cot)/.test(u)?'cot':/^mong/.test(u)?'mong':/^gong/.test(u)?'gong':/^thang/.test(u)?'thang':/^ghe/.test(u)?'ghe':/^coli/.test(u)?'code':/^(xa|to hop xa)/.test(u)?'xa':/^chuoi/.test(u)?'chuoi':/^su dung/.test(u)?'su':/^cau chi/.test(u)?'fco':/^chong set/.test(u)?'csv':/^cau dao/.test(u)?'cd':/^tu dieu/.test(u)?'tdk':/^tiep dia/.test(u)?'td':'khac'};
+const same=(l,r)=>l.r0?r===l.r0:false;
+const cotSo=r=>{const n=r[2],L=+cd(r).match(/^LT(?:MB)?(\d+)/)[1]*1e3,m=n.match(/ngọn (\d+) x gốc (\d+)/i),t=m?+m[1]:/24\.0/.test(n)?230:/35\.0/.test(n)?323:190;return{L,t,b:m?+m[2]:t+L/75,gd:!m}};
+const kvR=r=>{const m=cd(r).match(/(?:^|[A-ZĐ-])(22|24|35)/);return m?(m[1]==='35'?35:22):0};
+// Trả về cách vẽ: that = đúng hình trong thư viện hoặc tính từ kích thước danh mục, gan = hình gần đúng, khong = chưa có
+function ve(l,r){
+  if(!r||same(l,r))return{t:'that',goc:1};const k=kC(r),c=cd(r),two=/-2LT/.test(ma);
+  if(k!==l.k)return{t:'khong'};const lk=kvR(r)&&kvR(r)!==kv?` Mã này là ${kvR(r)===35?35:22} kV, cột đang là ${kv} kV.`:'';
+  if(k==='cot'){const x=cotSo(r);return{t:x.gd?'gan':'that',cot:x,nt:x.gd?'Danh mục không ghi cỡ ngọn cột, em vẽ theo cỡ ngọn '+x.t+'.':''}}
+  if(k==='mong'){if(/^BPQM|^MKE/.test(c))return{t:'khong'};const s=c.match(/SÂU(\d),(\d)/),b=c.replace(/\(.*$/,'').replace(/-ĐY$/,'');let id=b,g=false;if(!HM[b]){g=true;id=/^MTK/.test(b)?(/8B/.test(b)?'MTK-8B-230':'MTK-8'):b==='MT-4'?'MT-5':'MT-8'}
+    return{t:g||/ĐY/.test(c)?'gan':'that',mong:id,sau:s?+(s[1]+s[2])*100:({'MT-8':2300,'MTK-8':2300}[b]||HM[id]),nt:(g?`Hình mượn móng ${id}.`:'')+(/^MTK/.test(b)!==two?` Móng này dùng cho cột ${two?'đơn':'đôi'}.`:'')}}
+  if(k==='gong'){const L=+c.match(/\d+/)[0],n=L<=14?3:L<=18?4:5,id=/^GCB/.test(c)?(/323/.test(c)?'GCB-323':'GCB-230'):'GC';return{t:L>20?'gan':'that',gong:id,n,nt:L>20?'Hình mượn gông 20 m.':''}}
+  if(k==='xa'){const b=c.replace(/\(.*\)/,'');let id=Object.keys(HX).find(x=>nm(HX[x])===c),g=!id;if(g){const o=/2T?D|2LT\/D/.test(b)?'2TD':/2TN|2LT\/N/.test(b)?'2TN':/1LT|1T\b/.test(b)?'1LT':'';const v=kvR(r)||kv,mk=/MK|K35/.test(b),l3=/3T/.test(b);
+      let best=-9;for(const x in HX){const q=bd(HX[x]).toUpperCase();let p=0;if(!o||!q.includes(o)&&!(o==='1LT'&&/1T/.test(q)))continue;p+=(q.includes(''+v)?2:0)+(/MK/.test(q)===mk?3:-3)+(/3T/.test(q)===l3?3:-3)+((/^XN/.test(q)===/^X[NR]/.test(b))?2:-2);if(p>best){best=p;id=x}}
+      if(best<4)return{t:'khong'}}
+    const d2=/-?2(T|LT)/.test(HX[id]);return{t:g?'gan':'that',xa:id,nt:(g?`Hình mượn xà ${HX[id]}.`:'')+(d2!==two?` Xà này dùng cho cột ${d2?'đôi':'đơn'}.`:'')+lk}}
+  if(k==='chuoi'){if(/^CĐ/.test(c))return{t:'khong'};const p=/[BT]$/.test(c),kep=/^CNK/.test(c);return{t:!p&&!kep&&!lk?'that':'gan',ch:{p,kep,gn:/B$/.test(c)},nt:(p?'Chuỗi polymer vẽ minh họa, giữ đúng điểm mắc trên xà và đầu dây.':kep?'Chuỗi kép vẽ minh họa, giữ đúng điểm mắc trên xà và đầu dây.':'')+lk}}
+  if(k==='su'||k==='csv'||k==='fco'){const z={su:1.27,csv:1.16,fco:1.38}[k],K=kvR(r)||kv;return{t:'that',z:K===kv?1:K===35?z:1/z,nt:lk}}
+  if(k==='td'){const id=/^RC-4-CD/.test(c)?'RC-4-CD':/^RC/.test(c)?'RC-4':'';return id?{t:c===id||c==='RC-4'?'that':'gan',td:id,nt:c===id?'':'Hình mượn tiếp địa '+id+'.'}:{t:'khong'}}
+  return{t:'khong'}}
+// Chuỗi polymer và chuỗi kép: dựng giữa hai điểm mắc sẵn có
+function chuoi(ks,o){const D=ks.filter(k=>k.d&&/xoay/.test(k.l)),out=[];if(!D.length)return ks;const a=new T.Vector3(...D[0].truc),A=new T.Vector3(...D[0].goc),Z=new T.Vector3(...D.at(-1).goc);if(Z.clone().sub(A).dot(a)<0)a.negate();
+  const s=A.clone().addScaledVector(a,-38),e=Z.clone().addScaledVector(a,134),n=new T.Vector3(-a.y,a.x,0).normalize(),L=e.distanceTo(s),ar=v=>[v.x,v.y,v.z],b=D[0];
+  for(const k of ks)if(!k.d&&!(o.gn&&k.e))out.push(k);
+  const bdg=[[0,0],[0,20],[62,20],[62,13]];for(let x=78,i=0;x<L-90;x+=30,i++){const r=i%2?37:50;bdg.push([x,13],[x+3,r],[x+7,r],[x+13,13])}bdg.push([L-62,13],[L-62,20],[L,20],[L,0]);
+  for(const f of o.kep?[-200,200]:[0]){const h=n.clone().multiplyScalar(f);if(o.p)out.push({...b,l:'xoay',m:'#9c4a3a',goc:ar(s.clone().add(h)),truc:ar(a),bien_dang:bdg,so_mat:14,d:0});else for(const k of D){const g=new T.Vector3(...k.goc).add(h);out.push({...k,goc:ar(g)})}}
+  if(o.kep)for(const p of[s,e])out.push({...b,l:'thanh',m:'#aab8c7',tu:ar(p.clone().addScaledVector(n,-235)),den:ar(p.clone().addScaledVector(n,235)),mat:[[-6,-32],[6,-32],[6,32],[-6,32]],truc_a:[0,0,1],d:0});
+  if(o.gn){const E=ks.filter(k=>k.e),q=new T.Vector3();for(const k of E)q.add(new T.Vector3(...pts(k)[0]));q.divideScalar(E.length||1);let g=null,gd=1e9;for(const w of o.day||[]){const P=w.diem.map(p=>new T.Vector3(...p));for(const Q of[P,[...P].reverse()]){const x=Q[0].distanceTo(q);if(x<gd){gd=x;g=Q}}}if(g){const R=[e.clone().addScaledVector(a,60),g[0]];let c=0;for(let i=1;i<g.length&&c<650;i++){const s=g[i].distanceTo(g[i-1]),t=Math.min(s,650-c);R.push(g[i-1].clone().lerp(g[i],t/s));c+=t}out.push({...b,l:'duong',m:'#59636d',diem:R.map(ar),r:14,d:0})}}
+  return out}
+let BP=null,HD={};
+async function nap(v){if((v.mong||v.gong||v.td)&&!BP)BP=await get('data/bp.json');if(v.xa&&!HD[v.xa])HD[v.xa]=await get('data/xa-'+v.xa+'.json')}
+const xaDung=c=>/^Xà (néo|đỡ) ?(bằng|vượt|lệch)/.test(c),laTB=()=>/-TB-/.test(ma);
+// Số phía dây kéo về theo VAI của cột, không theo cột đã cho mượn hình xà: néo góc, néo thẳng, đỡ thẳng = 2 phía; cột cuối = 1 phía; cột thiết bị = như hình gốc.
+// Xà mượn từ cột 1 phía mà cột này cần 2 phía thì soi gương chuỗi + dây sang phía kia; ngược lại thì bỏ bớt phía thừa cùng dây lèo và sứ đỡ lèo.
+const tamY=ks=>{const p=ks.flatMap(pts);return p.reduce((a,q)=>a+q[1],0)/p.length},benCua=c=>new Set(c.map(([,ks])=>tamY(ks)<0?-1:1));
+function phia(h){if(!h)return h;const C=[...byC(h.k.filter(k=>k.g==='chuoi'))];if(!C.length)return h;const g=benCua(C),a=benCua(L.filter(l=>l.k==='chuoi'&&l.i<d.vt.length).flatMap(l=>[...d.cl[l.i]]));
+  const can=/-(NG|NT|DT)-/.test(ma)?2:a.size;if(!can||can===g.size)return h;const kh=ma+'|'+[...a];h.ph??={};if(h.ph[kh])return h.ph[kh];
+  if(can===2){const q=p=>[p[0],-p[1],p[2]];return h.ph[kh]={...h,soi:1,k:[...h.k,...h.k.filter(k=>k.g==='chuoi'||k.g==='day').map(k=>{const o=mp(k,q);for(const t of['truc','truc_a'])if(k[t])o[t]=q(k[t]);o.c=k.c+' (phía kia)';return o})]}}
+  const giu=[...a][0],bo=new Set(C.filter(([,ks])=>(tamY(ks)<0?-1:1)!==giu).map(x=>x[0]));return h.ph[kh]={...h,k:h.k.filter(k=>k.g==='chuoi'?!bo.has(k.c):k.g==='day'?(tamY([k])<0?-1:1)===giu:k.g==='xa')}}
+const dau=()=>{const x=L.find(l=>l.k==='xa'&&l.i<d.vt.length);return x&&x.q>0&&x.v?.xa&&!x.v.goc?phia(HD[x.v.xa]):null};
+// Các khối của một dòng vật tư sau khi đổi mã
+function khoi(l){const h=dau(),c=L.find(x=>x.k==='cot'),m=L.find(x=>x.k==='mong'),v=l.v||{},H0=d.H,ch=m?.v?.mong?m.v.sau:d.chon,cot=c?.v?.cot,H1=(cot?cot.L:d.dai)-ch,dz=H1-H0;let M=l.i<d.vt.length?[...d.cl[l.i]]:[],xong=false;
+  const dn=(g,cao)=>[...byC(h.k.filter(k=>k.g===g))].map(([c,k])=>[c,k.map(k=>mp(k,up(H1-h.cao)))]);
+  if(h){const dauL=k=>L.find(x=>x.k===k&&!x.chet&&(k!=='su'||!laTB()));
+    if(l.k==='xa'&&l.i<d.vt.length){const ph=M.filter(([c])=>!xaDung(c));return[...dich(ph,H0,dz),...dn('xa')].flatMap(x=>x[1])}
+    if(l.k==='chuoi'){M=dauL('chuoi')===l?dn('chuoi'):[];xong=true}
+    if(l.k==='su'&&!laTB()){M=dauL('su')===l?dn('su'):[];xong=true}
+    if(/^Dây dẫn/.test(l.ten)){return L.find(x=>/^Dây dẫn/.test(x.ten))===l?dn('day').flatMap(x=>x[1]):[]}
+    if(/^Dây lèo/.test(l.ten)&&!laTB())return L.find(x=>/^Dây lèo/.test(x.ten))===l?dn('leo').flatMap(x=>x[1]):[]}
+  if(l.k==='cot'&&(cot||dz||ch!==d.chon)){const o=[],K=M.flatMap(x=>x[1]),tr=K.find(k=>k.n==='cot'),b0=tr.r1,t0=tr.r2,b1=cot?cot.b/2:b0,t1=cot?cot.t/2:t0,R0=z=>b0+(t0-b0)*(z+d.chon)/d.dai,R1=z=>b1+(t1-b1)*(z+ch)/(H1+ch);
+    for(const k of K){const T_=k.tu||k.goc;if(k.n==='cot'){const s=x=>Math.abs(x)<1?0:Math.sign(x);o.push({...k,tu:[k.tu[0]+s(k.tu[0])*(b1-b0),k.tu[1]+s(k.tu[1])*(b1-b0),-ch],den:[k.den[0]+s(k.den[0])*(t1-t0),k.den[1]+s(k.den[1])*(t1-t0),H1],r1:b1,r2:t1});continue}
+      const z=T_?.[2]??0,tp=z>H0-50,z1=tp?z+dz:z,dr=R1(z1)-R0(z),f=p=>{const cx=Math.abs(p[0])>60&&d.cl[0].size>2?Math.sign(p[0])*Math.abs(tim(K,z,d)):0,rx=p[0]-cx,ry=p[1],q=Math.hypot(rx,ry),e=q>1?dr*Math.min(1,q/R0(z)):0;return[p[0]+(q>1?rx/q*e:0)+(cx?Math.sign(cx)*dr:0),p[1]+(q>1?ry/q*e:0),p[2]+(tp?dz:0)]};const n=mp(k,f);if(k.r1)n.r1=k.r1+dr;if(k.r2)n.r2=k.r2+dr;o.push(n)}return o}
+  if(v.mong){const g=BP.mong[v.mong];return g.k.map(k=>{const z=v.sau/g.chon,n=mp(k,p=>[p[0],p[1],p[2]<0?p[2]*z:p[2]]);if(k.kich)n.kich=[k.kich[0],k.kich[1],k.kich[2]*(k.tam_hop[2]<0?z:1)];return n})}
+  if(v.gong){const g=[...byC(BP.gong[v.gong].k)].map(x=>x[1]),o=[];for(let i=0;i<v.n;i++){const s=g[Math.min(i,g.length-1)],zz=s.map(k=>pts(k)[0][2]),c0=(Math.min(...zz)+Math.max(...zz))/2,lo=900,hi=H1*.8;for(const k of s)o.push(mp(k,up(hi-(hi-lo)*i/(v.n-1)-c0)))}return o}
+  if(v.td){const g=BP.td[v.td+(/-2LT/.test(ma)?'/2':'/1')];return g.k.map(k=>mp(k,p=>[p[0],p[1],p[2]>0?p[2]*H1/g.cao:p[2]]))}
+  if(!xong)M=dich(M,H0,dz);
+  if(v.ch&&!v.goc){const day=h?dn('day').flatMap(x=>x[1]):L.filter(x=>/^Dây dẫn/.test(x.ten)&&x.i<d.vt.length).flatMap(x=>dich([...d.cl[x.i]],H0,dz)).flatMap(x=>x[1]);M=M.map(([c,k])=>[c,chuoi(k,{...v.ch,day})])}
+  if(v.z&&v.z!==1)M=M.map(([c,k])=>{const S=l.k==='fco'||l.k==='csv'?tach(k):[k];return[c,S.flatMap(k=>{const b=pts(k.reduce((a,x)=>pts(x)[0][2]<pts(a)[0][2]?x:a))[0],s=l.k==='su'?pts(k[0])[0]:b;return k.map(x=>mp(x,p=>p.map((q,i)=>s[i]+(q-s[i])*v.z),v.z))})]});
+  if(M.length===l.n0&&l.q<l.n0)M=M.slice(0,Math.max(0,l.q));
+  return M.flatMap(x=>x[1])}
+const tim=(K,z,d)=>{const t=K.find(k=>k.n==='cot');return t.tu[0]+(t.den[0]-t.tu[0])*(z+d.chon)/d.dai};
+// Dòng gộp 3 pha: tách từng quả theo khoảng hở lớn trên trục x hoặc y
+function tach(ks){let best=null;for(const a of[0,1]){const s=[...ks].map(k=>[pts(k)[0][a],k]).sort((x,y)=>x[0]-y[0]),g=[[s[0][1]]];for(let i=1;i<s.length;i++){if(s[i][0]-s[i-1][0]>260)g.push([]);g.at(-1).push(s[i][1])}if(!best||g.length>best.length)best=g}return best}
+const dich=(M,H0,dz)=>!dz?M:M.map(([c,ks])=>{let lo=1e9,hi=-1e9;for(const k of ks)for(const p of pts(k)){lo=Math.min(lo,p[2]);hi=Math.max(hi,p[2])}const w=hi>H0*.4?1:0;if(/^Gông/.test(c))return[c,ks.map(k=>mp(k,up(dz*(lo+hi)/2/H0)))];if(hi-lo>H0*.4)return[c,ks.map(k=>mp(k,p=>[p[0],p[1],p[2]>0?p[2]+dz*w*p[2]/hi:p[2]]))];return[c,ks.map(k=>mp(k,up(w*dz)))]});
+// Dựng lại: chỉ dòng nào đổi mới tính lại
+function dung(){const h=dau(),m=L.find(x=>x.k==='mong'),c=L.find(x=>x.k==='cot'),st=[h?h.tu:'',m?.v?.sau||'',c?.r&&c.v?.cot?c.r[0]:''].join('|');
+  for(const l of L){const key=l.q<=0||l.chet?'x':[st,l.v?.goc?'':l.r?.[0]||'',Math.min(l.q,l.n0||1),l.i<d.vt.length?'':'+'].join('|');if(l.key===key&&l.ob)continue;l.key=key;for(const o of l.ob||[]){root.remove(o);if(!o.userData.g0)o.geometry.dispose();o.material.dispose()}l.ob=[];if(key==='x')continue;
+    const plain=l.i<d.vt.length&&(!l.v||l.v.goc)&&st==='||'&&l.q>=(l.n0||0);const gs=plain?d.g0[l.i]??=[mesh(khoi(l),false),mesh(khoi(l),true)]:(k=>[mesh(k,false),mesh(k,true)])(khoi(l));
+    gs.forEach((g,b)=>{if(!g)return;const o=new T.Mesh(g,mat());o.userData={v:l.i,b:!!b,g0:plain};l.ob.push(o);root.add(o)})}
+  to()}
+// Đổi mã một dòng rồi cập nhật hình và các dòng đi kèm
+let lan=0;async function doi(l,r,im){const n=++lan,v=ve(l,r);$('tip').textContent='Đang đổi hình…';try{await nap(v)}catch{$('tip').textContent='Không nạp được hình của mã này. Kiểm tra mạng rồi chạm lại.';return}if(n!==lan||L[l.i]!==l)return;
+  l.r=r;l.v=v;l.kem='';if(l.k==='xa'&&l.i<d.vt.length)kem(l);dung();if(im)return;const f=huong(l);if(f&&f!==vw)nhin(f);list()}
+const huong=l=>l.k==='mong'||l.k==='td'?'low':l.k==='cot'||l.k==='gong'?'all':['xa','chuoi','su'].includes(l.k)?'top':'';
+function kem(x){const h=dau(),tb=laTB(),w=[];for(const l of L)if(l.qx!==undefined){l.q=l.qx;l.n0=l.nx;delete l.qx;if(l.auto)l.chet=true}
+  if(!h)return;const cap=x.v.xa.includes('35')?'35':'24';
+  for(const [k,mc,t] of[['chuoi','CN-','chuỗi néo'],['su','SĐ-','sứ đứng']]){if(k==='su'&&tb)continue;const n=byC(h.k.filter(b=>b.g===k)).size;let A=L.filter(l=>l.k===k&&(!l.chet||l.auto));const q=A.filter(l=>!l.chet).reduce((a,l)=>a+l.q,0);
+    if(!A.length&&n){const r=BY[nm(mc+cap)],l={i:L.length,ma:r[0],ten:r[2],dv:r[3],q:0,r,g0:r[0],r0:r,k,v:{t:'that',goc:1},auto:1};L.push(l);A=[l]}
+    A.forEach((l,i)=>{l.chet=false;l.qx=l.auto?0:l.q;l.nx=l.n0;l.q=i?0:n;l.n0=n});if(q!==n)w.push(`${t} từ ${q} thành ${n}`)}
+  if(w.length)x.kem=` Đổi theo xà: ${w.join(', ')}.`;if(h.soi)x.kem+=' Phía sau vẽ đối xứng, chưa vẽ dây lèo.';if(tb)x.kem+=' Dây lèo xuống thiết bị chưa nối lại theo xà mới.'}
+const mat=()=>new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.08,side:2});
+// Dòng đang chọn sáng vàng nhưng vẫn thấy màu thật; mã chưa có hình thì mờ đi
+function to(){for(const o of root.children){const l=L[o.userData.v],m=o.material,c=l&&l.i===cur,g=l?.v?.t==='khong';m.emissive.set(c?0xF2A000:0);m.emissiveIntensity=c?.24:1;if(m.transparent!==g){m.transparent=g;m.opacity=g?.3:1;m.depthWrite=!g;m.needsUpdate=true}}draw()}
+let rq=0;function draw(){if(rq)return;rq=1;requestAnimationFrame(()=>{rq=0;R.render(sc,cam)})}
+// Khi đang xoay: giảm độ nét và ẩn bu lông để giữ mượt, dừng tay thì trả lại
+let mv=0,mt=0;const PR=Math.min(devicePixelRatio,2);
+function lite(on){clearTimeout(mt);if(on===mv)return;mv=on;R.setPixelRatio(on?Math.min(PR,1.25):PR);root.traverse(o=>{if(o.userData.b)o.visible=!on});size()}
+async function doMuot(b){const c=cam,p=c.position.clone(),t=ctl.target.clone(),d0=p.clone().sub(t),F=[];let a=0,l=0,k=0;b.disabled=true;b.textContent='Đang đo…';lite(true);
+  await new Promise(ok=>{const T0=performance.now(),f=n=>{if(l&&k>3)F.push(n-l);l=n;k++;a=(n-T0)/4000;c.position.copy(t).add(d0.clone().applyAxisAngle(new T.Vector3(0,0,1),a*2*Math.PI));c.lookAt(t);R.render(sc,c);a<1?requestAnimationFrame(f):ok()};requestAnimationFrame(f)});
+  c.position.copy(p);ctl.update();lite(false);draw();F.sort((x,y)=>x-y);const avg=F.reduce((x,y)=>x+y,0)/F.length||0;b.disabled=false;window.__fps={n:F.length,avg};b.textContent=F.length?`${Math.round(1000/avg)} hình/giây, chậm nhất ${Math.round(F.at(-1))} ms`:'Đo lại'}
+
+function size(){const w=$('st').clientWidth,h=$('st').clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}
+new ResizeObserver(()=>{size();if(d)view(vw)}).observe($('st'));
+function view(v){vw=v;for(const b of $('vw').children)b.classList.toggle('on',b.dataset.v===v);const cr=L.find(l=>l.k==='cot')?.v?.cot,mg=L.find(l=>l.k==='mong')?.v,bur=(mg?.mong?mg.sau:d.chon)/1e3,top=(cr?cr.L:d.dai)/1e3-bur;
+  const [z,h,w]=v==='top'?[top-1.1,6.8,5.2]:v==='low'?[1.1-bur/2,bur+5.4,4.5]:[(top-bur)/2-.3,(top+bur)*1.6,5.5];const t=Math.tan(15*Math.PI/180),D=Math.max(h/2/t,w/2/t/cam.aspect);
+  const a=v==='low'?.12:.2;ctl.target.set(0,0,z);cam.position.set(D*.66*Math.cos(a),-D*.75*Math.cos(a),z+D*Math.sin(a));ctl.update();draw()}
+function nhin(v){view(v);for(const b of $('vw').children)if(b.dataset.v)b.classList.toggle('on',b.dataset.v===v)}
+const dm=m=>m?BY[nm(m)]:null;
+async function open(m){const t=++tok;$('tip').textContent='Đang nạp hình…';let x;try{x=await load(m)}catch(e){$('tip').textContent='Không nạp được hình. Kiểm tra mạng rồi chạm lại kiểu cột.';delete cache[m];return}if(t!==tok)return;
+  ma=m;kv=+m.slice(2,4);d=x;L=d.vt.map((v,i)=>({i,ma:v.ma,ten:v.ten,dv:v.dv,q:Math.max(1,Math.round(v.sl)),q0:Math.max(1,Math.round(v.sl)),day:/^Dây|^Cáp ngầm|^Ống/.test(v.ten),r:dm(v.ma),r0:dm(v.ma),g0:v.ma,k:kT(v.ten),n0:d.cl[i].size}));cur=-1;for(const l of L)if(l.day)l.k='day';
+  for(const c of[...root.children]){root.remove(c);c.material.dispose();if(!c.userData.g0)c.geometry.dispose()}dung();
+  size();view(vw);all()}
+function all(){$('kv').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===kv));
+  $('ty').innerHTML=[...LIB[kv]].sort((a,b)=>(GOI.vai&&b[2]===GOI.vai)-(GOI.vai&&a[2]===GOI.vai)).map(([m,t,v])=>`<button class="ty${m===ma?' on':''}" data-m="${m}"><img src="anh/${m}.webp" alt="" loading="lazy">${t}${GOI.vai&&v===GOI.vai?`<span class="hop">${v==='goc'?'Hợp góc '+Math.round(GOI.goc)+'°':v==='thang'?'Hợp tuyến thẳng':'Nếu là cột cuối'}</span>`:''}</button>`).join('');list()}
+const grp=l=>l.r?l.r[4]:guess(l.ten);
+const tin=l=>{const v=l.v;if(l.i>=d.vt.length&&!l.auto)return'Vật tư thêm chưa có chỗ trên hình';if(!v||v.goc)return'';return(v.t==='khong'?'Mã này chưa có hình. Phần mờ là loại cũ, để biết vị trí.':v.t==='gan'?'Hình gần đúng. '+(v.nt||''):'Hình đã đổi theo.'+(v.nt?' '+v.nt:''))+(l.kem||'')};
+function list(){const S=L.filter(l=>!l.day&&l.q>0&&!l.chet);$('lh').textContent=`${S.length} loại vật tư, đã điền sẵn`;
+  $('ls').innerHTML=S.map(l=>`<div class="r${cur===l.i?' on':''}"><button data-i="${l.i}"><b class="${l.r?'':'no'}">${l.r?esc(l.r[1]):'Chưa có mã, chạm để chọn'}</b><small>${esc(l.r?l.r[2]:l.ten)}</small></button><div class="q"><button data-d="-1" data-i="${l.i}" aria-label="Bớt 1">−</button><span>${l.q}</span><button data-d="1" data-i="${l.i}" aria-label="Thêm 1">+</button></div></div>`).join('');
+  dung();const doiR=L.some(l=>!l.auto&&(l.r!==l.r0||l.i<d.vt.length&&l.q!==l.q0));$('ve').hidden=!doiR;
+  const c=L[cur];$('tip').textContent=c?(c.r?c.r[2]:c.ten)+(tin(c)?'. '+tin(c):''):'Chạm vào xà, sứ, cầu dao hay chân cột để đổi loại khác.';swap();code()}
+function fit(l,r){let s=kC(r)===l.k?20:0;s+={that:1,gan:0,khong:-1}[ve(l,r).t];const c=nm(r[0]),n=bd(r[2]),t=bd(l.ten),two=/-2LT/.test(ma)?2:1;
+  if(kv===22?/22|24/.test(c):/35/.test(c))s+=4;else if(/22|24|35/.test(c)&&r[4]!=='Cột'&&r[4]!=='Móng')s-=6;
+  if(r[4]===XA){const m=c.match(/-(\d)(LT|T)/);if(m)s+=+m[1]===two?3:-2;if(l.g0&&c.slice(0,2)===nm(l.g0).replace(/^TA-/,'').slice(0,2))s+=3}
+  if(r[4]==='Cách điện'){if(/su dung/.test(t)===/su dung/.test(n))s+=3;if(/neo/.test(t)&&/neo/.test(n))s+=2}
+  if(r[4]==='Thiết bị'){for(const k of['chong set','cau chi','cau dao','recloser'])if(t.includes(k)&&n.includes(k))s+=8}
+  if(r[4]==='Cột'){const a=ma.match(/LT(\d+)/)[1];if(c.includes('LTMB'+a)||c.includes('LT'+a))s+=5}
+  if(r[4]==='Móng'){const k=/^mong cot doi/.test(t)?/MTK/.test(c):/MT-/.test(c);s+=k?4:-4;const z=l.ten.match(/MTK?-8B?(-\d+)?/);if(z&&c.includes(nm(z[0])))s+=3;const y=l.ten.match(/sâu (\d,\d)/);if(y&&c.includes('SÂU'+y[1]))s+=2}
+  if(/^TBA-/.test(c)&&r[4]!==XA)s-=3;return s}
+const bh=(l,r)=>{const t=ve(l,r).t;return`<i class="${t}">${t==='that'?'có hình':t==='gan'?'hình gần đúng':'chưa có hình'}</i>`};let more=false;function swap(){const l=L[cur],o=$('sw');o.hidden=!l;if(!l)return;const g=grp(l),a=DM.filter(r=>r[4]===g).map(r=>[fit(l,r)+(l.r===r?50:0),r]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);
+  o.innerHTML=`<div class="hd"><h2>Đổi ${esc(l.r?l.r[1]:l.ten)}</h2><button class="x" data-x="del">Bỏ</button><button class="x" data-x="ok">Xong</button></div>`+(a.length?a.slice(0,more?40:5).map(r=>`<button class="op${r===l.r?' on':''}" data-s="${esc(r[0])}"><b>${esc(r[1])}</b>${bh(l,r)}<small>${esc(r[2])}</small></button>`).join('')+(a.length>5&&!more?`<button class="op" data-x="more">Xem thêm trong nhóm (${a.length} mã)</button>`:''):'<p class="nt">Danh mục chưa có nhóm này.</p>')+(tin(l)?`<p class="nt">${esc(tin(l))}</p>`:'')}
+let MA2=null;function code(){const S=chinh(),n=ma.match(/-(\d)LT(\d+)/),cr=S.find(l=>l.k==='cot'),len=cr?.r?cotSo(cr.r).L/1e3:+n[2],soC=cr?cr.q:+n[1],xa=[],vt=[],miss=[];
+  for(const l of S){const g=grp(l);if(g==='Cột'||l.k==='cot'||g==='Móng'||l.k==='mong')continue;if(!l.r){miss.push(l);continue}if(g===XA)for(let i=0;i<Math.min(l.q,12);i++)xa.push(l.r[1]);else vt.push([l.r[0],l.q])}
+  for(const t of LA)t.k==='xa'?xa.push(...Array(t.n).fill(t.ma)):vt.push([t.ma,t.n]);
+  MA2={kieu:ma,cot:(soC>1?soC:'')+'LT'+len,xa,vt,thieu:miss.length};
+  $('cp').textContent=so?`Nhận vào cột ${so}`:'Nhận';$('cn').textContent=`Ghi ${xa.length+vt.length} mã, loại cột ${MA2.cot}.${miss.length?` ${miss.length} vật tư chưa có mã sẽ không ghi.`:''}`;
+  // Nhắc thiếu: cột có thiết bị đóng cắt hoặc đầu cáp
+  const co=(k,re)=>S.some(l=>l.k===k||re&&re.test(bd((l.r?.[2]||'')+' '+l.ten))),w=[],tb=co('cd',/cau dao (phu tai|cach ly)|recloser/),cap=S.some(l=>/^dau cap/.test(bd(l.ten)));
+  if(tb&&!S.some(l=>l.k==='td'&&/RC-4-CD/.test(l.r?.[0]||'')))w.push('tiếp địa cầu dao RC-4-CD');if((tb||cap)&&!S.some(l=>/^CSV/.test(cd(l.r||['']))))w.push('chống sét van');
+  if(/-NG-|-NC-|-NT-/.test(ma)&&!S.some(l=>l.k==='chuoi'||/^C[NĐ]K?-/.test(cd(l.r||['']))))w.push('chuỗi néo');if(!S.some(l=>l.k==='td'||l.r?.[4]==='Tiếp địa'))if(!w.length||!/tiếp địa/.test(w[0]))w.push('tiếp địa cột');
+  $('nhac').innerHTML=(w.length?`<p>Có thể còn thiếu: ${esc(w.join(', '))}.</p>`:'')+(miss.length?`<p>Chưa có mã, chạm để chọn:</p><div>${miss.slice(0,3).map(l=>`<button data-i="${l.i}">${esc(l.ten.split(/\s+(?=\d|\()/)[0])}</button>`).join('')}${miss.length>3?`<span>và ${miss.length-3} món nữa</span>`:''}</div>`:'')}
+$('nhac').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,true)};
+$('ls').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=L[+b.dataset.i];if(b.dataset.d&&l){l.q=Math.max(0,l.q+ +b.dataset.d);if(!l.q&&cur===l.i)cur=-1;list()}else pick(l.i,true)};
+function pick(i,go){more=false;cur=i;list();if(!go)return;const l=L[i],f=huong(l);if(f&&f!==vw)nhin(f);if(innerWidth<900)$('sw').scrollIntoView({block:'start',behavior:'smooth'})}
+$('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=L[cur];if(b.dataset.s)doi(l,BY[nm(b.dataset.s)]);else if(b.dataset.x==='more'){more=true;swap()}else{if(b.dataset.x==='del')l.q=0;cur=-1;list()}};
+$('fi').oninput=()=>{const q=bd($('fi').value).split(/[\s-]+/).filter(Boolean);$('fr').innerHTML=q.length?DM.filter(r=>{const k=bd(r[0]+' '+r[2]);return q.every(w=>k.includes(w))}).slice(0,8).map(r=>`<button class="op" data-a="${esc(r[0])}"><b>${esc(r[1])}</b><small>${esc(r[2])}</small></button>`).join('')||'<p class="nt">Không có mã khớp.</p>':''};
+$('fr').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const r=BY[nm(b.dataset.a)],o=L.find(l=>l.r===r);if(o)o.q++;else them(r,1);$('fi').value='';$('fr').innerHTML='';list()};
+$('ve').onclick=()=>moKieu(ma);$('ty').onclick=e=>{const b=e.target.closest('[data-m]');if(b)moKieu(b.dataset.m)};
+$('kv').onclick=e=>{const b=e.target.closest('button');if(b&&+b.dataset.v!==kv){kv=+b.dataset.v;moKieu((LIB[kv].find(k=>GOI.vai&&k[2]===GOI.vai)||LIB[kv][0])[0]).then(()=>{$('ty').scrollLeft=0})}};
+$('vw').onclick=e=>{const b=e.target.closest('button');if(!b||!d)return;b.id==='fps'?doMuot(b):view(b.dataset.v)};
+$('cp').onclick=()=>{if(MA2&&L.length)gui({l:'nhan',...MA2})};
+// Chạm vào hình: tìm bộ phận gần tia chạm nhất, nới vài điểm ảnh cho ngón tay
+let p0=null;R.domElement.addEventListener('pointerdown',e=>p0=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{if(!p0||Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>7||!d)return;const b=R.domElement.getBoundingClientRect(),rc=new T.Raycaster();
+  for(const [x,y]of[[0,0],[6,0],[-6,0],[0,6],[0,-6],[11,11],[-11,11],[11,-11],[-11,-11]]){rc.setFromCamera(new T.Vector2((e.clientX+x-b.left)/b.width*2-1,1-(e.clientY+y-b.top)/b.height*2),cam);
+    const h=rc.intersectObjects(root.children).find(h=>{const l=L[h.object.userData.v];return l&&!l.day&&l.q>0&&h.object.visible});if(h){pick(h.object.userData.v);return}}cur=-1;list()});
+// Danh mục: lấy thẳng ma/dmvt.json của app, chỉ phần trung thế và trạm
+const NHOM=['Cột','Móng',XA,'Cách điện','Đầu cáp','Phụ kiện','Tiếp địa','Thiết bị','Biển'];
+const napDm=()=>fetch('../ma/dmvt.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(o=>{TAT=o.ds;const a=o.ds.filter(r=>r[3]===0&&NHOM.includes(o.loai[r[4]])),n=m=>m.replace(/^(TA|HA|TBA|MC|TH|CS|TT|TB)-/i,''),dem={};for(const r of a)dem[nm(n(r[0]))]=(dem[nm(n(r[0]))]||0)+1;
+  DM=a.map(r=>[r[0],dem[nm(n(r[0]))]>1?r[0]:n(r[0]),r[1],r[2],o.loai[r[4]]]);for(const r of DM)BY[nm(r[0])]=r;for(const r of DM)BY[nm(r[1])]??=r;for(const r of DM)BY[nm(n(r[0]))]??=r});
+let TAT=[],so='',GOI={vai:'',goc:0},TON=[],giu=true,LA=[],sanSang=false;
+const chinh=()=>L.filter(l=>!l.day&&l.q>0&&!l.chet),gui=o=>{if(parent!==window)parent.postMessage({d3:1,...o},location.origin)};
+// Mã đang có trên cột: [{xa|vt, n}]. Kiểu đã chọn bằng 3D trước đó thì dựng lại đúng như lúc nhận
+async function phucHoi(ton,co){const T=[];LA=[];for(const t of ton){const r=BY[nm(t.ma)];if(!r||(t.k==='xa')!==(r[4]===XA)){LA.push(t);continue}const c=T.find(x=>x.r===r);if(c)c.n+=t.n;else T.push({r,n:t.n})}
+  const con=[];for(const t of T){const l=L.find(l=>l.r===t.r&&!l.day&&!l.khop&&!l.chet);if(l){l.khop=1;if(co)l.q=t.n}else con.push(t)}
+  if(co)for(const t of con.sort((a,b)=>(kC(b.r)==='xa')-(kC(a.r)==='xa'))){let l=L.find(l=>l.r===t.r&&!l.day&&!l.khop&&!l.chet);if(!l){l=L.find(l=>!l.khop&&!l.day&&!l.chet&&l.i<d.vt.length&&l.k===kC(t.r)&&l.k!=='khac');if(l)await doi(l,t.r,true)}if(l){l.khop=1;l.q=t.n;t.xong=1}}
+  for(const t of con)if(!t.xong)them(t.r,t.n);
+  if(co)for(const l of L)if(l.r0&&l.i<d.vt.length&&!l.khop&&!l.day&&!['Cột','Móng'].includes(l.r?.[4]))l.q=0;list()}
+const them=(r,n)=>{const l={i:L.length,ten:r[2],dv:r[3],q:n,r,r0:r,g0:r[0],k:'them'};L.push(l);return l};
+function tonVe(){const o=$('ton');o.hidden=!TON.length;if(TON.length)o.innerHTML=`<h2>Cột đang có ${TON.length} vật tư ghi sẵn</h2><p class="nt">${esc(TON.map(t=>t.ma+(t.n>1?' × '+t.n:'')).join(', '))}</p><div class="hai"><button data-g="1" class="${giu?'on':''}">Giữ, ghi thêm</button><button data-g="" class="${giu?'':'on'}">Thay bằng bộ mới</button></div>`}
+$('ton').onclick=e=>{const b=e.target.closest('[data-g]');if(b){giu=!!b.dataset.g;tonVe();moKieu(ma)}};
+async function moKieu(m,cu){await open(m);if(cu)await phucHoi(cu,true);else if(giu&&TON.length)await phucHoi(TON,false);else LA=[]}
+function goiVe(){const g=GOI,o=$('goi'),t=g.vai==='goc'?`Tuyến rẽ ${Math.round(g.goc)}° ở cột này, nên xem kiểu néo góc trước.`:g.vai==='thang'?`Tuyến đi thẳng qua cột này (lệch ${Math.round(g.goc)}°), nên xem kiểu đỡ thẳng trước.`:g.vai==='cuoi'?'Cột đang ở đầu hoặc cuối đoạn vẽ. Nếu là cột cuối tuyến thì xem kiểu néo cuối.':g.vai==='re'?`Cột có ${g.n} hướng dây. Thư viện chưa có kiểu rẽ nhánh riêng, chọn kiểu gần nhất rồi đổi xà.`:'';o.hidden=!t;o.textContent=t}
+addEventListener('message',async e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||e.data.d3!=='mo')return;const x=e.data;so=x.so||'';$('so').textContent='Vật tư cột '+so;GOI=x.goi||GOI;kv=x.kv===35?35:22;goiVe();
+  const co=x.kieu&&[...LIB[22],...LIB[35]].some(k=>k[0]===x.kieu);TON=co?[]:x.ton||[];tonVe();const D=x.ton||[];
+  const k=co?x.kieu:(LIB[kv].find(k=>k[2]===GOI.vai&&GOI.vai)||LIB[kv][0])[0];await moKieu(k,co?D:null);
+  if(co&&x.cot){const n=+(x.cot.match(/LT(\d+)/)||[])[1],c=L.find(l=>l.k==='cot'),t0=cotSo(c.r||['TA-LT 16','','','','Cột']);if(n&&n*1e3!==(c.r?t0.L:d.dai)){const r=DM.filter(r=>r[4]==='Cột'&&cotSo(r).L===n*1e3&&!/-BN$/.test(r[0])).sort((a,b)=>Math.abs(cotSo(a).t-t0.t)-Math.abs(cotSo(b).t-t0.t))[0];if(r)await doi(c,r)}}
+  cur=-1;list();view('top');window.__xong=1;gui({l:'xong'})});
+napDm().then(()=>{sanSang=true;if(parent===window)return moKieu(ma);gui({l:'san-sang'})}).catch(()=>{$('tip').textContent='Không nạp được danh mục vật tư. Đóng lại, mở app lúc có mạng một lần rồi thử lại.';gui({l:'loi'})});
+$('dong').onclick=()=>gui({l:'dong'});
+window.__t={moKieu,phucHoi,ma2:()=>MA2,open,view,pick,doi,ve,kC,dau,get DM(){return DM},get L(){return L},get d(){return d},root,cam,ctl,draw,bare(){sc.remove(gd)}};
+</script></body></html>

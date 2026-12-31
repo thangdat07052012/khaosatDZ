@@ -1,5 +1,5 @@
 // Đổi PHIEN mỗi lần cập nhật app để máy tải bản mới.
-const PHIEN = 'kstuyen-83';
+const PHIEN = 'kstuyen-84';
 // Bản 80: ma/dmvt.json = mã + tên vật tư theo Danh_muc_vat_tu_chung.xlsx (không giá) cho bảng Xà, Vật tư khác — cất sẵn để dùng không mạng.
 const FILES = ['./', './index.html', './xlsx.full.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './xa/38.json', './ma/dmvt.json'];
 
@@ -25,7 +25,7 @@ self.addEventListener('install', e => {
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== PHIEN).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== PHIEN && !k.startsWith('kstuyen-3d-')).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 self.addEventListener('fetch', e => {
@@ -36,6 +36,13 @@ self.addEventListener('fetch', e => {
   if (new URL(e.request.url).searchParams.has('kq')) return;
   // Kho chung Maps tổng (/api/kho/…, bản 70): luôn hỏi thẳng máy chủ, không bao giờ trả bản đã lưu.
   if (new URL(e.request.url).pathname.includes('/api/')) return;
+  // Bản 84: trang chọn vật tư 3D (chon3d/) mở trong khung riêng, KHÔNG phải trang chính — có trong kho kstuyen-3d-* thì dùng, thiếu thì hỏi máy chủ.
+  // ?d3= là lượt app tải hình vào kho: đi thẳng máy chủ.
+  if (new URL(e.request.url).searchParams.has('d3')) return;
+  if (new URL(e.request.url).pathname.includes('/chon3d/')) {
+    e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(r => r || fetch(e.request)));
+    return;
+  }
   // Trang chính: có mạng thì lấy bản mới, mất mạng thì dùng bản đã lưu. Bản 83 (S1-21): sóng yếu quá 3 giây cũng dùng bản đã lưu, bản mới tải tiếp ở nền.
   // cache:'no-cache' = hỏi lại máy chủ mỗi lần mở, không dùng bản HTTP cache 10 phút của GitHub Pages.
   if (e.request.mode === 'navigate') {

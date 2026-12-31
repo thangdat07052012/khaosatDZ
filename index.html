@@ -398,6 +398,7 @@ body.onhap0 #qs-cot{display:none}
 .tbl tr[data-id]:active{background:var(--hi-soft)}
 
 #panel{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding-top:env(safe-area-inset-top,0px)}
+#d3-khung{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 .pin{max-width:640px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:12px}
 .pin h2{margin:0;font-size:20px}
 .card{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 14px}
@@ -2172,6 +2173,7 @@ function xaVe(){const p=byId(xaCot);if(!p){closePanel();return}
     panel.innerHTML=`<div class="pkhung"><div class="pin">
     <h2>Xà · cổ dề · gông — cột ${esc(f.so||'đang chọn')}</h2>
     <div class="row"><input id="xa-ten" class="rin" placeholder="Tìm: neo lech, XNL4… hoặc gõ mã khác" autocomplete="off" enterkeyhint="done"><button class="btn" data-a="xa-them" style="flex:0 0 auto">＋ Thêm</button></div>
+    ${xaCap(p)==='tt'?d3Nut(p):''}
     <div id="xa-ds" data-cot="${esc(String(xaCot))}"></div>
   </div><div class="pday"><button class="btn pri" data-a="xa-xong">Xong</button></div></div>`;panel.hidden=false;panel.scrollTop=0;o=$('#xa-ds');$('#xa-ten').value=nhapLay('xa',xaCot)}
   xaDsVe();if(!VT)vtNap().then(v=>{if(v&&!panel.hidden&&$('#xa-ds')&&$('#xa-ds').dataset.cot===String(xaCot))xaDsVe()})}   /* bản 79: ô gõ lên đầu, Xong xuống đáy, chữ gõ dở giữ nháp */
@@ -2276,6 +2278,56 @@ function xaChon(ma){ma=xaMa(ma);if(!ma)return;const r=cotTok(xaCot,'Xà '+ma);if
   const so=parse(byId(xaCot).code).so||'Cột';
   if(r){const B=DB.xaGan||(DB.xaGan={});B[DB.che]=[ma,...(B[DB.che]||[]).filter(x=>x!==ma)].slice(0,6);luuCf();closePanel();toast(`${so}: xà ${ma} — ấn Xà lần nữa để thêm / bỏ`)}
   else{xaVe();toast(`${so}: bỏ xà ${ma}`)}}
+/* ===== bản 84 (Truong 31/12 «việc chọn vật tư còn khá lâu, kể mà chọn được dạng 3D thì tốt» → «tiến hành chạy đi») =====
+   CHỌN BẰNG HÌNH 3D: nút trong bảng Xà của cột trung thế. Trang chon3d/ mở trong khung riêng, đóng là gỡ hẳn khung (bản đồ, GPS không phải gánh 3D).
+   Bấm Nhận → ghi đúng loại mã app đang dùng: loại cột + «Xà <mã>» + «VT <mã DMVT> x<số>» + «Kiểu <mã vị trí>» (lần sau mở lại đúng kiểu ấy); một lần ↶ Hoàn tác.
+   Không đụng dây, khoảng cột, hòm, ghi chú tay. Hình cất trong máy ở kho riêng D3_BAN (không tải lại mỗi lần app lên bản): đổi file trong chon3d/ thì TĂNG số D3_BAN */
+const D3_BAN='kstuyen-3d-1',D3_KIEU=/^Kiểu\s+((?:TT|HA|TBA)\d*-\S+)$/i;
+const D3_TEP=['','three.module.min.js','OrbitControls.js','data/bp.z3d',
+  ...['XDB22-1LT-SD','XDV35-1T','XNB22-1LT','XNB35-1LT','XNB22-1LT-MK','XNB22-2TD','XNB22-2TD-MK','XNB22-2TN','XNB35-2TD','XNB35-2TN','XNB35-2TN-MK','XNL35-2TN-3T'].map(x=>`data/xa-${x}.z3d`),
+  ...['TT22-DT-1LT16-190','TT22-NT-1LT18-323','TT22-NG-2LT16-230','TT22-NC-2LT16-323','TT22-TB-2LT16-b','TT22-TB-2LT16-c','TT22-TB-1LT16-a','TT22-TB-2LT16-a','TT22-TB-2LT14-a','TT22-TB-2LT18-a',
+    'TT35-DT-1LT18-190','TT35-NG-2LT18-230','TT35-NG-2LT20-230','TT35-NG-2LT20-323','TT35-NC-2LT20-190','TT35-TB-1LT16-a','TT35-TB-2LT16-a','TT35-TB-2LT18-b'].flatMap(x=>[`data/${x}.z3d`,`anh/${x}.webp`])].map(f=>'chon3d/'+f);
+let d3Cot=null,d3Hen=null,d3Cho=null,d3Co=0,d3Truoc=null;
+/* góc tuyến tại cột theo dây đã nối: 1 dây = đầu / cuối đoạn vẽ, 2 dây = lệch bao nhiêu độ so với đi thẳng, từ 3 dây = rẽ nhánh. ⚑ lệch tới 10° coi là thẳng */
+function d3Goi(p,d=D){const k=[];for(const [a,b] of d.edges){const id=a===p.id?b:b===p.id?a:null,q=id&&d.poles.find(x=>x.id===id);if(q&&(q.x!==p.x||q.y!==p.y))k.push(Math.atan2(q.y-p.y,q.x-p.x))}
+  if(!k.length)return {vai:'',goc:0,n:0};if(k.length===1)return {vai:'cuoi',goc:0,n:1};if(k.length>2)return {vai:'re',goc:0,n:k.length};
+  const g=180-Math.abs(gocChuan(k[0]-k[1]))*180/Math.PI;return {vai:g>10?'goc':'thang',goc:+g.toFixed(1),n:2}}
+const d3KieuCua=f=>{const g=f.gc.map(x=>String(x).trim().match(D3_KIEU)).find(Boolean);return g?g[1]:''};
+/* vật tư đang ghi trên cột: xà + vật tư khác, gộp mã trùng */
+function d3Ton(f){const o=[];for(const g of f.gc){let k,ma,n=1;if(laXa(g)){k='xa';ma=xaMa(g)}else{const v=vtTok(g);if(!v)continue;k='vt';ma=v.ma;n=v.n}if(!ma)continue;
+    const c=o.find(x=>x.k===k&&norm(x.ma)===norm(ma));if(c)c.n+=n;else o.push({k,ma,n})}return o}
+/* ghi bộ vật tư vào mã cột (thuần, không đụng màn hình): thay hết Xà / VT / Kiểu cũ — trang 3D đã nhận mã cũ và trả lại phần giữ */
+function d3Ghi(code,o){const f=parse(code),loai=String(o.cot||'').trim();
+  if(/^2?LT\d+$/.test(loai)){if(f.cotTT[0]&&f.cotTT[0]!=='Nhổ bỏ')f.cotTT[0]=loai;else f.cotHT[0]=loai}
+  f.gc=f.gc.filter(g=>!laXa(g)&&!vtTok(g)&&!D3_KIEU.test(String(g).trim()));
+  const sach=s=>String(s||'').replace(/[;\r\n]/g,' ').trim();
+  for(const x of o.xa||[])if(sach(x))f.gc.push('Xà '+sach(x));
+  for(const [m,n] of o.vt||[]){const t='VT '+sach(m)+(n>1?' x'+Math.min(999,Math.round(n)):'');if(vtTok(t))f.gc.push(t)}
+  if(o.kieu)f.gc.push('Kiểu '+sach(o.kieu));return chuanHoa(codeOf(f))}
+function d3Nut(p){const t=d3Truoc&&d3Truoc.id!==p.id?d3Truoc:null;
+  return `<div class="row"><button class="btn pri" data-a="d3-mo" style="flex:1 1 auto;min-height:48px">Chọn bằng hình 3D</button>${t?`<button class="btn" data-a="d3-nhu" style="flex:1 1 auto;min-height:48px">Như cột ${esc(t.so||'trước')}</button>`:''}</div><p class="note" id="d3-tt">${d3Tt()}</p>`}
+const d3Tt=()=>d3Co>=D3_TEP.length?'Hình 3D đã lưu trong máy, dùng được khi mất mạng.':d3Cho?`Đang lưu hình 3D vào máy: ${d3Co} / ${D3_TEP.length}`:'';
+const d3TtVe=()=>{const o=$('#d3-tt');if(o)o.textContent=d3Tt()};
+/* cất hình 3D vào máy (≈ 1,3 MB): file nào thiếu mới tải; đủ hết mới bỏ kho cũ. ?d3= để sw.js cho đi thẳng máy chủ. Gọi 'chon3d/' chứ không 'chon3d/index.html': Cloudflare chuyển hướng tên có index.html, bản chuyển hướng không cất được */
+function d3Nap(){if(d3Cho||d3Co>=D3_TEP.length||!('caches' in window))return d3Cho||Promise.resolve();
+  return d3Cho=(async()=>{const c=await caches.open(D3_BAN);let co=0;const thieu=[];for(const f of D3_TEP)(await c.match(f))?co++:thieu.push(f);d3Co=co;d3TtVe();
+    for(const f of thieu){if(navigator.onLine===false)break;try{const r=await fetch(f+'?d3='+D3_BAN,{cache:'no-cache'});const t=r.headers.get('content-type')||'';
+        if(!r.ok||r.redirected||(f==='chon3d/')!==t.includes('text/html'))continue;await c.put(f,r);d3Co++;d3TtVe()}catch(e){break}}
+    if(d3Co>=D3_TEP.length)for(const k of await caches.keys())if(/^kstuyen-3d-/.test(k)&&k!==D3_BAN)await caches.delete(k)})().catch(()=>{}).finally(()=>{d3Cho=null;d3TtVe()})}
+setTimeout(()=>{const n=navigator.connection;if(DB.che==='tt'&&navigator.onLine!==false&&!(n&&n.saveData)&&location.protocol==='https:')d3Nap()},12000);
+function d3Mo(id){const p=byId(id);if(!p||p.shape==='tba'){closePanel();return}d3Cot=id;clearTimeout(d3Hen);$('#toast').hidden=true;
+  panel.innerHTML='<iframe id="d3-khung" title="Chọn vật tư bằng hình 3D" src="chon3d/"></iframe>';panel.hidden=false;
+  d3Hen=setTimeout(d3Loi,20000)}
+function d3Loi(){clearTimeout(d3Hen);if(!$('#d3-khung'))return;closePanel();toast('Chưa mở được hình 3D — cần mở lúc có mạng một lần. Vẫn chọn tay ở bảng Xà như cũ')}
+function d3Dat(p,o,chu){const cu=p.code,moi=d3Ghi(cu,o),f=parse(moi);if(moi===cu){toast('Vật tư không đổi');return}
+  snap();p.code=moi;p.auto=false;p.shape=hinhTheo(p.shape,f.cotTT[0]&&f.cotTT[0]!=='Nhổ bỏ'?f.cotTT[0]:f.cotHT[0]);save();draw();gcVeCot(p);
+  const a=J(parse(cu).cotHT),b=J(f.cotHT);
+  baoNut(`${f.so||'Cột'}: ${chu} · ${(o.xa||[]).length+(o.vt||[]).length} mã${a&&a!==b?` · cột ${a} thành ${b}`:''}${o.thieu?` · ${o.thieu} vật tư chưa có mã`:''}`,[['lui','↶ Hoàn tác']])}
+function d3Nhan(o){const p=byId(d3Cot);closePanel();if(!p)return;d3Truoc={id:p.id,so:parse(p.code).so,o:{kieu:o.kieu,cot:o.cot,xa:o.xa,vt:o.vt,thieu:o.thieu}};DB.d3Kv=/^TT35/.test(o.kieu)?35:22;luuCf();d3Dat(p,d3Truoc.o,'đã nhận vật tư từ hình 3D')}
+addEventListener('message',e=>{const k=$('#d3-khung'),x=e.data;if(!k||e.origin!==location.origin||e.source!==k.contentWindow||!x||x.d3!==1)return;
+  if(x.l==='san-sang'){clearTimeout(d3Hen);const p=byId(d3Cot);if(!p){closePanel();return}const f=parse(p.code),kieu=d3KieuCua(f);
+    e.source.postMessage({d3:'mo',so:f.so||'',goi:d3Goi(p),kieu,cot:f.cotTT[0]&&f.cotTT[0]!=='Nhổ bỏ'?f.cotTT[0]:f.cotHT[0]||'',ton:d3Ton(f),kv:/^TT35/.test(kieu)?35:DB.d3Kv||22},location.origin);d3Nap()}
+  else if(x.l==='nhan')d3Nhan(x);else if(x.l==='dong'){closePanel();draw()}else if(x.l==='loi')d3Loi()});
 function gcMo(){if(editId)finishSheet();const p=hopCot();if(!p){toast('Chấm hoặc chạm cột trước rồi ấn Ghi chú');return}gcSua=null;gcCot=p.id;gcVe()}
 /* bản 60 (Truong 02/12 «chưa có xoá ghi chú»): mỗi ghi chú đang có một dòng riêng có ✎ Sửa + ✕ Xoá, thêm «Xoá hết»; chạm thẻ vàng trên bản đồ mở thẳng bảng này.
    Danh sách = đúng các ghi chú của thẻ vàng (gcTach: không gồm «Xà …» và chữ đèn — hai thứ đó có nút riêng) */
@@ -4131,7 +4183,7 @@ function giongGop(list,them,ghiDe){
 /* 🎤 KHẨU LỆNH ở CUỐI câu nói (07/11): «điền» · «tiếp» (= Tiếp ▸) · «dừng» (= Dừng) · «đoạn mới» · «nói lại» / «xoá câu»
    → {lenh:'dien'|'tiep'|'dung'|'doan'|'xoa'|null, con: phần câu trước lệnh}. Chỉ nhận ở CUỐI câu, có chốt chặn:
    «tiếp địa», «nối tiếp», «trạm dừng», «xã Quảng Điền» không thành lệnh */
-const BAN_APP='kstuyen-83';
+const BAN_APP='kstuyen-84';
 /* 🎤 chờ bao lâu (ms) rồi mới làm khẩu lệnh cuối câu (07/11 rút ngắn ⚑): máy đã chốt câu → làm gần như ngay;
    còn chữ tạm → chờ ngắn xem có nói tiếp không («tiếp», «dừng» chờ lâu hơn chút vì hay đi tiếp chữ, vd «tiếp địa»);
    gõ tay / 🎤 bàn phím chờ lâu nhất; lai = nghỉ trước khi mở phiên nghe mới */
@@ -6038,6 +6090,8 @@ panel.addEventListener('click',e=>{
   else if(a==='xa-chon')xaChon(b.dataset.t);
   else if(a==='xa-them'){const v=xaGoChon($('#xa-ten').value);if(!v)return;nhapGhi('xa',xaCot,'');xaChon(v)}
   else if(a==='vtk-mo')vtkMo(gcCot);
+  else if(a==='d3-mo')d3Mo(xaCot);
+  else if(a==='d3-nhu'){const p=byId(xaCot),t=d3Truoc;closePanel();if(p&&t)d3Dat(p,t.o,`vật tư như cột ${t.so||'trước'}`)}
   else if(a==='vtk-chon')vtkSo(b.dataset.t,1);
   else if(a==='vtk-bot')vtkSo(b.dataset.t,-1);
   else if(a==='vtk-xong'){vtkCot=null;closePanel();draw()}
