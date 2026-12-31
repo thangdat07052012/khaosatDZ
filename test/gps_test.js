@@ -3634,7 +3634,7 @@ if(coBT&&typeof d3Ghi==='function'&&typeof document!=='undefined')CHO40=(CHO40||
   try{
    const o={kieu:'TT22-NG-2LT16-230',cot:'2LT16',xa:['GCB-16-18','XNB22-2TN'],vt:[['TA-RC-4',1],['CN-24',6]]};
    const a=d3Ghi('A3;LT12;AC95;45m;Nghiêng;Xà XĐ-CU;VT TA-BTC x2;Ruộng;gần nhà ông Ba;',o);
-   ok(BAN_APP==='kstuyen-84'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-84, sw.js cùng số phiên');
+   ok(BAN_APP==='kstuyen-85'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-85, sw.js cùng số phiên');
    ok(a==='A3;2LT16;AC95;45m;Nghiêng;Ruộng;gần nhà ông Ba;Xà GCB-16-18;Xà XNB22-2TN;VT TA-RC-4;VT CN-24 x6;Kiểu TT22-NG-2LT16-230;','ghi bộ 3D: thay xà + vật tư cũ, giữ dây, khoảng cột, đặc điểm, ghi chú tay ('+a+')');
    ok(d3Ghi(a,o)===a,'nhận lại cùng bộ: mã không đổi');
    ok(/^A;LT12>2LT16;/.test(d3Ghi('A;LT12>LT14;',o))&&/^A;2LT16>Nhổ bỏ;/.test(d3Ghi('A;LT12>Nhổ bỏ;',o)),'cột thay: đổi loại cột mới, giữ cột cũ; cột nhổ bỏ vẫn là nhổ bỏ');
@@ -3654,6 +3654,9 @@ if(coBT&&typeof d3Ghi==='function'&&typeof document!=='undefined')CHO40=(CHO40||
     ok(/Cột đang có 1 vật tư/.test(chu),'vật tư ghi tay có sẵn được báo, mặc định giữ');
     {const T=w.__t,dem=async(k,c)=>{await T.open(k);await T.doi(T.L.find(l=>l.k==='xa'),T.DM.find(r=>r[1]===c));return T.L.filter(l=>l.k==='chuoi').reduce((n,l)=>n+l.q,0)};
      const r=[await dem('TT22-NG-2LT16-230','XNB22-2TD'),await dem('TT22-NG-2LT16-230','XNB22-2TD-MK(323)'),await dem('TT22-DT-1LT16-190','XNB22-1LT'),await dem('TT22-NC-2LT16-323','XNB22-2TN')];
+     /* bản 85: bộ gồm nhiều mảnh (gông C1–C4, xà cầu dao, ghế, mặt bích) phải hiện đủ mảnh, không chỉ mảnh đầu */
+     const sot=[];for(const [k,ten]of[['TT22-NG-2LT16-230',/^Gông/],['TT22-TB-2LT16-b',/^Tổ hợp xà/],['TT35-NC-2LT20-190',/^Gông/]]){await T.open(k);const l=T.L.find(l=>ten.test(l.ten)),c=new Set(T.khoi(l).map(b=>b.c)).size,n=new Set(T.d.k.filter(b=>b.v===l.i).map(b=>b.c)).size;if(c!==n||n<4)sot.push(k+' '+c+'/'+n)}
+     ok(!sot.length,'bộ nhiều mảnh hiện đủ mảnh trên hình 3D'+(sot.length?' — thiếu ở '+sot.join(', '):''));
      ok(r.join()==='6,12,6,3','đổi xà: số chuỗi néo theo vai của cột (góc / thẳng 2 phía, cột cuối 1 phía) — '+r);await T.open('TT22-NG-2LT16-230')}
     w.document.getElementById('cp').click();await cho(()=>!$('#d3-khung'),5000);ok(!$('#d3-khung')&&panel.hidden,'Nhận: gỡ hẳn khung 3D');
     ok(/^B2;2LT16;AC95;/.test(p.code)&&/Xà XNB22-2TN;/.test(p.code)&&/XĐCD-1LT;/.test(p.code)&&/Kiểu TT22-NG-2LT16-230;/.test(p.code),'mã cột sau khi nhận: '+p.code);

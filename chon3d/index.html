@@ -152,7 +152,7 @@ function khoi(l){const h=dau(),c=L.find(x=>x.k==='cot'),m=L.find(x=>x.k==='mong'
   if(!xong)M=dich(M,H0,dz);
   if(v.ch&&!v.goc){const day=h?dn('day').flatMap(x=>x[1]):L.filter(x=>/^Dây dẫn/.test(x.ten)&&x.i<d.vt.length).flatMap(x=>dich([...d.cl[x.i]],H0,dz)).flatMap(x=>x[1]);M=M.map(([c,k])=>[c,chuoi(k,{...v.ch,day})])}
   if(v.z&&v.z!==1)M=M.map(([c,k])=>{const S=l.k==='fco'||l.k==='csv'?tach(k):[k];return[c,S.flatMap(k=>{const b=pts(k.reduce((a,x)=>pts(x)[0][2]<pts(a)[0][2]?x:a))[0],s=l.k==='su'?pts(k[0])[0]:b;return k.map(x=>mp(x,p=>p.map((q,i)=>s[i]+(q-s[i])*v.z),v.z))})]});
-  if(M.length===l.n0&&l.q<l.n0)M=M.slice(0,Math.max(0,l.q));
+  if(M.length===l.n0&&l.q<l.n0&&(l.qx!==undefined||l.q0===l.n0))M=M.slice(0,Math.max(0,l.q));
   return M.flatMap(x=>x[1])}
 const tim=(K,z,d)=>{const t=K.find(k=>k.n==='cot');return t.tu[0]+(t.den[0]-t.tu[0])*(z+d.chon)/d.dai};
 // Dòng gộp 3 pha: tách từng quả theo khoảng hở lớn trên trục x hoặc y
@@ -161,7 +161,7 @@ const dich=(M,H0,dz)=>!dz?M:M.map(([c,ks])=>{let lo=1e9,hi=-1e9;for(const k of k
 // Dựng lại: chỉ dòng nào đổi mới tính lại
 function dung(){const h=dau(),m=L.find(x=>x.k==='mong'),c=L.find(x=>x.k==='cot'),st=[h?h.tu:'',m?.v?.sau||'',c?.r&&c.v?.cot?c.r[0]:''].join('|');
   for(const l of L){const key=l.q<=0||l.chet?'x':[st,l.v?.goc?'':l.r?.[0]||'',Math.min(l.q,l.n0||1),l.i<d.vt.length?'':'+'].join('|');if(l.key===key&&l.ob)continue;l.key=key;for(const o of l.ob||[]){root.remove(o);if(!o.userData.g0)o.geometry.dispose();o.material.dispose()}l.ob=[];if(key==='x')continue;
-    const plain=l.i<d.vt.length&&(!l.v||l.v.goc)&&st==='||'&&l.q>=(l.n0||0);const gs=plain?d.g0[l.i]??=[mesh(khoi(l),false),mesh(khoi(l),true)]:(k=>[mesh(k,false),mesh(k,true)])(khoi(l));
+    const plain=l.i<d.vt.length&&(!l.v||l.v.goc)&&st==='||'&&(l.q>=(l.n0||0)||l.qx===undefined&&l.q0!==l.n0);const gs=plain?d.g0[l.i]??=[mesh(khoi(l),false),mesh(khoi(l),true)]:(k=>[mesh(k,false),mesh(k,true)])(khoi(l));
     gs.forEach((g,b)=>{if(!g)return;const o=new T.Mesh(g,mat());o.userData={v:l.i,b:!!b,g0:plain};l.ob.push(o);root.add(o)})}
   to()}
 // Đổi mã một dòng rồi cập nhật hình và các dòng đi kèm
@@ -263,5 +263,5 @@ addEventListener('message',async e=>{if(e.origin!==location.origin||e.source!==p
   cur=-1;list();view('top');window.__xong=1;gui({l:'xong'})});
 napDm().then(()=>{sanSang=true;if(parent===window)return moKieu(ma);gui({l:'san-sang'})}).catch(()=>{$('tip').textContent='Không nạp được danh mục vật tư. Đóng lại, mở app lúc có mạng một lần rồi thử lại.';gui({l:'loi'})});
 $('dong').onclick=()=>gui({l:'dong'});
-window.__t={moKieu,phucHoi,ma2:()=>MA2,open,view,pick,doi,ve,kC,dau,get DM(){return DM},get L(){return L},get d(){return d},root,cam,ctl,draw,bare(){sc.remove(gd)}};
+window.__t={khoi,moKieu,phucHoi,ma2:()=>MA2,open,view,pick,doi,ve,kC,dau,get DM(){return DM},get L(){return L},get d(){return d},root,cam,ctl,draw,bare(){sc.remove(gd)}};
 </script></body></html>
