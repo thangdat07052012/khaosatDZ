@@ -803,7 +803,7 @@ console.log('27. Bản 56: nút Xà + Ghi chú nhanh, cột H tự vuông / LT t
   ok(hinhTheo('tron','H7,5')==='vuong'&&hinhTheo('vuong','LT10')==='tron'&&hinhTheo('cs','H7,5')==='cs'&&hinhTheo('tba','LT10')==='tba'&&hinhTheo('vuong','Cột gỗ')==='vuong','hinhTheo: chỉ đổi cột tròn / vuông, không đụng cột CS, TBA');
   const g=xaGoiY(XA_NH.ha,'tron',false),g2=xaGoiY(XA_NH.ha,'vuong',true),g3=xaGoiY(XA_NH.tt,'tron',false);
   ok(g.hop.includes('XNLVX-1T')&&!g.hop.includes('XNLVX-1V')&&!g.hop.includes('XNLVX-2T')&&g.khac.includes('XNLVX-1V')&&g.hop.length+g.khac.length===XA_NH.ha.length,'xà hợp cột tròn đơn: -1T xếp đầu, -1V / -2T vào «Loại khác», không mất mã nào');
-  ok(g2.hop.includes('XNL4-2VN')&&!g2.hop.includes('XNL4-2TN')&&g3.hop.includes('XĐB22-1LT')&&!g3.hop.includes('XNB22-2TD'),'xà hợp cột vuông đôi (-2V…), Trung thế cột LT đơn (-1LT)');
+  ok(g2.hop.includes('XNL4-2VN')&&!g2.hop.includes('XNL4-2TN')&&/* bản 86: mã cũ XĐB22-1LT không có trong DMVT, đổi thành XĐB22-1LT-SĐ */g3.hop.includes('XĐB22-1LT-SĐ')&&!g3.hop.includes('XNB22-2TD'),'xà hợp cột vuông đôi (-2V…), Trung thế cột LT đơn (-1LT)');
   {const f=parse('5;LT8,5;ABC4x95;');ok(batTok(f,'Xà XĐ4-1T')===true&&batTok(f,'Nghiêng')===true&&f.gc.includes('Xà XĐ4-1T')&&f.dd.includes('Nghiêng'),'batTok: xà vào ghi chú, «Nghiêng» vào đặc điểm');
    const c=chuanHoa(codeOf(f)),f2=parse(c);ok(f2.gc.includes('Xà XĐ4-1T')&&f2.dd.includes('Nghiêng')&&f2.cotHT[0]==='LT8,5'&&f2.dayHT[0]==='ABC4x95',`mã cột giữ xà + ghi chú qua codeOf / parse («${c}»)`);
    ok(batTok(f2,'xà xđ4-1t')===false&&!f2.gc.some(laXa)&&batTok(f2,'  ')===null,'chạm lại = bỏ (không phân biệt hoa / thường); chuỗi trống không đổi gì')}
@@ -3233,8 +3233,15 @@ if(coBT&&typeof vtNap==='function')CHO40=(CHO40||Promise.resolve()).then(async()
     {const s=nx&&nx.querySelector('[data-a="vt-sao"]');if(s){s.click();s.dataset&&ghimDoi('xa',s.dataset.t)}}
     const nx2=[...panel.querySelectorAll('#xa-ds details.vtn')].find(d=>/^Xà néo/.test(d.querySelector('summary').textContent));
     ok(!!nx2&&nx2.open&&nx2!==nx,'☆ ghim trong nhóm đang mở: danh sách dựng lại, nhóm «Xà néo» vẫn mở (trước gập hết)')}
+   /* bản 86: hình ký hiệu cạnh mã */
+   {const oh=[...panel.querySelectorAll('#xa-ds .btn.oh')],gap=[...panel.querySelectorAll('#xa-ds details.vtn:not([open])')];
+    ok(oh.length>0&&oh.every(b=>b.querySelector('.hv svg')),`bảng Xà: ${oh.length} ô gợi ý đều có hình ký hiệu`);
+    ok(gap.length>0&&gap.every(d=>!d.querySelector('.hv svg')),'nhóm đang gập chưa vẽ hình (bảng mở nhanh)');
+    const la=[...XA_NH.ha,...XA_NH.tt].filter(x=>!v.ds.some(r=>norm(r.n)===norm(x))&&!/-\dV$/.test(x));ok(!la.length,`mã xà gợi ý đều có trong DMVT (trừ mã cột vuông hiện trạng): ${la.join(', ')||'đủ'}`);
+    const sai=v.ds.filter(r=>!/^<svg[\s\S]*<\/svg>$/.test(hinhMa(r.ma,r.ten,v.loai[r.il])));ok(!sai.length,`hinhMa vẽ được cả ${v.ds.length} mã`);
+    ok(/'\.\/ma\/hinh\.js'/.test(require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8')),'sw.js cất sẵn ma/hinh.js')}
    {const s=panel.querySelector('#xa-ds [data-a="vt-sao"][data-t="XNL4-2TD"]');if(s)s.click()}
-   ok(ghimDs('xa').includes('XNL4-2TD')&&[...panel.querySelectorAll('#xa-ds p.note')].some(p=>/Ghim/.test(p.textContent))&&!!panel.querySelector('#xa-ds .mtw [data-t="XNL4-2TD"]'),'☆ ghim XNL4-2TD: lên nhóm «⭐ Ghim cho bản vẽ này» ở đầu bảng');
+   ok(ghimDs('xa').includes('XNL4-2TD')&&[...panel.querySelectorAll('#xa-ds p.note')].some(p=>/Ghim/.test(p.textContent))&&!!panel.querySelector('#xa-ds .ohw [data-t="XNL4-2TD"]'),'☆ ghim XNL4-2TD: lên nhóm «⭐ Ghim cho bản vẽ này» ở đầu bảng');
    {const s=panel.querySelector('#xa-ds [data-a="vt-sao"][data-t="XNL4-2TD"]');if(s)s.click()}ok(!ghimDs('xa').includes('XNL4-2TD'),'★ lần nữa: bỏ ghim');closePanel();
    /* 4 bảng nhỏ */
    nutMaMo('cot',0);{const rb=panel.querySelector('.pday [data-a="close"]'),rd=panel.querySelector('[data-a="nm-dat"]');
@@ -3634,7 +3641,7 @@ if(coBT&&typeof d3Ghi==='function'&&typeof document!=='undefined')CHO40=(CHO40||
   try{
    const o={kieu:'TT22-NG-2LT16-230',cot:'2LT16',xa:['GCB-16-18','XNB22-2TN'],vt:[['TA-RC-4',1],['CN-24',6]]};
    const a=d3Ghi('A3;LT12;AC95;45m;Nghiêng;Xà XĐ-CU;VT TA-BTC x2;Ruộng;gần nhà ông Ba;',o);
-   ok(BAN_APP==='kstuyen-85'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-85, sw.js cùng số phiên');
+   ok(BAN_APP==='kstuyen-86'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-86, sw.js cùng số phiên');
    ok(a==='A3;2LT16;AC95;45m;Nghiêng;Ruộng;gần nhà ông Ba;Xà GCB-16-18;Xà XNB22-2TN;VT TA-RC-4;VT CN-24 x6;Kiểu TT22-NG-2LT16-230;','ghi bộ 3D: thay xà + vật tư cũ, giữ dây, khoảng cột, đặc điểm, ghi chú tay ('+a+')');
    ok(d3Ghi(a,o)===a,'nhận lại cùng bộ: mã không đổi');
    ok(/^A;LT12>2LT16;/.test(d3Ghi('A;LT12>LT14;',o))&&/^A;2LT16>Nhổ bỏ;/.test(d3Ghi('A;LT12>Nhổ bỏ;',o)),'cột thay: đổi loại cột mới, giữ cột cũ; cột nhổ bỏ vẫn là nhổ bỏ');

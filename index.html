@@ -240,6 +240,10 @@ body.tong-xem #tong-duoi [data-tg="vung"],body.tong-xem #tong-duoi [data-tg="nap
 /* bản 80: dòng mã DMVT (mã + tên) + ⭐ ghim, nhóm gập / mở */
 .vtd{display:flex;gap:6px;align-items:stretch;margin:4px 0}.vtd>.btn:first-child{flex:1 1 auto;min-width:0;height:auto;min-height:44px;padding:5px 10px;white-space:normal;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px}
 .vtd>.btn:first-child small{font-weight:400;font-size:12.5px;line-height:1.3;color:var(--muted)}.vtd>.btn.on{background:var(--fg);color:var(--paper);border-color:var(--fg)}.vtd>.btn.on small{color:inherit}
+.vtd>.btn:first-child:has(.hv){flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:4px 8px 4px 4px}.vtc{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}.vtc b{overflow-wrap:anywhere}
+.hv{flex:0 0 96px;width:96px;aspect-ratio:120/84;background:#fff;border-radius:6px;overflow:hidden;display:block}.hv svg{width:100%;height:100%;display:block}
+.ohw{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:4px 0 10px}.btn.oh{height:auto;min-height:0;padding:3px 3px 5px;display:flex;flex-direction:column;align-items:stretch;gap:3px;white-space:normal}.btn.oh .hv{width:100%;flex:none}.btn.oh b{font-size:12px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.btn.oh.on{background:var(--fg);color:var(--paper);border-color:var(--fg)}
 .vtd .sao{flex:0 0 44px;height:auto;min-height:44px;padding:0;font-size:19px;line-height:1}.vtd .sao.on{color:#c98a00;border-color:#c98a00}
 .vtn{border-top:1px solid var(--line)}.vtn>summary{cursor:pointer;font-weight:700;font-size:14px;padding:12px 2px;min-height:44px;box-sizing:border-box}.vtn[open]>summary{color:var(--acc,inherit)}#nhanh .xa{font-size:11px}#nhanh .gcn{font-size:13px}
 #nhanh .mic.on{background:#E0412F;color:#fff;border-color:#E0412F;animation:nhm 1.2s infinite}
@@ -600,6 +604,7 @@ body.tong-mo #stage::after{content:'';position:absolute;inset:0;border:4px solid
 <section id="panel" hidden></section>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <!-- xlsx.full.min.js (881 KB) nạp khi mở Xuất (napXlsx) — không làm chậm lúc mở app; sw.js vẫn lưu sẵn để dùng mất mạng -->
+<script src="ma/hinh.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -2110,10 +2115,11 @@ $('#tn-xoa').addEventListener('click',e=>{const b=e.currentTarget,p=tnId&&byId(t
    - nút ✎ Ghi chú (cả ba phần): ghi chú hiện có, vừa dùng, hay gặp, ô tự gõ; chạm bật / tắt, bảng mở tới khi bấm Xong */
 function hinhTheoMa(ma){const u=norm(ma||'').split(/>|→/)[0];return /^\d*H\d/.test(u)?'vuong':/^\d*(LT|BT|NPC)\d/.test(u)?'tron':''}
 const hinhTheo=(shape,ma)=>(shape==='tron'||shape==='vuong')&&hinhTheoMa(ma)||shape;
-const XA_NH={ha:['XNLVX-1T','XNLVX-1V','XNLVX-2T','XNL-1T','XNL-1V','XĐ4-1T','XĐ4-1V','XĐL4-1T','XĐL4-1V','XN4-1T','XN4-1V','XNL4-1T','XNL4-1V',
+const XA_NH={ha:['XNLVX-1T','XNLVX-1V','XNLVX-2TD','XNLVX-2TN','XNL-1T','XNL-1V','XNL-2TD','XNL-2TN','XĐ4-1T','XĐ4-1V','XĐL4-1T','XĐL4-1V','XN4-1T','XN4-1V','XNL4-1T','XNL4-1V',
     'XNL4-2TN','XNL4-2TD','XNL4-2VN','XNL4-2VD','XN4-2TN','XN4-2TD','XK4-1V','XK4-2V','XN2-1T','XN2-1V','XĐ2-1V'],
-  tt:['XĐB22-1LT','XNB22-1LT','XNB22-2TD','XNB22-2TN','XNB22-2LT','XNL22-1LT','XNL22-2TD','XNL22-2TN','XRN22-1LT','XĐ22-2TD','XĐCSV-1LT','XĐCD-1LT',
-    'XĐCD-2TN','XĐĐC-2TN','XĐTT-1LT','XNB35-1LT','XNB35-2TD','XNB35-2TN','XNL35-1LT','XNL35-2TD','XNL35-2TN','XRN35-1LT']};
+  /* 01/01/2027: 8 mã trung thế cũ (XĐB22-1LT, XNB22-2LT, XNL22-…, XNL35-…) không có trong DMVT → đổi sang đúng mã DMVT (có đuôi sứ đứng -SĐ / sứ chuỗi -SC / 3 tầng -3T); XĐCD-1LT nay là bí danh của XCD-1LT */
+  tt:['XĐB22-1LT-SĐ','XĐV22-1T','XNB22-1LT','XNB22-2TD','XNB22-2TN','XNL22-1T-SĐ','XNL22-2TD-SĐ','XNL22-2TN-SĐ','XNL22-2TN-SC','XNL3T-1LT','XRN22-1LT','XĐ22-2TD','XĐCSV-1LT','XCD-1LT',
+    'XĐCD-2TN','XĐĐC-2TN','XĐTT-1LT','XĐB35-1LT','XĐV35-1T','XNB35-1LT','XNB35-2TD','XNB35-2TN','XNL35-1LT-3T','XNL35-2TD-SC','XNL35-2TD-3T','XNL35-2TN-3T','XRN35-1LT']};
 const laXa=t=>/^XÀ/.test(norm(t)),xaMa=t=>String(t||'').replace(/^\s*xà\s*/i,'').trim();
 function xaHinh(ma){const m=norm(ma).match(/-(\d)(LT|T|V)/);return m?{n:+m[1],h:m[2]==='V'?'vuong':'tron'}:null}
 function xaGoiY(ds,shape,doi){const h=shape==='vuong'?'vuong':'tron',n=doi?2:1,hop=[],khac=[];
@@ -2162,7 +2168,18 @@ const xaCap=p=>(capCua(p)||(DB.che==='tt'?'tt':'ha'))==='tt'?'tt':'ha';
 function xaDm(cx){if(!VT)return {moi:[],th:[]};const il=VT.loai.indexOf('Xà, gông, thang, cổ dề'),ip=cx==='tt'?0:1,
   lay=i=>{const da=new Set();return VT.ds.filter(r=>r.il===il&&r.ip===i&&!da.has(norm(r.n))&&da.add(norm(r.n)))};return {moi:lay(ip),th:lay(3)}}
 const vtTen=(ds,ma)=>{const r=ds.find(x=>norm(x.n)===norm(ma));return r?r.ten:''};
-const vtDong=(a,r,ghim,k)=>`<div class="vtd"><button class="btn" data-a="${a}" data-t="${esc(r.n)}"><b>${esc(r.n)}</b><small>${esc(r.ten)}</small></button><button class="btn sao${ghim?' on':''}" data-a="vt-sao" data-k="${k}" data-t="${esc(r.n)}" aria-label="${ghim?'Bỏ ghim':'Ghim'} ${esc(r.n)}">${ghim?'★':'☆'}</button></div>`;
+/* ===== bản 86 (Trường 01/01/2027 «thiếu hình ảnh minh họa để nhanh chóng lựa chọn đúng mã»): HÌNH KÝ HIỆU cạnh mỗi mã, vẽ từ mã + tên (ma/hinh.js), không tải ảnh.
+   Dòng trong nhóm đang gập chỉ giữ chỗ, mở nhóm mới vẽ (danh mục hơn nghìn mã không làm nặng bảng) */
+const HV_NHO=new Map();
+const hvCho=(ma,ten,loai)=>`<span class="hv" data-h="${esc([ma,ten||'',loai||''].join('|'))}"></span>`;
+function hvVe(o){if(!o||typeof hinhMa!=='function')return;for(const e of o.querySelectorAll('.hv[data-h]')){const d=e.closest('details');if(d&&!d.open)continue;
+  const k=e.dataset.h;let h=HV_NHO.get(k);if(h==null){const [m,t,l]=k.split('|');h=hinhMa(m,t,l);HV_NHO.set(k,h)}e.innerHTML=h;e.removeAttribute('data-h')}}
+document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.vtn')&&e.target.open)hvVe(e.target)},true);
+const vtLoai=r=>VT&&r.il>=0?VT.loai[r.il]:'Xà, gông, thang, cổ dề';
+/* ô hình của bảng Xà: mã chưa có dòng DMVT thì vẽ theo chữ của mã */
+const oHinh=(a,x,on,r)=>`<button class="btn oh${on?' on':''}" data-a="${a}" data-t="${esc(x)}"${r?` title="${esc(r.ten)}"`:''}>${hvCho(r?r.ma:x,r?r.ten:'',r?vtLoai(r):'Xà, gông, thang, cổ dề')}<b>${on?'✓ ':''}${esc(x)}</b></button>`;
+const nhomHinh=(a,t,ds,on,tra)=>ds.length?`<p class="note">${t}</p><div class="ohw">${ds.map(x=>oHinh(a,x,on,tra(x))).join('')}</div>`:'';
+const vtDong=(a,r,ghim,k)=>`<div class="vtd"><button class="btn" data-a="${a}" data-t="${esc(r.n)}">${hvCho(r.ma||r.n,r.ten,vtLoai(r))}<span class="vtc"><b>${esc(r.n)}</b><small>${esc(r.ten)}</small></span></button><button class="btn sao${ghim?' on':''}" data-a="vt-sao" data-k="${k}" data-t="${esc(r.n)}" aria-label="${ghim?'Bỏ ghim':'Ghim'} ${esc(r.n)}">${ghim?'★':'☆'}</button></div>`;
 /* nhóm DMVT đang mở giữ nguyên khi danh sách dựng lại (bỏ / thêm / ghim một mã) và khi mở lại bảng — trước dựng lại là gập hết */
 const VTN_MO={};
 const vtnGiu=(o,k)=>{if(o&&o.querySelector('details.vtn'))VTN_MO[k]=new Set([...o.querySelectorAll('details.vtn[open]')].map(d=>d.dataset.g))};
@@ -2183,7 +2200,8 @@ function xaDsVe(){const p=byId(xaCot),o=$('#xa-ds'),i=$('#xa-ten');if(!p||!o||!i
     th=f.cotTT[0]==='Nhổ bỏ',tatCa=[...dm.moi,...(th?dm.th:[])],   /* mã thu hồi chỉ khi cột nhổ bỏ (vtTongHop / CAD dò mã TH theo đúng điều kiện này) */
     gh=ghimDs('xa'),q=timChu(i.value),
     coX=r=>co.some(x=>norm(x)===norm(r.n)),
-    dongX=r=>coX(r)?`<div class="vtd"><button class="btn on" data-a="xa-chon" data-t="${esc(r.n)}"><b>✓ ${esc(r.n)}</b><small>đang có — chạm để bỏ</small></button></div>`:vtDong('xa-chon',r,gh.includes(r.n),'xa');
+    dongX=r=>coX(r)?`<div class="vtd"><button class="btn on" data-a="xa-chon" data-t="${esc(r.n)}">${hvCho(r.ma||r.n,r.ten,vtLoai(r))}<span class="vtc"><b>✓ ${esc(r.n)}</b><small>đang có — chạm để bỏ</small></span></button></div>`:vtDong('xa-chon',r,gh.includes(r.n),'xa');
+  const traX=x=>tatCa.find(r=>norm(r.n)===norm(x));
   vtnGiu(o,'xa');
   if(q.length){
     /* tìm: mã app (XA_NH) + DMVT phần đang làm + thu hồi; mã bắt đầu bằng chữ gõ đứng trước */
@@ -2192,15 +2210,15 @@ function xaDsVe(){const p=byId(xaCot),o=$('#xa-ds'),i=$('#xa-ten');if(!p||!o||!i
     for(const r of tatCa)them(r);
     const dau=boDau(q[0]);kq.sort((a,b)=>(boDau(b.n).startsWith(dau)?1:0)-(boDau(a.n).startsWith(dau)?1:0));
     o.innerHTML=(kq.length?`<p class="note">${kq.length} mã khớp${kq.length>40?' — hiện 40, gõ thêm chữ để lọc':''}</p>`+kq.slice(0,40).map(dongX).join('')
-      :`<p class="note">Không có mã khớp «${esc(i.value.trim())}» — bấm ＋ Thêm để ghi đúng chữ đã gõ.</p>`)+(VT?'':'<p class="note">Đang nạp danh mục DMVT…</p>');return}
+      :`<p class="note">Không có mã khớp «${esc(i.value.trim())}» — bấm ＋ Thêm để ghi đúng chữ đã gõ.</p>`)+(VT?'':'<p class="note">Đang nạp danh mục DMVT…</p>');hvVe(o);return}
   const ghC=gh.filter(x=>!co.includes(x)),gan=((DB.xaGan||{})[DB.che]||[]).filter(x=>!co.includes(x)&&!ghC.includes(x)).slice(0,6),
     g=xaGoiY(XA_NH[cx].filter(x=>!co.includes(x)&&!gan.includes(x)&&!ghC.includes(x)),p.shape,doi),
     nh={};for(const r of dm.moi)(nh[xaNhomTen(r)]||(nh[xaNhomTen(r)]=[])).push(r);
   const thu=(t,ds)=>ds.length?`<details class="vtn" data-g="${esc(t)}"${vtnMo('xa',t)}><summary>${t} · ${ds.length}${ds.some(coX)?' · ✓':''}</summary>${ds.map(dongX).join('')}</details>`:'';
-  o.innerHTML=`${nhomChon('xa-chon','Đang có — chạm để bỏ',co,true)}${nhomChon('xa-chon','⭐ Ghim cho bản vẽ này',ghC)}${nhomChon('xa-chon','Vừa dùng',gan)}
-    ${nhomChon('xa-chon',`Hợp cột ${p.shape==='vuong'?'vuông':'tròn'} ${doi?'đôi':'đơn'}${f.cotHT[0]?' '+esc(f.cotHT[0]):''}`,g.hop)}${nhomChon('xa-chon','Loại khác',g.khac)}
+  o.innerHTML=`${nhomHinh('xa-chon','Đang có — chạm để bỏ',co,true,traX)}${nhomHinh('xa-chon','⭐ Ghim cho bản vẽ này',ghC,false,traX)}${nhomHinh('xa-chon','Vừa dùng',gan,false,traX)}
+    ${nhomHinh('xa-chon',`Hợp cột ${p.shape==='vuong'?'vuông':'tròn'} ${doi?'đôi':'đơn'}${f.cotHT[0]?' '+esc(f.cotHT[0]):''}`,g.hop,false,traX)}${nhomHinh('xa-chon','Loại khác',g.khac,false,traX)}
     ${VT?`<p class="note">Cả danh mục DMVT ${cx==='tt'?'trung thế + TBA':'hạ thế'} — chạm nhóm để mở, ☆ để ghim</p>${[...XA_NHOM.map(x=>x[0]),'Trạm biến áp','Khác'].map(t=>thu(t,nh[t]||[])).join('')}${th?thu('Thu hồi',dm.th):''}`
-      :'<p class="note">Đang nạp danh mục DMVT… (chưa mở app lúc có mạng lần nào thì chỉ có các mã trên)</p>'}`}
+      :'<p class="note">Đang nạp danh mục DMVT… (chưa mở app lúc có mạng lần nào thì chỉ có các mã trên)</p>'}`;hvVe(o)}
 /* ＋ Thêm / Enter ở bảng Xà: chữ trùng một mã → mã đó (đúng hoa thường của danh mục); đúng 1 mã khớp → mã đó; không mã nào → ghi đúng chữ;
    nhiều mã khớp → nhắc chạm một dòng (bấm ＋ Thêm lần nữa cùng chữ đó = ghi đúng chữ đã gõ). Trước: gõ «XN4» không dấu cách là ghi nguyên chữ dù có XN4-1T, XN4-2T */
 let goLan='';
@@ -2246,21 +2264,21 @@ function vtkVe(){const p=byId(vtkCot);if(!p){closePanel();return}const f=parse(p
     <div id="vtk-ds" data-cot="${esc(String(vtkCot))}"></div>
   </div><div class="pday"><button class="btn pri" data-a="vtk-xong">Xong</button></div></div>`;panel.hidden=false;panel.scrollTop=0}
   vtkDsVe();if(!VT)vtNap().then(v=>{if(v&&!panel.hidden&&$('#vtk-ds')&&$('#vtk-ds').dataset.cot===String(vtkCot))vtkDsVe()})}
-const vtkDong=(r,gh)=>`<div class="vtd"><button class="btn" data-a="vtk-chon" data-t="${esc(r.ma)}"><b>${esc(r.ma)}</b><small>${esc(r.ten)}${r.dvt?' · '+esc(r.dvt):''}</small></button><button class="btn sao${gh?' on':''}" data-a="vt-sao" data-k="vt" data-t="${esc(r.ma)}" aria-label="${gh?'Bỏ ghim':'Ghim'} ${esc(r.ma)}">${gh?'★':'☆'}</button></div>`;
+const vtkDong=(r,gh)=>`<div class="vtd"><button class="btn" data-a="vtk-chon" data-t="${esc(r.ma)}">${hvCho(r.ma,r.ten,vtLoai(r))}<span class="vtc"><b>${esc(r.ma)}</b><small>${esc(r.ten)}${r.dvt?' · '+esc(r.dvt):''}</small></span></button><button class="btn sao${gh?' on':''}" data-a="vt-sao" data-k="vt" data-t="${esc(r.ma)}" aria-label="${gh?'Bỏ ghim':'Ghim'} ${esc(r.ma)}">${gh?'★':'☆'}</button></div>`;
 function vtkDsVe(){const p=byId(vtkCot),o=$('#vtk-ds'),i=$('#vtk-ten');if(!p||!o||!i)return;
   const co=parse(p.code).gc.map(vtTok).filter(Boolean),gh=ghimDs('vt'),q=timChu(i.value),ip=vtkPhan(p);
   /* nút to = thêm 1 (giống chạm mã trong danh mục), nút nhỏ − = bớt 1 — chạm nhầm nút to chỉ thêm, ↶ Hoàn tác được */
-  const coH=co.length?`<p class="note">Đang có ${co.length} loại — chạm để thêm 1, − để bớt 1</p>`+co.map(v=>{const d=vtTra(v.ma);return `<div class="vtd"><button class="btn on" data-a="vtk-chon" data-t="${esc(v.ma)}"><b>${esc(v.ma)} × ${v.n}</b><small>${esc(d?d.ten:'(mã gõ tay)')}</small></button><button class="btn sao" data-a="vtk-bot" data-t="${esc(v.ma)}" aria-label="Bớt 1 ${esc(v.ma)}">−</button></div>`}).join(''):'';
+  const coH=co.length?`<p class="note">Đang có ${co.length} loại — chạm để thêm 1, − để bớt 1</p>`+co.map(v=>{const d=vtTra(v.ma);return `<div class="vtd"><button class="btn on" data-a="vtk-chon" data-t="${esc(v.ma)}">${d?hvCho(d.ma,d.ten,vtLoai(d)):''}<span class="vtc"><b>${esc(v.ma)} × ${v.n}</b><small>${esc(d?d.ten:'(mã gõ tay)')}</small></span></button><button class="btn sao" data-a="vtk-bot" data-t="${esc(v.ma)}" aria-label="Bớt 1 ${esc(v.ma)}">−</button></div>`}).join(''):'';
   if(!VT){o.innerHTML=coH+'<p class="note">Đang nạp danh mục DMVT… (cần mở app lúc có mạng một lần)</p>';return}
   vtnGiu(o,'vtk');const bo=VTK_BO.map(t=>VT.loai.indexOf(t)),ds=VT.ds.filter(r=>!bo.includes(r.il)&&!/^k?m$/i.test(r.dvt)&&(r.ip===ip||r.ip>=3));
   if(q.length){const kq=ds.filter(r=>timKhop(q,r.k)),dau=q[0];kq.sort((a,b)=>(a.ip===ip?0:1)-(b.ip===ip?0:1)||(boDau(b.ma).includes(dau)?1:0)-(boDau(a.ma).includes(dau)?1:0));
     o.innerHTML=coH+(kq.length?`<p class="note">${kq.length} mã khớp${kq.length>40?' — hiện 40, gõ thêm chữ để lọc':''}</p>`+kq.slice(0,40).map(r=>vtkDong(r,gh.includes(r.ma))).join('')
-      :`<p class="note">Không có mã DMVT khớp «${esc(i.value.trim())}». Vật tư chưa có mã: ghi bằng ô Ghi chú.</p>`);return}
+      :`<p class="note">Không có mã DMVT khớp «${esc(i.value.trim())}». Vật tư chưa có mã: ghi bằng ô Ghi chú.</p>`);hvVe(o);return}
   const nh=new Map();for(const r of ds){const t=r.ip===ip?VT.loai[r.il]:VT.phan[r.ip].replace(/^(.)(.*)$/,(m,a,b)=>a+b.toLowerCase());(nh.get(t)||nh.set(t,[]).get(t)).push(r)}
   const ghR=gh.map(m=>ds.find(r=>r.ma===m)).filter(Boolean);
   o.innerHTML=coH+(ghR.length?`<p class="note">⭐ Ghim cho bản vẽ này</p>${ghR.map(r=>vtkDong(r,true)).join('')}`:'')+
     `<p class="note">Danh mục DMVT ${VT.phan[ip].toLowerCase()} — chạm nhóm để mở, ☆ để ghim</p>`+
-    [...nh].map(([t,a])=>`<details class="vtn" data-g="${esc(t)}"${vtnMo('vtk',t)}><summary>${esc(t)} · ${a.length}</summary>${a.map(r=>vtkDong(r,gh.includes(r.ma))).join('')}</details>`).join('')}
+    [...nh].map(([t,a])=>`<details class="vtn" data-g="${esc(t)}"${vtnMo('vtk',t)}><summary>${esc(t)} · ${a.length}</summary>${a.map(r=>vtkDong(r,gh.includes(r.ma))).join('')}</details>`).join('');hvVe(o)}
 /* thêm (d = 1) / bớt (d = −1) một vật tư khác trên cột đang mở */
 function vtkSo(ma,d){const p=byId(vtkCot);if(!p){closePanel();return}const f=parse(p.code),u=norm(ma);let n=0;
   const i=f.gc.findIndex(g=>{const v=vtTok(g);if(v&&norm(v.ma)===u){n=v.n;return true}return false}),m=Math.max(0,n+d),tok='VT '+ma+(m>1?' x'+m:'');
@@ -4183,7 +4201,7 @@ function giongGop(list,them,ghiDe){
 /* 🎤 KHẨU LỆNH ở CUỐI câu nói (07/11): «điền» · «tiếp» (= Tiếp ▸) · «dừng» (= Dừng) · «đoạn mới» · «nói lại» / «xoá câu»
    → {lenh:'dien'|'tiep'|'dung'|'doan'|'xoa'|null, con: phần câu trước lệnh}. Chỉ nhận ở CUỐI câu, có chốt chặn:
    «tiếp địa», «nối tiếp», «trạm dừng», «xã Quảng Điền» không thành lệnh */
-const BAN_APP='kstuyen-85';
+const BAN_APP='kstuyen-86';
 /* 🎤 chờ bao lâu (ms) rồi mới làm khẩu lệnh cuối câu (07/11 rút ngắn ⚑): máy đã chốt câu → làm gần như ngay;
    còn chữ tạm → chờ ngắn xem có nói tiếp không («tiếp», «dừng» chờ lâu hơn chút vì hay đi tiếp chữ, vd «tiếp địa»);
    gõ tay / 🎤 bàn phím chờ lâu nhất; lai = nghỉ trước khi mở phiên nghe mới */

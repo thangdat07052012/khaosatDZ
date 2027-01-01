@@ -1,7 +1,7 @@
 // Đổi PHIEN mỗi lần cập nhật app để máy tải bản mới.
-const PHIEN = 'kstuyen-85';
+const PHIEN = 'kstuyen-86';
 // Bản 80: ma/dmvt.json = mã + tên vật tư theo Danh_muc_vat_tu_chung.xlsx (không giá) cho bảng Xà, Vật tư khác — cất sẵn để dùng không mạng.
-const FILES = ['./', './index.html', './xlsx.full.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './xa/38.json', './ma/dmvt.json'];
+const FILES = ['./', './index.html', './xlsx.full.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './xa/38.json', './ma/dmvt.json', './ma/hinh.js'];
 
 // Bản 83 (S1-15): file phụ tải lỗi lúc cập nhật thì giữ bản của lần cập nhật trước (đánh dấu x-ban-cu), không để thiếu rồi ra vùng mất sóng
 // mới biết hết xuất Excel / mã vật tư; lần mở app sau có mạng thì tải bù file thiếu và file còn mang dấu.
