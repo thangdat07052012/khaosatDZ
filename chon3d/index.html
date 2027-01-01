@@ -125,6 +125,8 @@ function chuoi(ks,o){const D=ks.filter(k=>k.d&&/xoay/.test(k.l)),out=[];if(!D.le
   return out}
 let BP=null,HD={};
 async function nap(v){if((v.mong||v.gong||v.td)&&!BP)BP=await get('data/bp.json');if(v.xa&&!HD[v.xa])HD[v.xa]=await get('data/xa-'+v.xa+'.json')}
+// Chôn sâu thêm D mm: bệ móng giữ nguyên cỡ và đi xuống theo chân cột, chỉ lớp đất lấp dày thêm
+const sauMong=(k,D)=>{if(!D)return k;if(!k.dat)return mp(k,p=>[p[0],p[1],p[2]-D]);if(k.kich){const o=mp(k,p=>[p[0],p[1],p[2]-D/2]);o.kich=[k.kich[0],k.kich[1],k.kich[2]+D];return o}return mp(k,p=>[p[0],p[1],p[2]<-1?p[2]-D:p[2]])};
 const xaDung=c=>/^Xà (néo|đỡ) ?(bằng|vượt|lệch)/.test(c),laTB=()=>/-TB-/.test(ma);
 // Số phía dây kéo về theo VAI của cột, không theo cột đã cho mượn hình xà: néo góc, néo thẳng, đỡ thẳng = 2 phía; cột cuối = 1 phía; cột thiết bị = như hình gốc.
 // Xà mượn từ cột 1 phía mà cột này cần 2 phía thì soi gương chuỗi + dây sang phía kia; ngược lại thì bỏ bớt phía thừa cùng dây lèo và sứ đỡ lèo.
@@ -146,7 +148,7 @@ function khoi(l){const h=dau(),c=L.find(x=>x.k==='cot'),m=L.find(x=>x.k==='mong'
   if(l.k==='cot'&&(cot||dz||ch!==d.chon)){const o=[],K=M.flatMap(x=>x[1]),tr=K.find(k=>k.n==='cot'),b0=tr.r1,t0=tr.r2,b1=cot?cot.b/2:b0,t1=cot?cot.t/2:t0,R0=z=>b0+(t0-b0)*(z+d.chon)/d.dai,R1=z=>b1+(t1-b1)*(z+ch)/(H1+ch);
     for(const k of K){const T_=k.tu||k.goc;if(k.n==='cot'){const s=x=>Math.abs(x)<1?0:Math.sign(x);o.push({...k,tu:[k.tu[0]+s(k.tu[0])*(b1-b0),k.tu[1]+s(k.tu[1])*(b1-b0),-ch],den:[k.den[0]+s(k.den[0])*(t1-t0),k.den[1]+s(k.den[1])*(t1-t0),H1],r1:b1,r2:t1});continue}
       const z=T_?.[2]??0,tp=z>H0-50,z1=tp?z+dz:z,dr=R1(z1)-R0(z),f=p=>{const cx=Math.abs(p[0])>60&&d.cl[0].size>2?Math.sign(p[0])*Math.abs(tim(K,z,d)):0,rx=p[0]-cx,ry=p[1],q=Math.hypot(rx,ry),e=q>1?dr*Math.min(1,q/R0(z)):0;return[p[0]+(q>1?rx/q*e:0)+(cx?Math.sign(cx)*dr:0),p[1]+(q>1?ry/q*e:0),p[2]+(tp?dz:0)]};const n=mp(k,f);if(k.r1)n.r1=k.r1+dr;if(k.r2)n.r2=k.r2+dr;o.push(n)}return o}
-  if(v.mong){const g=BP.mong[v.mong];return g.k.map(k=>{const z=v.sau/g.chon,n=mp(k,p=>[p[0],p[1],p[2]<0?p[2]*z:p[2]]);if(k.kich)n.kich=[k.kich[0],k.kich[1],k.kich[2]*(k.tam_hop[2]<0?z:1)];return n})}
+  if(v.mong){const g=BP.mong[v.mong];return g.k.map(k=>sauMong(k,v.sau-g.chon))}
   if(v.gong){const g=[...byC(BP.gong[v.gong].k)].map(x=>x[1]),o=[];for(let i=0;i<v.n;i++){const s=g[Math.min(i,g.length-1)],zz=s.map(k=>pts(k)[0][2]),c0=(Math.min(...zz)+Math.max(...zz))/2,lo=900,hi=H1*.8;for(const k of s)o.push(mp(k,up(hi-(hi-lo)*i/(v.n-1)-c0)))}return o}
   if(v.td){const g=BP.td[v.td+(/-2LT/.test(ma)?'/2':'/1')];return g.k.map(k=>mp(k,p=>[p[0],p[1],p[2]>0?p[2]*H1/g.cao:p[2]]))}
   if(!xong)M=dich(M,H0,dz);

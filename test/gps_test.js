@@ -3641,7 +3641,7 @@ if(coBT&&typeof d3Ghi==='function'&&typeof document!=='undefined')CHO40=(CHO40||
   try{
    const o={kieu:'TT22-NG-2LT16-230',cot:'2LT16',xa:['GCB-16-18','XNB22-2TN'],vt:[['TA-RC-4',1],['CN-24',6]]};
    const a=d3Ghi('A3;LT12;AC95;45m;Nghiêng;Xà XĐ-CU;VT TA-BTC x2;Ruộng;gần nhà ông Ba;',o);
-   ok(BAN_APP==='kstuyen-87'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-87, sw.js cùng số phiên');
+   ok(BAN_APP==='kstuyen-88'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-87, sw.js cùng số phiên');
    ok(a==='A3;2LT16;AC95;45m;Nghiêng;Ruộng;gần nhà ông Ba;Xà GCB-16-18;Xà XNB22-2TN;VT TA-RC-4;VT CN-24 x6;Kiểu TT22-NG-2LT16-230;','ghi bộ 3D: thay xà + vật tư cũ, giữ dây, khoảng cột, đặc điểm, ghi chú tay ('+a+')');
    ok(d3Ghi(a,o)===a,'nhận lại cùng bộ: mã không đổi');
    ok(/^A;LT12>2LT16;/.test(d3Ghi('A;LT12>LT14;',o))&&/^A;2LT16>Nhổ bỏ;/.test(d3Ghi('A;LT12>Nhổ bỏ;',o)),'cột thay: đổi loại cột mới, giữ cột cũ; cột nhổ bỏ vẫn là nhổ bỏ');
@@ -3668,8 +3668,8 @@ if(coBT&&typeof d3Ghi==='function'&&typeof document!=='undefined')CHO40=(CHO40||
     w.document.getElementById('cp').click();await cho(()=>!$('#d3-khung'),5000);ok(!$('#d3-khung')&&panel.hidden,'Nhận: gỡ hẳn khung 3D');
     ok(/^B2;2LT16;AC95;/.test(p.code)&&/Xà XNB22-2TN;/.test(p.code)&&/XĐCD-1LT;/.test(p.code)&&/Kiểu TT22-NG-2LT16-230;/.test(p.code),'mã cột sau khi nhận: '+p.code);
     const m1=p.code;$('#b-undo').click();ok(D.poles[1].code==='B2;LT12;AC95;Xà XĐCD-1LT;','↶ Hoàn tác một lần trả đủ mã cũ');
-    const p2=D.poles[1];p2.code=m1.replace('Xà XNB22-2TN','Xà XNB22-2TD-MK(323)').replace('VT TA-BTC;','');xaCot=p2.id;xaVe();w=await mo();
-    if(w){w.document.getElementById('cp').click();await cho(()=>!$('#d3-khung'),5000);const xs=c=>splitCode(c).map(norm).sort().join('|');ok(xs(p2.code)===xs(m1.replace('Xà XNB22-2TN','Xà XNB22-2TD-MK(323)').replace('VT TA-BTC;','')),'mở lại cột đã chọn 3D rồi Nhận: không thêm bớt mã nào ('+p2.code+')')}else ok(false,'mở lại khung 3D');
+    const p2=D.poles[1];/* xà mạch kép có 12 chuỗi, không có sứ đỡ lèo: bản 88 ghi cả mã chuỗi và sứ nên số lượng trong mã phải theo đúng xà */const m2=m1.replace('Xà XNB22-2TN','Xà XNB22-2TD-MK(323)').replace('VT TA-BTC;','').replace(/VT CN-24 x6;/,'VT CN-24 x12;').replace(/VT SĐ-24( x\d+)?;/,'');p2.code=m2;xaCot=p2.id;xaVe();w=await mo();
+    if(w){w.document.getElementById('cp').click();await cho(()=>!$('#d3-khung'),5000);const xs=c=>splitCode(c).map(norm).sort().join('|');ok(xs(p2.code)===xs(m2),'mở lại cột đã chọn 3D rồi Nhận: không thêm bớt mã nào ('+p2.code+')')}else ok(false,'mở lại khung 3D');
     const p3=D.poles[2];xaCot=p3.id;xaVe();const b=panel.querySelector('[data-a="d3-nhu"]');ok(!!b,'cột kế có nút Như cột B2');if(b){b.click();ok(d3KieuCua(parse(p3.code))==='TT22-NG-2LT16-230','Như cột trước: ghi cả bộ một lần chạm')}}
    DB.che='ha';const h={id:'h61',x:0,y:0,shape:'tron',code:'1;LT8,5;',cap:'ha',from:null,t:1};D.poles.push(h);xaCot='h61';xaVe();ok(!panel.querySelector('[data-a="d3-mo"]'),'cột hạ thế chưa có nút 3D (thư viện hình mới có trung thế)');
   }finally{d3Truoc=tr0;for(const k of moi)delete DB.ds[k];D=D0;V=V0;DB.cur=cur0;if(kv0===undefined)delete DB.d3Kv;else DB.d3Kv=kv0;editId=null;denId=null;datChe(che0||'ha',true);closePanel();$('#toast').hidden=true;title();saveNow();draw()}});
