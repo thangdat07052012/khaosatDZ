@@ -203,7 +203,7 @@ function hinhMa(ma,ten,loai){const u=bo(ma).toUpperCase(),t0=bo(ten),th=/thu hoi
   try{
     if(/^xa,/.test(l))s=x||/^xa/.test(t)?xa(u,t):phuCot(u,t);else if(l==='cot')s=cotVe(u,t);else if(l==='mong')s=mong(u,t);else if(l==='cach dien')s=suVe(u,t)
     else if(l==='day dan'||l==='day len den'||cl)s=/ghip/.test(t)?phuKien(u,t):dayVe(u,t,false);else if(l==='cap ngam')s=/colie|co de/.test(t)?phuCot(u,t):dayVe(u,t,true)
-    else if(l==='dau cap'||l==='hop noi')s=dauCap(u,t);else if(/^ong |qua muong/.test(l))s=/cap /.test(t)&&/gia bat/.test(t)?phuCot(u,t):ong(u,t);else if(l==='ranh cap')s=ranh(u,t);else if(l==='ho ga')s=hoGa(u,t)
+    else if(l==='dau cap'||l==='hop noi')s=dauCap(u,t);else if(/^ong |qua muong/.test(l))s=/cap /.test(t)&&/gia bat/.test(t)?phuCot(u,t):ong(u,t);else if(l==='ranh cap')s=/^ranh tiep dia/.test(t)?tiepDia(u,t):ranh(u,t);else if(l==='ho ga')s=hoGa(u,t)
     else if(l==='tiep dia')s=tiepDia(u,t);else if(l==='tu')s=/^mong/.test(t)?mong(u,t):tu(u,t);else if(l==='cong to')s=ctVe(u,t);else if(l==='thiet bi')s=tbVe(u,t);else if(l==='den')s=den(u,t);else if(l==='can den')s=can(u,t)
     else if(l==='bien'||/^moc/.test(l))s=bien(u,t);else if(l==='phu kien')s=phuKien(u,t)||khac(u,t);else s=khac(u,t);
     if(!s&&l!=='khac')s=khac(u,t);
