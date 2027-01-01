@@ -97,7 +97,7 @@ function cotVe(u,t){const s=[],h=(t.match(/(?:lt|ltmb|h|cao|k)\s*=?\s*(\d+(?:,\d
   else{const w=ng==='323'?17:ng==='230'?14:11;s.push(P(`M${40-w*.34} ${y0}h${w*.68}L${40+w/2} 70h${-w}z`,M.bt,M.vien,1.3),P(`M${40-w*.34} ${y0}a${w*.34} 1.6 0 0 1 ${w*.68} 0`,'#e9edf1',M.vien,1))}
   s.push(dat(70,8,72));if(h)s.push(T(92,30,h+' m',17));if(luc)s.push(T(92,47,'lực '+luc.replace('.',','),10.5,M.cu));if(ng)s.push(T(92,61,'ngọn '+ng,10.5,M.th));return s.join('')}
 /* ---- MÓNG ---- */
-function mong(u,t){const s=[],sau=(t.match(/sau (\d+(?:,\d+)?) ?m/)||[])[1],k2=/cot doi|2lt|2c\b/.test(t)||/MTK|MT-2C|MV-2C/.test(u);
+function mong(u,t){if(/kiosk/.test(t)&&/tram/.test(t))return dat(26)+R(16,20,88,34,M.bt,M.vien,1.5)+R(24,28,34,26,'#fff')+R(64,28,32,26,'#55606e')+R(12,54,96,5,M.bt)+R(8,59,104,4,'#e2d8c6',M.dat,.9)+T(41,45,'CÁP',8,M.cu)+T(80,45,'DẦU',8,'#fff')+nhan('KIOSK');const s=[],sau=(t.match(/sau (\d+(?:,\d+)?) ?m/)||[])[1],k2=/cot doi|2lt|2c\b/.test(t)||/MTK|MT-2C|MV-2C/.test(u);
   const nen=dat(28,6,114);
   if(/bien phap|cu larsen|quay mong/.test(t)){for(let x=28;x<=92;x+=8)s.push(L(x,16,x,70,x%16?M.th:M.cu,3.4));return s.join('')+dat(28,2,26)+dat(28,95,118)+P('M34 66h52','none',M.dat,2)+nhan((u.match(/MTK?-?\d+\w?/)||[])[0],114,78)}
   if(/ke da/.test(t))return dat(28)+[[30,40],[48,38],[66,41],[84,39],[38,54],[57,55],[76,54],[30,67],[48,69],[67,68],[86,67]].map(a=>P(`M${a[0]-8} ${a[1]}l4 -6h9l4 7 -5 6h-9z`,M.bt)).join('')+T(60,16,'KÈ ĐÁ',10);
@@ -108,7 +108,7 @@ function mong(u,t){const s=[],sau=(t.match(/sau (\d+(?:,\d+)?) ?m/)||[])[1],k2=/
     if(/cot thep|long cot/.test(t)||/BTCT|DB/.test(u))s.push(P(k2?'M22 62h76M22 62v-9M98 62v-9':'M35 62h50M35 62v-9M85 62v-9','none',M.cu,1.8));
     if(/ngap nuoc|-nn/.test(t+bo(u)))s.push(P('M4 20q5 -4 10 0t10 0 10 0M86 20q5 -4 10 0t10 0 10 0','none','#2b8fd0',2))}
   if(sau)s.push(L(8,28,8,66,M.do,1.2),L(5,28,11,28,M.do,1.2),L(5,66,11,66,M.do,1.2),T(10,80,'sâu '+sau+' m',10,M.do,'start'));
-  return s.join('')+nhan((u.match(/M[TV]K?-?\d+\w?/)||[])[0]||'',118,80)}
+  return s.join('')+nhan((u.match(/M[TV]K?-?\d+(?:[DĐ]B|\w)?/)||[])[0]||'',118,80)}
 /* ---- CÁCH ĐIỆN ---- */
 function suVe(u,t){const kv=kvChu(u,t)||(/a[23]0|ha the/.test(t+bo(u))?'0,4 kV':''),kep=/kep/.test(t),n=kv==='35 kV'?5:4;let s='';
   if(/neo/.test(t)||/CN/.test(u)){for(const y of kep?[32,48]:[40])s+=chuoi(14,y,11,0,n).replace(/stroke-width="2.4"/g,'stroke-width="6"');s+=kep?P('M14 32v16M'+(14+11*(n+1))+' 32v16','none',M.th,3):'';s+=L(14+11*(n+1),40,116,40,M.day,/boc/.test(t)?5:2.2);s+=T(36,16,'NÉO'+(kep?' KÉP':''),10,M.th)}
@@ -161,7 +161,7 @@ function tiepDia(u,t){const c=(t.match(/(\d+) coc/)||[])[1],m=(u.match(/R(?:C[A-
   for(let i=0;i<n;i++){const x=n===1?66:32+i*78/(n-1);s.push(L(x,42,x,70,M.th,n>8?2:3))}if(/gieng/.test(t))s.push(R(104,40,9,42,'#fff',M.cu,2));
   return s.join('')+T(72,20,c?c+' cọc'+(/gieng/.test(t)?' + giếng':''):(u.match(/RC?[A-Z]*-?\d+[A-Z]?/)||[''])[0]+(/CD/.test(u)?' CD':/RMU/.test(u)?' RMU':''),c&&/gieng/.test(t)?11:14)}
 function congTo(x,y,c=1){return R(x-7*c,y-8*c,14*c,16*c,'#fff',M.vien,1.1,2)+C(x,y-1.5*c,4*c,'#eaf2fb',M.th,1)+L(x-4*c,y+5*c,x+4*c,y+5*c,M.do,1.4)}
-function tu(u,t){if(/rmu/.test(t))return [22,42,62,82].map(x=>R(x,14,18,56,'#dfe6ee')+C(x+9,30,4.5,'#fff',M.th)+L(x+4,52,x+14,52,M.cu,2)).join('')+nhan('RMU');
+function tu(u,t){if(/rmu/.test(t))return (/3 ngan/.test(t)?[32,52,72]:[22,42,62,82]).map(x=>R(x,14,18,56,'#dfe6ee')+C(x+9,30,4.5,'#fff',M.th)+L(x+4,52,x+14,52,M.cu,2)).join('')+nhan('RMU');
   const n=+((t.match(/0?(\d+)(?:-\d+)? cong to/)||u.match(/(\d+)CT/)||[])[1]||0),s=[R(28,6,64,n>6?64:58,'#dfe6ee',M.vien,1.6,2)];
   if(n){const c=n>6?4:n===4?2:n>3?3:n,h=Math.ceil(n/c),k=Math.min(.95,2.9/h*.62,1);for(let i=0;i<n;i++)s.push(congTo(60+(i%c-(c-1)/2)*15.5,h===1?34:20+Math.floor(i/c)*(40/Math.max(1,h-1))*(h>2?.95:.8),k))}
   else if(/chieu sang|dkcs/.test(t))s.push(P('M60 16a12 12 0 0 1 6 22v6h-12v-6a12 12 0 0 1 6 -22z','#ffd95e'));else if(/tu bu/.test(t))s.push(L(54,22,54,48,M.th,4),L(66,22,66,48,M.th,4),L(40,35,54,35),L(66,35,80,35));
@@ -175,7 +175,7 @@ function ctVe(u,t){if(/^day thep/.test(t))return P('M4 30q56 26 112 0','none',M.
   return phuKien(u,t)}
 function tbVe(u,t){if(/^mong/.test(t))return mong(u,t);const l=/may bien ap|mba/.test(t)?'mba':/cau dao|dao cach ly/.test(t)?'cd':/cau chi|fco/.test(t)||/SI-/.test(u)?'cc':/chong set/.test(t)?'csv':/tu dieu khien|tu dien/.test(t)?'tu_':/recloser|may cat/.test(t)?'rec':/bien dien ap/.test(t)?'tu':/bien dong/.test(t)?'ti':/tu bu/.test(t)?'tb':/den|bong/.test(t)?'den':'';
   if(!l)return '';if(l==='tu_')return tu(u,t);if(l==='den')return den(u,t);
-  const kv=kvChu(u,t),c=(t.match(/(\d+) ?kva/)||[])[1],g=(t.match(/(\d+) ?a\b/)||[])[1];
+  const ca=l==='mba'&&t.match(/(22|35)(\(\d+\))? ?(?:kv)?\/0,4 ?kv/),kv=ca?ca[1]+(ca[2]||'')+'/0,4 kV':kvChu(u,t),c=(t.match(/(\d+) ?kva/)||[])[1],g=(t.match(/(\d+) ?a\b/)||[])[1];
   return `<g transform="translate(${52-37*1.75} ${60-38*1.75}) scale(1.75)">`+thietBi(l,37,38)+'</g>'+(l==='mba'?'':L(12,61,92,61,M.th,4))+(c?T(100,18,c,16)+T(100,29,'kVA',9):g?T(102,20,g+'A',12):'')+nhan(kv)}
 function den(u,t){const w=(t.match(/(\d+) ?w\b/)||[])[1],s=[];
   if(/pin|nang luong/.test(t))s.push(P('M24 50l10 -32h52l-10 32z','#2b5fa0'),L(50,50,58,18,'#fff',1),L(37,34,82,34,'#fff',1),P('M50 50v20','none',M.vien,3));
@@ -194,6 +194,8 @@ function khac(u,t){if(/do dien|dong ho|thi nghiem|^tn|kiem tra|hieu chinh/.test(
   if(/hotline/.test(t))return P('M66 6L34 44h20l-8 30 36 -42h-22z','#ffd95e',M.do,2);
   if(/^(bo )?bien (bao|ten|phap an toan)/.test(t))return /phap/.test(t)?'':bien(u,t);
   if(/\bhao\b|\branh\b/.test(t))return ranh(u,t);if(/ho ga|ho du phong|ho the/.test(t))return hoGa(u,t);if(/mong/.test(t))return mong(u,t);if(/chong set|cau dao|may bien ap|mba/.test(t))return tbVe(u,t);if(/colie|co de/.test(t))return phuCot(u,t);
+  if(/^vo tram kiosk/.test(t))return dat(68)+P('M14 20L60 8 106 20z',M.th)+R(18,20,84,48,'#dfe6ee',M.vien,1.6)+[22,49,76].map(x=>R(x,26,22,38,'#fff',M.vien,1.1)).join('')+[30,35].map(y=>L(26,y,40,y,M.nh,1.6)+L(80,y,94,y,M.nh,1.6)).join('')+P('M62 32l-7 12h5l-2 9 8 -13h-5l3 -8z','#ffd95e',M.do,1)+T(60,79,(u.match(/T\d$/)||['KIOSK'])[0],10);
+  if(/recloser|may cat|bien dien ap|bien dong/.test(t))return tbVe(u,t)+(/cap nguon/.test(t)?T(118,18,'cấp nguồn',9,M.cu,'end'):'');
   if(/rmu|vo tu|tu dien/.test(t))return tu(u,t);if(/cot\b/.test(t)&&/den/.test(t))return cotVe(u,t);if(/an toan giao thong|atgt/.test(t+bo(u)))return P('M60 8l16 54h-32z',M.cu)+P('M53 32h14M49 46h22','none','#fff',5)+R(38,62,44,6,M.cu);
   if(/da neo|day neo/.test(t))return cot(28,6,70,8)+L(30,14,92,68,M.vien,2)+R(84,64,20,9,M.th)+dat(70);if(/coc/.test(t))return dat(40)+R(54,10,12,62,'#aeb6c0');
   return ''}
