@@ -101,7 +101,7 @@ function theoCot(A,B,zm,V=[]){if(!A?.length||A.length!==B.length)return null;if(
   const nac=(c,P,Q,j)=>{const K=[];P.forEach((p,i)=>{const r=p[2],q=Q[i];K.push([p[j]-r,q[j]-q[2]],[p[j],q[j]],[p[j]+r,q[j]+q[2]])});K.sort((a,b)=>a[0]-b[0]);const N=K.filter((k,i)=>i===0||i===K.length-1||P.length===1||k[0]>K[i-1][0]+1&&k[1]>K[i-1][1]);
     if(c<=N[0][0])return c+N[0][1]-N[0][0];for(let i=1;i<N.length;i++)if(c<=N[i][0]){const t=(c-N[i-1][0])/(N[i][0]-N[i-1][0]||1);return N[i-1][1]+(N[i][1]-N[i-1][1])*t}return c+N.at(-1)[1]-N.at(-1)[0]};
   const f=p=>{const P=oCot(A,p[2]),Q=oCot(B,zm(p[2])),gan=P.some(a=>Math.abs(p[0]-a[0])<a[2]+150&&Math.abs(p[1]-a[1])<a[2]+150),dv=V.some(v=>p[2]>v[0]&&p[2]<v[1]);return[gan||dv?nac(p[0],P,Q,0):p[0],gan||!dv?nac(p[1],P,Q,1):p[1],p[2]]};
-  f.cot=z=>oCot(A,z);f.tim=p=>{const P=oCot(A,p[2]),i=P.findIndex(a=>Math.hypot(p[0]-a[0],p[1]-a[1])<4);if(i<0)return null;const q=oCot(B,zm(p[2]))[i];return{d:[q[0]-P[i][0],q[1]-P[i][1],0],dr:q[2]-P[i][2],r:P[i][2]}};return f}
+  f.cot=z=>oCot(A,z);f.hai=z=>z>z0?null:[oCot(A,z),oCot(B,zm(z))];f.tim=p=>{const P=oCot(A,p[2]),i=P.findIndex(a=>Math.hypot(p[0]-a[0],p[1]-a[1])<4);if(i<0)return null;const q=oCot(B,zm(p[2]))[i];return{d:[q[0]-P[i][0],q[1]-P[i][1],0],dr:q[2]-P[i][2],r:P[i][2]}};return f}
 // Dời cả khối: bu lông dài xuyên hai bên cột thì kéo dài thân, đai và tấm ốp cong thì đổi theo cung cột mới, chuỗi và sứ thì dời nguyên bộ
 function noiKhoi(k,f){const o=mp(k,f);
   if(k.l==='xoay'&&k.goc){const X=k.bien_dang.map(q=>q[0]),m=Math.min(...X),n=Math.max(...X),e=i=>k.goc.map((x,j)=>x+k.truc[j]*i);if(Math.abs(k.truc[2])>.9){const R=Math.max(...k.bien_dang.map(q=>q[1])),c=R>80&&f.tim(k.goc);if(c){o.goc=k.goc.map((x,i)=>x+c.d[i]);o.bien_dang=k.bien_dang.map(q=>[q[0],q[1]>R*.8?q[1]+c.dr:q[1]])}return o}
@@ -114,7 +114,40 @@ function noiKhoi(k,f){const o=mp(k,f);
   if(k.l==='thanh'&&k.mat&&Math.abs(k.den[2]-k.tu[2])>Math.hypot(k.den[0]-k.tu[0],k.den[1]-k.tu[1])*3){const w=new T.Vector3(...k.den).sub(new T.Vector3(...k.tu)).normalize(),u=k.truc_a?new T.Vector3(...k.truc_a):new T.Vector3(1,0,0),a=u.addScaledVector(w,-u.dot(w)).normalize(),b=w.clone().cross(a),z=(k.tu[2]+k.den[2])/2,c0=[(k.tu[0]+k.den[0])/2,(k.tu[1]+k.den[1])/2,z],c1=f(c0);
     o.mat=k.mat.map(([p,q])=>{const d=f([c0[0]+a.x*p+b.x*q,c0[1]+a.y*p+b.y*q,z]),x=d[0]-c1[0],y=d[1]-c1[1];return[x*a.x+y*a.y,x*b.x+y*b.y]})}
   return o}
-const noiCum=(ks,f)=>{if(!f||!ks.length)return ks;if(ks[0].n==='chuoi'||ks[0].n==='su'){const p=(ks.find(k=>k.h)||ks[0]),c=p.goc||pts(p)[0],q=f(c),d=[q[0]-c[0],q[1]-c[1]];return ks.map(k=>mp(k,p=>[p[0]+d[0],p[1]+d[1],p[2]]))}return ks.map(k=>noiKhoi(k,f))};
+// Dây lèo, cáp, dây xuống thiết bị: dời từng điểm theo vùng thì dây bị gập. Ở đây chỗ nào dây bắt vào sứ, khoá néo, đầu cực, côliê thì đi đúng theo phụ kiện đó,
+// đoạn treo tự do giữa hai chỗ bắt thì độ dời đổi dần đều theo chiều dài dây. Ghíp và đầu cốt đi theo dây.
+const laDayMem=k=>k.l==='duong'&&k.diem.length>3&&k.r>=4&&(k.n==='leo'||k.n==='thiet_bi'||k.n==='day'&&!/^Dây dẫn/.test(k.c)),laGhip=k=>k.n==='leo'&&k.l!=='duong'||/^Ghíp/.test(k.c);
+const xa3=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),tru3=(a,b)=>a.map((x,i)=>x-b[i]);
+// các điểm dọc thân một mảnh, cách nhau chừng 40 mm
+const mauDiem=k=>{if(k.l==='duong')return k.diem;if(k.l==='xoay'){const X=k.bien_dang.map(q=>q[0]),a=Math.min(...X),b=Math.max(...X),n=Math.min(12,Math.ceil((b-a)/40)+1);return Array.from({length:n},(_,i)=>k.goc.map((x,j)=>x+k.truc[j]*(n>1?a+(b-a)*i/(n-1):a)))}
+  if(k.tu){const n=Math.min(30,Math.ceil(xa3(k.tu,k.den)/40)+1);return Array.from({length:n},(_,i)=>k.tu.map((x,j)=>x+(k.den[j]-x)*(n>1?i/(n-1):0)))}return pts(k)};
+// D = dây, G = ghíp và đầu cốt, A = chỗ bắt [điểm, độ dời, nhóm], f = độ dời của đầu dây không bắt vào đâu,
+// hai = cột cũ và cột mới ở một cao độ: thân to ra thì đoạn treo tự do dạt ra theo để không gần cột hơn mẫu (cáp ngầm chỉ cần không chạm thân, cách 15 mm). Trả về bảng mảnh cũ -> mảnh mới
+const chiaDay=P=>P.flatMap((p,i)=>{if(!i)return[p];const q=P[i-1],m=Math.ceil(xa3(p,q)/120);return Array.from({length:m||1},(_,j)=>m?q.map((x,t)=>x+(p[t]-x)*(j+1)/m):p)}); // đoạn thẳng dài có côliê ở giữa: thêm điểm để bắt được côliê
+const gonDay=P=>{const o=[P[0]];for(let i=1;i<P.length-1;i++){const a=o.at(-1),b=P[i+1],u=tru3(b,a),v=tru3(P[i],a),L=Math.hypot(...u)||1,h=(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/L;if(Math.sqrt(Math.max(0,v[0]**2+v[1]**2+v[2]**2-h*h))>.15||h>600)o.push(P[i])}o.push(P.at(-1));return o};
+function keoMem(D,G,A,f,hai){const R=new Map(),X=[],tim=(p,ng,B,nhom)=>{let d=null;for(const x of B){if(Math.abs(x[0][2]-p[2])>ng||nhom&&!nhom.test(x[2]))continue;const e=xa3(p,x[0]);if(e<ng){ng=e;d=x}}return d&&d[1]};
+  const W=D.map(k=>{const P=chiaDay(k.diem),n=P.length-1,cap=k.n==='day'&&!/^Dây lèo/.test(k.c),T=P.map((p,i)=>!i||i===n?tim(p,150,A,cap?null:/su|chuoi|thiet_bi|dau/):k.n==='thiet_bi'?null:tim(p,k.r+32,A,cap?null:/su/));return{k,P,T,n,cap}});
+  W.sort((a,b)=>(!!b.T[0]+!!b.T[b.n])-(!!a.T[0]+!!a.T[a.n]));
+  for(const {k,P,T,n,cap}of W){const S=[0],Q=[];for(let i=1;i<=n;i++)S.push(S[i-1]+xa3(P[i],P[i-1]));
+    if(!T[0]||!T[n])P.forEach((p,i)=>{if(!T[i])T[i]=tim(p,!i||i===n?90:k.r+28,X)}); // dây rẽ kẹp ghíp vào dây khác thì đi theo dây đó
+    for(const i of[0,n])T[i]??=f(P[i]);
+    let a=0;for(let b=1;b<=n;b++){if(!T[b])continue;for(let i=a;i<=b;i++){const t=(S[i]-S[a])/(S[b]-S[a]||1),u=t*t*(3-2*t);Q[i]=T[a].map((x,j)=>x+(T[b][j]-x)*u)}a=b}
+    const ghe=S.filter((_,i)=>T[i]);const cung=cap||k.n==='thiet_bi';if(hai)for(let lan=0;lan<3;lan++){const E=[];P.forEach((p,i)=>{const C=!T[i]&&!ghe.some(a=>Math.abs(a-S[i])<150)&&hai(p[2]);if(!C)return;let m=1,n;C[0].forEach((a,c)=>{const b=C[1][c],x=p[0]+Q[i][0]-b[0],y=p[1]+Q[i][1]-b[1],h=Math.hypot(x,y)||1,h0=Math.hypot(p[0]-a[0],p[1]-a[1])-a[2],t=Math.min(h0,cung?15:400)-h+b[2];if(h0>(cung?0:60)&&t>m){m=t;n=[x/h,y/h]}});if(n)E.push([S[i],m,n])});if(!E.length)break;
+      let U=P.map((p,i)=>{if(T[i])return[0,0];let m=0,x=0,y=0;for(const [s0,t,n]of E){const u=Math.abs(S[i]-s0)/Math.max(cung?1e3:600,t*(cung?12:5));if(u>=1)continue;const w=t*Math.cos(u*Math.PI/2)**2;m=Math.max(m,w);x+=n[0]*w;y+=n[1]*w}const h=Math.hypot(x,y),g=Math.min(1,Math.min(...ghe.map(a=>Math.abs(a-S[i])))/Math.max(300,m*3)),d=h?m*g*g*(3-2*g)/h:0;return[x*d,y*d]});
+      for(let r=0;r<6;r++)U=U.map((u,i)=>T[i]?u:u.map((x,c)=>(U[i-1][c]+2*x+U[i+1][c])/4));U.forEach((u,i)=>{Q[i]=[Q[i][0]+u[0],Q[i][1]+u[1],Q[i][2]]})}
+    R.set(k,{...k,diem:gonDay(P.map((p,i)=>p.map((x,j)=>x+Q[i][j])))});
+    P.forEach((p,i)=>{if(!i)return X.push([p,Q[0]]);const q=P[i-1],m=Math.min(8,Math.ceil(xa3(p,q)/25));for(let j=1;j<=m;j++)X.push([q.map((x,t)=>x+(p[t]-x)*j/m),Q[i-1].map((x,t)=>x+(Q[i][t]-x)*j/m)])})}
+  for(const k of G){const c=mauDiem(k),t=tim(c[c.length>>1],120,X);if(t)R.set(k,mp(k,p=>p.map((x,j)=>x+t[j])))}return R}
+function noiLeo(cl,f){const D=[],G=[],A=[];for(const m of cl)for(const ks of m.values())for(const k of ks)if(laDayMem(k))D.push(k);if(!D.length)return new Map();
+  const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const k of D)for(const p of k.diem)p.forEach((x,i)=>{lo[i]=Math.min(lo[i],x-160);hi[i]=Math.max(hi[i],x+160)});
+  for(const m of cl)for(let ks of m.values()){ks=ks.filter(k=>!laDayMem(k));if(!ks.length||['cot','mong','tiep_dia','khac'].includes(ks[0].n))continue;if(laGhip(ks[0])){G.push(...ks);continue}
+    const N=noiRieng(ks,f);ks.forEach((k,i)=>{const a=mauDiem(k),b=mauDiem(N[i]),c=a.length===b.length?null:tru3(pts(N[i])[0],pts(k)[0]);a.forEach((p,j)=>{if(p.every((x,t)=>x>lo[t]&&x<hi[t]))A.push([p,c||tru3(b[j],p),k.n])})})}
+  return keoMem(D,G,A,p=>tru3(f(p),p),f.hai)}
+// Gắn cả bộ hình vào hàm dời để dây biết mình bắt vào đâu; bảng dời dây tính một lần cho mỗi cỡ cột
+const nhoDay=new WeakMap(),coDay=(f,chu,cl,C)=>{if(!f)return f;const kh=JSON.stringify(C);let n=nhoDay.get(chu);if(n?.kh!==kh)nhoDay.set(chu,n={kh,cl});f.kho=n;return f};
+const bangDay=(ks,f)=>f.kho?f.kho.R??=noiLeo(f.kho.cl,f):noiLeo([new Map([['',ks]])],f);
+const noiCum=(ks,f)=>{if(!f||!ks.length)return ks;const o=noiRieng(ks,f);if(!ks.some(laDayMem)&&!laGhip(ks[0]))return o;const R=bangDay(ks,f);return ks.map((k,i)=>R.get(k)||o[i])};
+const noiRieng=(ks,f)=>{if(ks[0].n==='chuoi'||ks[0].n==='su'){const p=(ks.find(k=>k.h)||ks[0]),c=p.goc||pts(p)[0],q=f(c),d=[q[0]-c[0],q[1]-c[1]];return ks.map(k=>mp(k,p=>[p[0]+d[0],p[1]+d[1],p[2]]))}return ks.map(k=>noiKhoi(k,f))};
 
 // ---- Mã nào vẽ được hình gì ----
 const HX={'XDB22-1LT-SD':'XĐB22-1LT-SĐ','XDV35-1T':'XĐV35-1T','XNB22-1LT':'XNB22-1LT','XNB35-1LT':'XNB35-1LT','XNB22-1LT-MK':'XNB22-1LT-MK(323)','XNB22-2TD':'XNB22-2TD','XNB22-2TD-MK':'XNB22-2TD-MK(323)','XNB22-2TN':'XNB22-2TN','XNB35-2TD':'XNB35-2TD','XNB35-2TN':'XNB35-2TN','XNB35-2TN-MK':'XNB35-2TN-MK-ĐB','XNL35-2TN-3T':'XNL35-2TN-3T'};
@@ -178,7 +211,7 @@ function bien(){const h=dau(),c=L.find(x=>x.k==='cot'),m=L.find(x=>x.k==='mong')
   const C1=C0.map(k=>{const b=cot?cot.b/2:k.r1,t=cot?cot.t/2:k.r2;return{tu:[k.tu[0]+s(k.tu[0])*(b-k.r1),k.tu[1]+s(k.tu[1])*(b-k.r1),-ch],den:[k.den[0]+s(k.den[0])*(t-k.r2),k.den[1]+s(k.den[1])*(t-k.r2),H1],r1:b,r2:t}});
   // xà đôi dọc thay cho đôi ngang (hoặc ngược lại): cặp cột, móng, gông, tiếp địa quay 90 độ theo xà
   const qC=!!(h&&huongDoi(C0)&&huongDoi(h.cot)&&huongDoi(C0)!==huongDoi(h.cot)),Cm=C1,C2=qC?C1.map(c=>({...c,tu:Q90(c.tu),den:Q90(c.den)})).sort((a,b)=>a.den[0]-b.den[0]||a.den[1]-b.den[1]):C1;
-  return{h,ch,cot,H0,H1,dz,C1:C2,Cm,qC,noiD:theoCot(C0,C1,z=>z>H0*.4?z+dz:z,d.vD??=vungDoc(d)),noiH:h?theoCot(h.cot,C2,z=>z+H1-h.cao):null}}
+  return{h,ch,cot,H0,H1,dz,C1:C2,Cm,qC,noiD:coDay(theoCot(C0,C1,z=>z>H0*.4?z+dz:z,d.vD??=vungDoc(d)),d,d.cl,C1),noiH:h?coDay(theoCot(h.cot,C2,z=>z+H1-h.cao),h,[byC(h.k)],C2):null}}
 const Q90=v=>[-v[1],v[0],v[2]],quay90=k=>{const o=mp(k,Q90);for(const t of['truc','truc_a','cat_dau','cat_cuoi'])if(k[t])o[t]=Q90(k[t]);if(k.l==='hop')o.xoay_z=(k.xoay_z||0)+90;return o};
 function khoi(l){const K=khoiGoc(l);return K.length&&!['xa','chuoi','su','day'].includes(l.k)&&!/^Dây /.test(l.ten)&&bien().qC?K.map(quay90):K}
 function khoiGoc(l){const v=l.v||{},{h,ch,cot,H0,H1,dz,Cm:C1,noiD,noiH}=bien(),lay=i=>noiD?[...d.cl[i]].map(([c,k])=>[c,noiCum(k,noiD)]):[...d.cl[i]];let M=l.i<d.vt.length?(l.k==='cot'||l.k==='mong'?[...d.cl[l.i]]:lay(l.i)):[],xong=false;
