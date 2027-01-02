@@ -151,7 +151,7 @@ const noiRieng=(ks,f)=>{if(ks[0].n==='chuoi'||ks[0].n==='su'){const p=(ks.find(k
 
 // ---- Mã nào vẽ được hình gì ----
 const HX={'XDB22-1LT-SD':'XĐB22-1LT-SĐ','XDV35-1T':'XĐV35-1T','XNB22-1LT':'XNB22-1LT','XNB35-1LT':'XNB35-1LT','XNB22-1LT-MK':'XNB22-1LT-MK(323)','XNB22-2TD':'XNB22-2TD','XNB22-2TD-MK':'XNB22-2TD-MK(323)','XNB22-2TN':'XNB22-2TN','XNB35-2TD':'XNB35-2TD','XNB35-2TN':'XNB35-2TN','XNB35-2TN-MK':'XNB35-2TN-MK-ĐB','XNL35-2TN-3T':'XNL35-2TN-3T'};
-// Đáy hố móng khi mã không ghi số sâu. Số sâu trong mã tính tới đáy hố, chân cột cao hơn: lót và bê tông dưới chân cột (Trường chốt 02/01/2027)
+// Số sâu trong mã móng đo từ mặt đất tới đáy móng, gồm cả bê tông lót (Trường chốt 17:24 02/01/2027). HM: số sâu khi mã không ghi; HO: chân cột cao hơn đáy móng bao nhiêu
 const HM={'MT-5':2000,'MT-8':2300,'MT-8B':2500,'MTK-8':2300,'MTK-8B-230':2500,'MTK-8B-323':2500},HO=id=>id==='MTK-8B-323'?500:/^MT-2C?$/.test(id)?200:300;
 const cd=r=>nm(r[0]).replace(/^(TA|TBA|MC|TT)-/,'');
 const kC=r=>{const c=cd(r);return r[4]==='Cột'?'cot':r[4]==='Móng'?'mong':r[4]==='Tiếp địa'?'td':/^GCB?-/.test(c)?'gong':/^X/.test(c)?(/^X(N|ĐB|ĐV|R)/.test(c)?'xa':'xaphu'):/^THANG/.test(c)?'thang':/^GTT|^GCĐ/.test(c)?'ghe':/^COLIE|^CD|^CS|^BTĐ|^ĐC-/.test(c)?'code':/^C[NĐ]K?-/.test(c)?'chuoi':/^SĐ-/.test(c)?'su':/^SI/.test(c)?'fco':/^CSV/.test(c)?'csv':/^CDPT/.test(c)?'cd':/^TĐK/.test(c)?'tdk':'khac'};
