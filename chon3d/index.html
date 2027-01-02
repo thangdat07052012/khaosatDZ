@@ -151,7 +151,8 @@ const noiRieng=(ks,f)=>{if(ks[0].n==='chuoi'||ks[0].n==='su'){const p=(ks.find(k
 
 // ---- Mã nào vẽ được hình gì ----
 const HX={'XDB22-1LT-SD':'XĐB22-1LT-SĐ','XDV35-1T':'XĐV35-1T','XNB22-1LT':'XNB22-1LT','XNB35-1LT':'XNB35-1LT','XNB22-1LT-MK':'XNB22-1LT-MK(323)','XNB22-2TD':'XNB22-2TD','XNB22-2TD-MK':'XNB22-2TD-MK(323)','XNB22-2TN':'XNB22-2TN','XNB35-2TD':'XNB35-2TD','XNB35-2TN':'XNB35-2TN','XNB35-2TN-MK':'XNB35-2TN-MK-ĐB','XNL35-2TN-3T':'XNL35-2TN-3T'};
-const HM={'MT-5':1500,'MT-8':2100,'MT-8B':2500,'MTK-8':2100,'MTK-8B-230':2300,'MTK-8B-323':2500};
+// Đáy hố móng khi mã không ghi số sâu. Số sâu trong mã tính tới đáy hố, chân cột cao hơn: lót và bê tông dưới chân cột (Trường chốt 02/01/2027)
+const HM={'MT-5':2000,'MT-8':2300,'MT-8B':2500,'MTK-8':2300,'MTK-8B-230':2500,'MTK-8B-323':2500},HO=id=>id==='MTK-8B-323'?500:/^MT-2C?$/.test(id)?200:300;
 const cd=r=>nm(r[0]).replace(/^(TA|TBA|MC|TT)-/,'');
 const kC=r=>{const c=cd(r);return r[4]==='Cột'?'cot':r[4]==='Móng'?'mong':r[4]==='Tiếp địa'?'td':/^GCB?-/.test(c)?'gong':/^X/.test(c)?(/^X(N|ĐB|ĐV|R)/.test(c)?'xa':'xaphu'):/^THANG/.test(c)?'thang':/^GTT|^GCĐ/.test(c)?'ghe':/^COLIE|^CD|^CS|^BTĐ|^ĐC-/.test(c)?'code':/^C[NĐ]K?-/.test(c)?'chuoi':/^SĐ-/.test(c)?'su':/^SI/.test(c)?'fco':/^CSV/.test(c)?'csv':/^CDPT/.test(c)?'cd':/^TĐK/.test(c)?'tdk':'khac'};
 const kT=t=>{const u=bd(t);return /^(cot|cap cot)/.test(u)?'cot':/^mong/.test(u)?'mong':/^gong/.test(u)?'gong':/^thang/.test(u)?'thang':/^ghe/.test(u)?'ghe':/^coli/.test(u)?'code':/^(xa|to hop xa)/.test(u)?'xa':/^chuoi/.test(u)?'chuoi':/^su dung/.test(u)?'su':/^cau chi/.test(u)?'fco':/^chong set/.test(u)?'csv':/^cau dao/.test(u)?'cd':/^tu dieu/.test(u)?'tdk':/^tiep dia/.test(u)?'td':'khac'};
@@ -164,7 +165,7 @@ function ve(l,r){
   if(k!==l.k)return{t:'khong'};const lk=kvR(r)&&kvR(r)!==kv?` Mã này là ${kvR(r)===35?35:22} kV, cột đang là ${kv} kV.`:'';
   if(k==='cot'){const x=cotSo(r);return{t:x.gd?'gan':'that',cot:x,nt:x.gd?'Danh mục không ghi cỡ ngọn cột, em vẽ theo cỡ ngọn '+x.t+'.':''}}
   if(k==='mong'){if(/^BPQM|^MKE/.test(c))return{t:'khong'};const s=c.match(/SÂU(\d),(\d)/),b=c.replace(/\(.*$/,'').replace(/-ĐY$/,'');let id=b,g=false;if(!HM[b]){g=true;id=/^MTK/.test(b)?(/8B/.test(b)?'MTK-8B-230':'MTK-8'):b==='MT-4'?'MT-5':'MT-8'}
-    return{t:g||/ĐY/.test(c)?'gan':'that',mong:id,sau:s?+(s[1]+s[2])*100:({'MT-8':2300,'MTK-8':2300}[b]||HM[id]),nt:(g?`Hình mượn móng ${id}.`:'')+(/^MTK/.test(b)!==two?` Móng này dùng cho cột ${two?'đơn':'đôi'}.`:'')}}
+    return{t:g||/ĐY/.test(c)?'gan':'that',mong:id,sau:(s?+(s[1]+s[2])*100:({'MT-4':1800}[b]||HM[b]||HM[id]))-HO(id),nt:(g?`Hình mượn móng ${id}.`:'')+(/^MTK/.test(b)!==two?` Móng này dùng cho cột ${two?'đơn':'đôi'}.`:'')}}
   if(k==='gong'){const L=+c.match(/\d+/)[0],n=L<=14?3:L<=18?4:5,id=/^GCB/.test(c)?(/323/.test(c)?'GCB-323':'GCB-230'):'GC';return{t:L>20?'gan':'that',gong:id,n,nt:L>20?'Hình mượn gông 20 m.':''}}
   if(k==='xa'){const b=c.replace(/\(.*\)/,'');let id=Object.keys(HX).find(x=>nm(HX[x])===c),g=!id;if(g){const o=/2T?D|2LT\/D/.test(b)?'2TD':/2TN|2LT\/N/.test(b)?'2TN':/1LT|1T\b/.test(b)?'1LT':'';const v=kvR(r)||kv,mk=/MK|K35/.test(b),l3=/3T/.test(b);
       let best=-9;for(const x in HX){const q=bd(HX[x]).toUpperCase();let p=0;if(!o||!q.includes(o)&&!(o==='1LT'&&/1T/.test(q)))continue;p+=(q.includes(''+v)?2:0)+(/MK/.test(q)===mk?3:-3)+(/3T/.test(q)===l3?3:-3)+((/^XN/.test(q)===/^X[NR]/.test(b))?2:-2);if(p>best){best=p;id=x}}
