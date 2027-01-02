@@ -2300,7 +2300,7 @@ function xaChon(ma){ma=xaMa(ma);if(!ma)return;const r=cotTok(xaCot,'Xà '+ma);if
    CHỌN BẰNG HÌNH 3D: nút trong bảng Xà của cột trung thế. Trang chon3d/ mở trong khung riêng, đóng là gỡ hẳn khung (bản đồ, GPS không phải gánh 3D).
    Bấm Nhận → ghi đúng loại mã app đang dùng: loại cột + «Xà <mã>» + «VT <mã DMVT> x<số>» + «Kiểu <mã vị trí>» (lần sau mở lại đúng kiểu ấy); một lần ↶ Hoàn tác.
    Không đụng dây, khoảng cột, hòm, ghi chú tay. Hình cất trong máy ở kho riêng D3_BAN (không tải lại mỗi lần app lên bản): đổi file trong chon3d/ thì TĂNG số D3_BAN */
-const D3_BAN='kstuyen-3d-4',D3_KIEU=/^Kiểu\s+((?:TT|HA|TBA)\d*-\S+)$/i;
+const D3_BAN='kstuyen-3d-5',D3_KIEU=/^Kiểu\s+((?:TT|HA|TBA)\d*-\S+)$/i;
 const D3_TEP=['','three.module.min.js','OrbitControls.js','data/bp.z3d',
   ...['XDB22-1LT-SD','XDV35-1T','XNB22-1LT','XNB35-1LT','XNB22-1LT-MK','XNB22-2TD','XNB22-2TD-MK','XNB22-2TN','XNB35-2TD','XNB35-2TN','XNB35-2TN-MK','XNL35-2TN-3T'].map(x=>`data/xa-${x}.z3d`),
   ...['TT22-DT-1LT16-190','TT22-NT-1LT18-323','TT22-NG-2LT16-230','TT22-NC-2LT16-323','TT22-TB-2LT16-b','TT22-TB-2LT16-c','TT22-TB-1LT16-a','TT22-TB-2LT16-a','TT22-TB-2LT14-a','TT22-TB-2LT18-a',
@@ -4201,7 +4201,7 @@ function giongGop(list,them,ghiDe){
 /* 🎤 KHẨU LỆNH ở CUỐI câu nói (07/11): «điền» · «tiếp» (= Tiếp ▸) · «dừng» (= Dừng) · «đoạn mới» · «nói lại» / «xoá câu»
    → {lenh:'dien'|'tiep'|'dung'|'doan'|'xoa'|null, con: phần câu trước lệnh}. Chỉ nhận ở CUỐI câu, có chốt chặn:
    «tiếp địa», «nối tiếp», «trạm dừng», «xã Quảng Điền» không thành lệnh */
-const BAN_APP='kstuyen-89';
+const BAN_APP='kstuyen-90';
 /* 🎤 chờ bao lâu (ms) rồi mới làm khẩu lệnh cuối câu (07/11 rút ngắn ⚑): máy đã chốt câu → làm gần như ngay;
    còn chữ tạm → chờ ngắn xem có nói tiếp không («tiếp», «dừng» chờ lâu hơn chút vì hay đi tiếp chữ, vd «tiếp địa»);
    gõ tay / 🎤 bàn phím chờ lâu nhất; lai = nghỉ trước khi mở phiên nghe mới */

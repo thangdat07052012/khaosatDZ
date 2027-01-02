@@ -3641,7 +3641,7 @@ if(coBT&&typeof d3Ghi==='function'&&typeof document!=='undefined')CHO40=(CHO40||
   try{
    const o={kieu:'TT22-NG-2LT16-230',cot:'2LT16',xa:['GCB-16-18','XNB22-2TN'],vt:[['TA-RC-4',1],['CN-24',6]]};
    const a=d3Ghi('A3;LT12;AC95;45m;Nghiêng;Xà XĐ-CU;VT TA-BTC x2;Ruộng;gần nhà ông Ba;',o);
-   ok(BAN_APP==='kstuyen-89'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-87, sw.js cùng số phiên');
+   ok(BAN_APP==='kstuyen-90'&&require('fs').readFileSync(path.join(__dirname,'..','sw.js'),'utf8').includes(`PHIEN = '${BAN_APP}'`),'kstuyen-87, sw.js cùng số phiên');
    ok(a==='A3;2LT16;AC95;45m;Nghiêng;Ruộng;gần nhà ông Ba;Xà GCB-16-18;Xà XNB22-2TN;VT TA-RC-4;VT CN-24 x6;Kiểu TT22-NG-2LT16-230;','ghi bộ 3D: thay xà + vật tư cũ, giữ dây, khoảng cột, đặc điểm, ghi chú tay ('+a+')');
    ok(d3Ghi(a,o)===a,'nhận lại cùng bộ: mã không đổi');
    ok(/^A;LT12>2LT16;/.test(d3Ghi('A;LT12>LT14;',o))&&/^A;2LT16>Nhổ bỏ;/.test(d3Ghi('A;LT12>Nhổ bỏ;',o)),'cột thay: đổi loại cột mới, giữ cột cũ; cột nhổ bỏ vẫn là nhổ bỏ');
